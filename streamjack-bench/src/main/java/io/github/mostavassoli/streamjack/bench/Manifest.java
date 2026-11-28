@@ -18,6 +18,9 @@ public record Manifest(List<Trial> trials) {
         trials = List.copyOf(trials);
     }
 
+    static final String TICKET_TOPIC = "support.tickets";
+    static final String ORDER_TOPIC = "support.orders";
+
     static Manifest plan(Path repository, List<Path> scenarioFiles, List<String> modes, int replicates, long seed) {
         Path root = repository.toAbsolutePath().normalize();
         ScenarioLoader loader = new ScenarioLoader();
@@ -26,8 +29,9 @@ public record Manifest(List<Trial> trials) {
         List<Cell> cells = new ArrayList<>();
         for (String mode : modes) {
             for (Path file : scenarioFiles) {
-                // Loading validates the scenario and gives the number of tickets it sends.
-                cells.add(new Cell(mode, file, loader.load(file).spec().events().size()));
+                // Loading validates the scenario. Only tickets get a model response: order records (v3) do not.
+                cells.add(new Cell(mode, file, (int) loader.load(file).spec().events().stream()
+                        .filter(event -> TICKET_TOPIC.equals(event.topic())).count()));
             }
         }
         Random random = new Random(seed);

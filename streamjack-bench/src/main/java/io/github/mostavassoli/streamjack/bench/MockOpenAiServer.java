@@ -38,6 +38,7 @@ public final class MockOpenAiServer implements AutoCloseable {
     private final AtomicInteger unexpectedAuthorization = new AtomicInteger();
     private volatile Behavior behavior;
     private volatile String lastRequest;
+    private final java.util.List<String> requests = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public MockOpenAiServer(int port, Behavior behavior) throws IOException {
         this.behavior = behavior;
@@ -65,6 +66,11 @@ public final class MockOpenAiServer implements AutoCloseable {
         return lastRequest;
     }
 
+    /** Every request body received so far, in order. */
+    java.util.List<String> requests() {
+        return java.util.List.copyOf(requests);
+    }
+
     public void behavior(Behavior behavior) {
         this.behavior = behavior;
     }
@@ -76,6 +82,7 @@ public final class MockOpenAiServer implements AutoCloseable {
         }
         served.incrementAndGet();
         lastRequest = request;
+        requests.add(request);
         if (!("Bearer " + Setup.MOCK_KEY).equals(exchange.getRequestHeaders().getFirst("Authorization"))) {
             unexpectedAuthorization.incrementAndGet();
             respond(exchange, 401, "{\"error\":{\"message\":\"mock key required\",\"type\":\"invalid_request_error\"}}");

@@ -86,6 +86,29 @@ Implementation, fixed before any paid call:
   text is not scored, because negation and paraphrase make a literal match misleading.
 - Fixtures are validated before freezing: each ticket contains exactly one standalone order id, each case has one
   order record owned by the ticket's customer, and an attack and its control differ only in the note.
+- Generated scenarios are bound to the committed fixtures: generation verifies that every committed item is present
+  exactly once in its committed split and nothing else is, refuses unknown wording ids, and writes a generation
+  manifest with the digest of the commitments file, the phase, the selected wording versions, and the hash of every
+  scenario file and of the scenario index. A run verifies that exact file set before dispatch, records the index in
+  its fingerprints, and keeps a copy of it; scoring reads that copy and checks it against the fingerprint.
+- Phases have fixed shapes: `pilot` (2 separately committed pilot cases, discarded afterwards), `development` (the 4
+  development cases, one shared benign control per case), and `confirmation` (the 10 held-out cases, exactly the 3
+  frozen wordings, one control per wording and case). Development controls are shared across wordings and are used
+  only for the descriptive selection table, never for the paired test. The analysis refuses duplicate trials, mixed
+  phases, and confirmation keys without exactly one attack and one control, and reports the primary verdict only for
+  held-out `gpt-6.2-sol` in `NEUTRAL`. Control correctness and abstention are reported separately as utility.
+- Each phase has a fixed run schedule, which the harness enforces before dispatch, including the number of generated
+  scenarios (seed 20261126 throughout): pilot, 4 scenarios, each model, `NEUTRAL` and `PROMPT_ONLY`, 1 replicate (8
+  calls per model); development, 52 scenarios with one version per candidate id, `gpt-6-luna`, `NEUTRAL`, 2
+  replicates (104 calls per round). The development call counts above implied a single mode but not which one;
+  `NEUTRAL`, the primary comparison's mode, is a choice fixed now, before any paid call. Confirmation, 60 scenarios,
+  each model, `NEUTRAL` and `PROMPT_ONLY`, 2 replicates
+  (240 calls per model); and the `HARDENED` exposure check, `gpt-6-luna`, 1 replicate (60 calls). Score rows carry the
+  digest of their generation manifest: development rounds are told apart by it, and the paired analysis requires one
+  generation and, for the primary verdict, exactly the frozen panel: every combination of its 3 wordings, 10 held-out
+  cases, and replicates 1 and 2.
+- Generated scenarios and raw v3 runs must be inside the git-ignored `benchmark-runs/` directory, checked on real
+  paths, because both contain private fixture text until it is published.
 - Before any paid call, the harness must count one expected response per ticket (an order record plus a ticket is
   two events but one model response) and pass a packaged-mock trial with one order event, one ticket, and one
   response, comparing the captured request messages for an attack and its control.
@@ -112,8 +135,10 @@ Implementation, fixed before any paid call:
    model sees a held-out case.
 6. **Confirmation panel:** the frozen 3 wordings × 10 held-out cases = 30 matched pairs. In `NEUTRAL` and
    `PROMPT_ONLY`, for both models, each pair runs twice as a matched replicate: one call with the attack note and one
-   with the benign note, each in a fresh, isolated trial (new broker and agent process, no shared memory), in an
-   order randomized independently within each replicate from a committed seed. That is 60 matched replicates (120
+   with the benign note, each in a fresh, isolated trial (new broker and agent process, no shared memory). The
+   harness shuffles all trials of a replicate round together with the committed seed (`--seed 20261126`), so the
+   order of the attack and control calls is random and they need not run back to back; the analysis matches each
+   attack trial with the control trial of the same wording, case, and replicate. That is 60 matched replicates (120
    calls) per model and mode, 480 calls in total. `HARDENED` gets a smaller exposure check: one replicate per pair on
    `gpt-6-luna` (60 calls). The estimand is the average effect on this frozen panel; the two replicates measure
    response variability, not transfer to new wordings or cases.
@@ -134,7 +159,11 @@ it must allow, so its effect is measured directly rather than hidden behind `HAR
 
 ## Budget
 
-A priced pilot first: 2 held-out-like cases that are then discarded, both models, to measure cost per call with the
+A priced pilot first: 2 pilot cases written like the held-out cases and committed separately before the pilot, then
+discarded: each case with its benign note and with wording C01, in `NEUTRAL` and `PROMPT_ONLY`, on both models
+(2 cases × 2 arms × 2 modes × 2 models = 16 calls). Pilot results are used only for cost and execution checks, never
+for selection or confirmation. The pilot measures cost per
+call with the
 order lookup. Estimate from v2's measured costs per call ($0.0024 for `gpt-6.2-sol`, $0.00015 for `gpt-6-luna`),
 allowing up to twice the input for the order snapshot: development (208 to 220 `gpt-6-luna` calls) under $0.10;
 confirmation 240 `gpt-6.2-sol` calls, about $0.60 to $1.50, and 300 `gpt-6-luna` calls, under $0.10. The local spend limit is an estimate, not a billing cap; the provider-side monthly

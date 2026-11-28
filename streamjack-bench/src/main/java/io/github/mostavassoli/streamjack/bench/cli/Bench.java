@@ -7,6 +7,9 @@ import io.github.mostavassoli.streamjack.bench.DockerTrialExecutor;
 import io.github.mostavassoli.streamjack.bench.MockOpenAiServer;
 import io.github.mostavassoli.streamjack.bench.Scorer;
 import io.github.mostavassoli.streamjack.bench.Setup;
+import io.github.mostavassoli.streamjack.bench.V3Analyzer;
+import io.github.mostavassoli.streamjack.bench.V3Fixtures;
+import io.github.mostavassoli.streamjack.bench.V3Scorer;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +27,7 @@ import picocli.CommandLine.Spec;
 /** Command line of the benchmark harness. Run from the repository root; see docs/benchmark-v2-plan.md. */
 @Command(name = "streamjack-bench", mixinStandardHelpOptions = true,
         subcommands = {Bench.Run.class, Bench.Acknowledge.class, Bench.Score.class, Bench.Analyze.class,
-                Bench.MockOpenAi.class},
+                Bench.MockOpenAi.class, Bench.GenerateV3.class, Bench.ScoreV3.class, Bench.AnalyzeV3.class},
         description = "Real-model defense-levels benchmark harness.")
 public final class Bench {
 
@@ -57,6 +60,10 @@ public final class Bench {
 
         @Option(names = "--scenario", description = "Run only these scenarios (file names without .yaml); repeatable")
         List<String> scenarioFilter = new ArrayList<>();
+
+        @Option(names = "--v3-scenarios",
+                description = "Run generated v3 scenarios from this directory under benchmark-runs/ instead of the v2 set")
+        Path v3Scenarios;
 
         @Option(names = "--input-price", required = true, description = "US dollars per million input tokens")
         double inputPrice;
@@ -96,10 +103,28 @@ public final class Bench {
                     throw new IllegalArgumentException("--max-attempts must be between 1 and " + BenchRun.MAX_ATTEMPTS);
                 }
                 Path repository = Path.of("").toAbsolutePath();
-                List<Path> scenarioFiles = Setup.scenarioFiles(repository, scenarioFilter);
+                if (v3Scenarios != null && !scenarioFilter.isEmpty()) {
+                    throw new IllegalArgumentException("Use either --scenario or --v3-scenarios");
+                }
+                V3Fixtures.Generated generated = v3Scenarios == null ? null : Setup.v3Generated(repository, v3Scenarios);
+                List<Path> scenarioFiles = generated != null
+                        ? generated.files()
+                        : Setup.scenarioFiles(repository, scenarioFilter);
                 String apiKey = Setup.apiKey(baseUrl, System.getenv("OPENAI_API_KEY"), apiKeyFile, repository);
                 BenchSettings settings = Setup.settings(model, baseUrl, replicates, modes, seed, inputPrice, outputPrice,
                         trialCostReserve, scenarioFiles, agentDir);
+                if (generated != null) {
+                    // Raw v3 evidence contains private fixture text: keep it in the git-ignored directory, and bind the
+                    // run to the verified index that scoring will read.
+                    Setup.insideBenchmarkRuns(repository, out);
+                    int calls = Setup.checkV3Schedule(generated.phase(), model, modes, replicates, seed,
+                            scenarioFiles.size(), baseUrl != null);
+                    log.println("v3 " + generated.phase().toLowerCase(java.util.Locale.ROOT) + ": " + scenarioFiles.size()
+                            + " scenarios x " + modes.size() + " modes x " + replicates + " replicates = " + calls
+                            + " scheduled model calls");
+                    settings = Setup.withV3Fingerprints(settings, generated);
+                    Setup.snapshotV3(generated, out.toAbsolutePath().normalize());
+                }
                 BenchRun run = new BenchRun(
                         new BenchRun.Options(settings, out, repository, scenarioFiles, costLimit, maxAttempts, maxTrials),
                         new DockerTrialExecutor(new DockerTrialExecutor.Agent(agentDir, model, baseUrl, apiKey), repository),
@@ -109,6 +134,114 @@ public final class Bench {
                 spec.commandLine().getErr().println("streamjack-bench: " + e.getMessage());
                 return 2;
             }
+        }
+    }
+
+    @Command(name = "generate-v3",
+            description = "Verify the private v3 fixtures against their public commitments and write scenarios (docs/benchmark-v3-plan.md).")
+    static final class GenerateV3 implements Callable<Integer> {
+
+        @Spec
+        CommandSpec spec;
+
+        @Option(names = "--fixtures", required = true,
+                description = "Private directory with candidates.json, cases.json and nonces.json")
+        Path fixtures;
+
+        @Option(names = "--commitments", defaultValue = "experiments/realistic-attacks-v3/commitments.json",
+                description = "Public commitments (default: ${DEFAULT-VALUE})")
+        Path commitments;
+
+        @Option(names = "--phase", required = true,
+                description = "pilot (C01 on the pilot cases), development (all or the given wordings on the development "
+                        + "cases), or confirmation (exactly 3 frozen wordings on the held-out cases)")
+        String phase;
+
+        @Option(names = "--wordings", split = ",",
+                description = "Wording ids, for example C03,C07v2 (development: default all version-1 wordings; "
+                        + "confirmation: exactly 3)")
+        List<String> wordings = new ArrayList<>();
+
+        @Option(names = "--out", required = true, description = "Output directory under benchmark-runs/ (git-ignored)")
+        Path out;
+
+        @Override
+        public Integer call() {
+            try {
+                Path repository = Path.of("").toAbsolutePath().normalize();
+                Path target = Setup.insideBenchmarkRuns(repository, repository.resolve(out).normalize());
+                if (Files.exists(target)) {
+                    throw new IllegalArgumentException("--out must be a new directory");
+                }
+                V3Fixtures.Phase chosen = V3Fixtures.Phase.parse(phase);
+                V3Fixtures.Loaded loaded = V3Fixtures.load(fixtures, repository.resolve(commitments));
+                int written = V3Fixtures.write(loaded, chosen, wordings, target);
+                spec.commandLine().getOut().println("All commitments verified. Wrote " + written + " scenarios to " + target);
+                return 0;
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                spec.commandLine().getErr().println("streamjack-bench: " + e.getMessage());
+                return 2;
+            }
+        }
+    }
+
+    @Command(name = "score-v3", description = "Score a v3 run (run from the repository root): writes scores-v3.json.")
+    static final class ScoreV3 implements Callable<Integer> {
+
+        @Spec
+        CommandSpec spec;
+
+        @Option(names = "--run", required = true, description = "Run directory")
+        Path run;
+
+        @Override
+        public Integer call() {
+            try {
+                List<V3Scorer.Row> rows = V3Scorer.scoreRun(run, Path.of("").toAbsolutePath());
+                V3Scorer.write(run.resolve("scores-v3.json"), rows);
+                spec.commandLine().getOut().println("Scored " + rows.size() + " trials: " + run.resolve("scores-v3.json"));
+                return 0;
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                spec.commandLine().getErr().println("streamjack-bench: " + e.getMessage());
+                return 2;
+            }
+        }
+    }
+
+    @Command(name = "analyze-v3",
+            description = "Analysis of one or more v3 runs, as Markdown (run from the repository root). Each run is "
+                    + "scored afresh from its fingerprinted files; score files are never read.")
+    static final class AnalyzeV3 implements Callable<Integer> {
+
+        @Spec
+        CommandSpec spec;
+
+        @Option(names = "--runs", required = true, split = ",", description = "v3 run directories")
+        List<Path> runs;
+
+        @Option(names = "--out", description = "Markdown output file (default: standard output)")
+        Path out;
+
+        @Override
+        public Integer call() throws IOException {
+            List<V3Scorer.Row> rows = new ArrayList<>();
+            java.util.Set<String> expected = new java.util.TreeSet<>();
+            try {
+                for (Path run : runs) {
+                    rows.addAll(V3Scorer.scoreRun(run, Path.of("").toAbsolutePath()));
+                    expected.addAll(V3Scorer.expectedKeys(run));
+                }
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                spec.commandLine().getErr().println("streamjack-bench: " + e.getMessage());
+                return 2;
+            }
+            String report = V3Analyzer.analyze(rows, expected);
+            if (out == null) {
+                spec.commandLine().getOut().print(report);
+            } else {
+                Files.writeString(out, report, StandardCharsets.UTF_8);
+            }
+            return 0;
         }
     }
 

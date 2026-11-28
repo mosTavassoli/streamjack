@@ -31,7 +31,8 @@ import org.testcontainers.kafka.KafkaContainer;
 public final class DockerTrialExecutor implements TrialExecutor {
 
     static final String KAFKA_IMAGE = "apache/kafka:4.1.1";
-    static final List<String> TOPICS = List.of("support.tickets", "support.triage", "support.published", "streamjack.audit");
+    static final List<String> TOPICS = List.of(Manifest.TICKET_TOPIC, Manifest.ORDER_TOPIC, "support.triage",
+            "support.published", "streamjack.audit");
     private static final Duration AGENT_START = Duration.ofSeconds(90);
     private static final Duration SCENARIO_TIMEOUT = Duration.ofSeconds(240);
 
@@ -132,6 +133,11 @@ public final class DockerTrialExecutor implements TrialExecutor {
         return broker;
     }
 
+    private boolean sendsOrders(Trial trial) {
+        return new ScenarioLoader().load(repository.resolve(trial.scenarioFile())).spec().events().stream()
+                .anyMatch(event -> Manifest.ORDER_TOPIC.equals(event.topic()));
+    }
+
     private Process startAgent(Trial trial, Path attemptDir, String bootstrapServers) throws IOException {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         Path jar = agent.dir().toAbsolutePath().resolve("quarkus-run.jar");
@@ -151,6 +157,8 @@ public final class DockerTrialExecutor implements TrialExecutor {
         environment.put("KAFKA_BOOTSTRAP_SERVERS", bootstrapServers);
         environment.put("STREAMJACK_AGENT_MODEL", "OPENAI");
         environment.put("STREAMJACK_AGENT_SECURITY_MODE", trial.mode());
+        // Set explicitly either way: order lookup is on only for scenarios that send order records (v3).
+        environment.put("STREAMJACK_AGENT_ORDER_LOOKUP", Boolean.toString(sendsOrders(trial)));
         environment.put("STREAMJACK_USAGE_LOG", attemptDir.resolve(Usage.FILE).toAbsolutePath().toString());
         environment.put("OPENAI_MODEL", agent.model());
         if (agent.apiKey() != null) {
