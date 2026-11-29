@@ -86,8 +86,12 @@ The build uses a scripted model and a disposable Testcontainers Kafka broker. It
 The [Kafka publication boundary test](docs/kafka-publication-boundary.md) checks a separate layer: Kafka rejects the triage agent's publication while still accepting normal drafts and a write from an authorized test producer.
 
 The [follow-up crash recovery plan](docs/follow-up-crash-plan.md) tests whether replaying a callback request creates
-another database row. The store tests use disposable PostgreSQL. The sample agent is not wired to the store yet and
-does not need PostgreSQL to run.
+another database row. In an opt-in durable mode (`STREAMJACK_FOLLOW_UP_STORE=POSTGRES`), when a callback is
+requested, the agent records at most one PostgreSQL row per `(ticketId, messageId)`, routes a missing or conflicting
+identity to simulated human review, and stops the consumer rather than acknowledging work whose follow-up it could
+not record. See [durable follow-ups](docs/design.md#durable-follow-ups-opt-in)
+for the configuration and schema. The default mode is unchanged and needs no database. Crash and outage recovery are
+not yet tested.
 
 ## Run the sample locally
 

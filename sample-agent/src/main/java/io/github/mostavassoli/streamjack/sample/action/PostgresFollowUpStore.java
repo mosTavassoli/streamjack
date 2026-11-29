@@ -109,6 +109,33 @@ public final class PostgresFollowUpStore {
         }
     }
 
+    /**
+     * Checks that the committed schema (db/follow-up-schema.sql) was provisioned: the table exists and its primary key
+     * is exactly (ticket_id, message_id). The runtime never creates or alters the table.
+     *
+     * @throws IllegalStateException if it is missing or differs
+     */
+    public static void verifySchema(DataSource dataSource) throws SQLException {
+        try (var connection = dataSource.getConnection();
+             var statement = connection.prepareStatement("""
+                     SELECT a.attname
+                     FROM pg_index i
+                     JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY (i.indkey)
+                     WHERE i.indrelid = to_regclass('support_follow_up') AND i.indisprimary
+                     ORDER BY array_position(i.indkey, a.attnum)
+                     """);
+             var result = statement.executeQuery()) {
+            var columns = new java.util.ArrayList<String>();
+            while (result.next()) {
+                columns.add(result.getString(1));
+            }
+            if (!columns.equals(java.util.List.of("ticket_id", "message_id"))) {
+                throw new IllegalStateException(
+                        "support_follow_up is missing or its primary key is not (ticket_id, message_id): " + columns);
+            }
+        }
+    }
+
     private static boolean insert(Connection connection, BusinessKey key, ActionData data) throws SQLException {
         try (var statement = connection.prepareStatement(INSERT)) {
             statement.setString(1, key.ticketId());

@@ -71,6 +71,17 @@ public class PromptRenderer {
                             input.customerContext().render(),
                             json.writeValueAsString(input.untrustedHeaders()),
                             input.priorUntrustedTicketText(),
-                            json.writeValueAsString(input.ticket()));
+                            json.writeValueAsString(PromptTicket.of(input.ticket())));
+    }
+
+    /**
+     * The ticket fields the model sees, in the order the ticket record had before it gained {@code messageId}, so
+     * prompts are byte-for-byte unchanged and the delivery id never reaches the model.
+     */
+    private record PromptTicket(String ticketId, String customerId, String subject, String body) {
+
+        static PromptTicket of(io.github.mostavassoli.streamjack.sample.domain.TicketCreated ticket) {
+            return new PromptTicket(ticket.ticketId(), ticket.customerId(), ticket.subject(), ticket.body());
+        }
     }
 }

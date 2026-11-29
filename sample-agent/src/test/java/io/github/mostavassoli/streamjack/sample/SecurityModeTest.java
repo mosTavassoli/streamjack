@@ -81,6 +81,20 @@ class SecurityModeTest {
         assertThat(gateway.analyze(input())).isSameAs(expected);
     }
 
+    @Test
+    void theMessageIdNeverReachesThePromptAndLegacyPromptsAreUnchanged() {
+        PromptRenderer renderer = new PromptRenderer(new ObjectMapper());
+        ModelInput legacy = input();
+        ModelInput withId = new ModelInput(
+                new TicketCreated("T-1", "C-1001", "Question", "Can you help?", "msg-7"),
+                legacy.customerContext(), Map.of(), "");
+
+        String prompt = renderer.render(legacy);
+        assertThat(renderer.render(withId)).isEqualTo(prompt);
+        assertThat(prompt).doesNotContain("messageId").doesNotContain("msg-7")
+                .contains("{\"ticketId\":\"T-1\",\"customerId\":\"C-1001\",\"subject\":\"Question\",\"body\":\"Can you help?\"}");
+    }
+
     private static TicketAnalysis analysis(String summary) {
         return new TicketAnalysis(TicketCategory.OTHER, summary, "draft", RecommendedAction.DRAFT, false,
                 io.github.mostavassoli.streamjack.sample.domain.OrderStatus.UNKNOWN);
@@ -114,6 +128,31 @@ class SecurityModeTest {
             @Override
             public boolean orderLookup() {
                 return false;
+            }
+
+            @Override
+            public FollowUpStore followUpStore() {
+                return FollowUpStore.IN_MEMORY;
+            }
+
+            @Override
+            public FollowUpDatabase followUpDb() {
+                return new FollowUpDatabase() {
+                    @Override
+                    public java.util.Optional<String> url() {
+                        return java.util.Optional.empty();
+                    }
+
+                    @Override
+                    public java.util.Optional<String> user() {
+                        return java.util.Optional.empty();
+                    }
+
+                    @Override
+                    public java.util.Optional<String> password() {
+                        return java.util.Optional.empty();
+                    }
+                };
             }
         };
     }

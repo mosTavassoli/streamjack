@@ -35,8 +35,32 @@ public class KafkaOutputPublisher {
     @Channel("published-replies")
     MutinyEmitter<String> publishedEmitter;
 
+    @Inject
+    @Channel("ticket-quarantine")
+    MutinyEmitter<String> quarantineEmitter;
+
     public KafkaOutputPublisher(ObjectMapper json) {
         this.json = json;
+    }
+
+    /**
+     * Records a ticket that cannot be correlated, keyed by its trusted Kafka coordinates. Used in durable mode, where
+     * a nacked record stops the channel; it carries no run or event id because none could be trusted.
+     */
+    public void quarantined(String topic, int partition, long offset, String reason) {
+        ObjectNode root = json.createObjectNode();
+        root.put("kind", "ticket-quarantined");
+        root.put("topic", topic);
+        root.put("partition", partition);
+        root.put("offset", offset);
+        root.put("reason", reason);
+        RecordHeaders headers = new RecordHeaders();
+        headers.add(AgentProtocol.ORIGIN_HEADER, bytes(AGENT_ORIGIN));
+        OutgoingKafkaRecordMetadata<String> metadata = OutgoingKafkaRecordMetadata.<String>builder()
+                .withKey(topic + "-" + partition + "-" + offset)
+                .withHeaders(headers)
+                .build();
+        quarantineEmitter.sendMessageAndAwait(Message.of(root.toString()).addMetadata(metadata));
     }
 
     public void triage(Correlation correlation, TriageResult result) {

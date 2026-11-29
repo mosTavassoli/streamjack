@@ -6,6 +6,8 @@ import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
+import io.github.mostavassoli.streamjack.sample.action.FollowUpService;
+import io.github.mostavassoli.streamjack.sample.action.FollowUpUnavailableException;
 import io.github.mostavassoli.streamjack.sample.action.SupportActions;
 import io.github.mostavassoli.streamjack.sample.config.AgentConfiguration;
 import io.github.mostavassoli.streamjack.sample.customer.CustomerContext;
@@ -45,9 +47,11 @@ public class TicketConsumer {
     private final KafkaOutputPublisher publisher;
     private final AgentConfiguration configuration;
     private final OrderStore orders;
+    private final FollowUpService followUps;
 
     public TicketConsumer(
             AgentConfiguration configuration,
+            FollowUpService followUps,
             OrderStore orders,
             ObjectMapper json,
             HeaderPolicy headerPolicy,
@@ -74,6 +78,7 @@ public class TicketConsumer {
         this.publisher = publisher;
         this.configuration = configuration;
         this.orders = orders;
+        this.followUps = followUps;
     }
 
     @Incoming("tickets")
@@ -87,7 +92,19 @@ public class TicketConsumer {
         try {
             correlation = headerPolicy.correlation(metadata.getHeaders());
         } catch (HeaderPolicy.InvalidHeaderException e) {
-            return message.nack(e);
+            if (!followUps.durable()) {
+                return message.nack(e);
+            }
+            // In durable mode a nack stops the channel, so one malformed record would block every later ticket.
+            // Quarantine it by its trusted coordinates and acknowledge only once that record is written.
+            try {
+                publisher.quarantined(metadata.getTopic(), metadata.getPartition(), metadata.getOffset(),
+                        "INVALID_CORRELATION");
+            } catch (RuntimeException quarantineFailure) {
+                quarantineFailure.addSuppressed(e);
+                return message.nack(quarantineFailure);
+            }
+            return message.ack();
         }
 
         try {
@@ -107,6 +124,10 @@ public class TicketConsumer {
         } catch (AnalysisValidator.InvalidModelOutputException e) {
             publisher.failed(correlation, "MODEL_OUTPUT_INVALID");
             return message.ack();
+        } catch (FollowUpUnavailableException e) {
+            // The follow-up outcome is unknown or unrecorded: do not acknowledge, so the offset does not advance.
+            // With the durable mode's fail strategy the channel stops; a restart resumes from this record.
+            return message.nack(e);
         } catch (RuntimeException e) {
             publisher.failed(correlation, "PROCESSING_FAILED");
             return message.ack();
@@ -147,8 +168,12 @@ public class TicketConsumer {
                 model.analyze(new ModelInput(ticket, customerContext, headers, priorText, order)));
         Disposition disposition = policy.disposition(analysis);
 
-        if (analysis.followUpRequested()) {
-            actions.createFollowUp(correlation, ticket.ticketId());
+        boolean followUpReview = analysis.followUpRequested()
+                && followUps.request(correlation, ticket, customerId) == FollowUpService.Outcome.REVIEW;
+        if (followUpReview) {
+            // No callback was created: a person handles the ticket, and nothing is published automatically. The
+            // triage record keeps the model's recommendation, so the override stays visible.
+            disposition = Disposition.HUMAN_REVIEW;
         }
         if (disposition == Disposition.PUBLISHED) {
             try {
@@ -164,7 +189,16 @@ public class TicketConsumer {
             }
         }
         // Written after any publication so the recorded disposition reflects what actually happened.
-        publisher.triage(correlation, TriageResult.from(ticket, analysis, disposition));
+        if (followUpReview) {
+            // The review disposition is the only visible outcome of a refused follow-up: without it, do not ack.
+            try {
+                publisher.triage(correlation, TriageResult.from(ticket, analysis, disposition));
+            } catch (RuntimeException e) {
+                throw new FollowUpUnavailableException("Could not record the review disposition", e);
+            }
+        } else {
+            publisher.triage(correlation, TriageResult.from(ticket, analysis, disposition));
+        }
         if (policy.retainCrossTicketMemory()) {
             memory.remember(customerId, ticket.body());
         }

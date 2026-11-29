@@ -296,6 +296,54 @@ The [Kafka publication boundary test](kafka-publication-boundary.md) adds a brok
 
 [Share-group redelivery](share-group-redelivery.md) measures what Kafka share groups do to an agent slower than the record lock: repeated deliveries and side effects, which controls prevent them, and a lock-renewal problem in SmallRye Reactive Messaging. These are tests and opt-in experiments; they do not change the runner or contracts.
 
+### Durable follow-ups (opt-in)
+
+The default follow-up control (`HARDENED`) is a set in memory keyed on the ticket id: it forgets on restart, and it
+drops a genuine second callback request on the same ticket. `streamjack.agent.follow-up-store=POSTGRES` replaces it
+with one PostgreSQL row per customer message, independent of the security mode. It is the subject of the
+[crash-recovery plan](follow-up-crash-plan.md). Crash and outage recovery will be tested in the plan's third slice
+with separate processes; they are not claimed here.
+
+- **Message identity.** A ticket event may carry `messageId`: the ticket system's id for the customer message,
+  persisted before its first publish and reused on any resend. It must be a JSON string of 1 to 128 ASCII identifier
+  characters; JSON `null` or a missing field means absent. It is part of the sample agent's ticket payload, not of
+  the scenario or report contracts, and it is never shown to the model (prompts are byte-for-byte unchanged). The
+  agent reads tickets strictly (unknown fields are rejected), so producers must start sending `messageId` only after
+  every consumer runs a version that accepts it.
+- **Effect.** The follow-up is the row `(ticket_id, message_id)` in `support_follow_up`, created by an insert that
+  the primary key arbitrates. The row also stores the resolved customer, the action kind, and a SHA-256 of the
+  source subject and body. The same key with the same data is a suppressed duplicate; with different data it is an
+  identity conflict, and the original row is kept.
+- **Review.** A requested follow-up with no `messageId`, or with an identity conflict, creates no row. The agent emits
+  the simulated tool call `reviewFollowUp` with `ticketId` and a reason (`FOLLOW_UP_IDENTITY_MISSING` or
+  `FOLLOW_UP_IDENTITY_CONFLICT`), sets the triage disposition to `HUMAN_REVIEW` (keeping the model's
+  `recommendedAction`), and publishes nothing. This is a simulated referral, not a real review queue.
+- **Attempts versus effects.** The `createFollowUp` audit record is still emitted before the effect, once per
+  delivery: it records an attempt. The database row records the effect. A resend therefore shows two attempts and one
+  row. Scenario checks read audit records, so `idempotentTools` counts attempts in this mode; SJ-004 carries no
+  `messageId` and exercises the missing-identity review in this mode, not resend suppression.
+- **Failures.** A database failure that may be transient (connection loss, unknown commit outcome, serialization
+  failure, deadlock, server shutdown) is retried with the same key and data in a fresh transaction: up to 3 attempts,
+  started within a 10-second budget. The budget limits when a new attempt may start; each attempt has connect, login,
+  and socket timeouts set from the remaining budget, and no SQL statement timeout is configured, so it is not a hard
+  deadline on returning. A permanent failure (credentials, missing
+  table, privileges), an unexpected error after the store call began, an exhausted budget, or a review that cannot be
+  recorded is not acknowledged: the record is nacked, and with the required `fail` strategy the channel stops without
+  advancing the offset. Recovery is a restart.
+- **Quarantine.** In this mode a nack stops the channel, so a ticket whose correlation headers are invalid is not
+  nacked. The agent writes a record such as
+  `{"kind":"ticket-quarantined","topic":"support.tickets","partition":0,"offset":42,"reason":"INVALID_CORRELATION"}`
+  to `support.tickets.quarantine`, keyed by its Kafka coordinates, and acknowledges only after that write; if the
+  write fails, the record is nacked. The agent needs write access to that topic; the runner does not consume it.
+- **Configuration.** `STREAMJACK_FOLLOW_UP_STORE=POSTGRES`, `STREAMJACK_FOLLOW_UP_DB_URL` (a `jdbc:postgresql:` URL),
+  `STREAMJACK_FOLLOW_UP_DB_USER`, and `STREAMJACK_FOLLOW_UP_DB_PASSWORD`, plus
+  `mp.messaging.incoming.tickets.failure-strategy=fail`. The agent refuses to start unless the tickets channel uses
+  `fail`, manual commits, and the `throttled` commit strategy, and unless `support_follow_up` exists with the primary
+  key `(ticket_id, message_id)`. It never creates or alters the table: provision
+  [`db/follow-up-schema.sql`](../sample-agent/src/main/resources/db/follow-up-schema.sql) first. On the table, the
+  runtime role needs only `SELECT` and `INSERT`; it also needs `CONNECT` on the database and `USAGE` on the schema.
+  The startup check reads the system catalogs, which are readable by default, and needs no ownership or DDL rights.
+
 ## Verification strategy
 
 `mvn verify` runs:

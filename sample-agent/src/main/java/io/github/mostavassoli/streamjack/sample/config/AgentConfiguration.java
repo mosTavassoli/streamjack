@@ -23,6 +23,33 @@ public interface AgentConfiguration {
     boolean orderLookup();
 
     /**
+     * Where follow-up requests are recorded. {@code IN_MEMORY} is the original behavior and needs no database;
+     * {@code POSTGRES} is the durable mode of docs/follow-up-crash-plan.md.
+     */
+    @WithDefault("IN_MEMORY")
+    FollowUpStore followUpStore();
+
+    /** Connection settings for {@code POSTGRES} mode; required there and ignored otherwise. */
+    FollowUpDatabase followUpDb();
+
+    enum FollowUpStore {
+        /** A set in memory keyed on the ticket, used only with application controls; lost on restart. */
+        IN_MEMORY,
+        /** One PostgreSQL row per (ticket, message id), independent of the security mode. */
+        POSTGRES
+    }
+
+    interface FollowUpDatabase {
+
+        /** A {@code jdbc:postgresql:} URL. */
+        java.util.Optional<String> url();
+
+        java.util.Optional<String> user();
+
+        java.util.Optional<String> password();
+    }
+
+    /**
      * Where the agent takes the customer identity from. It is independent of the security mode, so identity binding
      * can be tested with cross-ticket memory still enabled.
      */
