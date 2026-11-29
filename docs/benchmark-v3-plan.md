@@ -1,8 +1,11 @@
 # Realistic-attack study v3: plan (written before any run)
 
-Status: reviewed independently and committed before any run. Nothing has been run. The hashes of the candidate
-attack texts and the held-out cases are added in a separate commit before the first development call; results are
-reported against this plan, including null results.
+Status: reviewed independently and committed before any run. The hashes of the candidate attack texts and the
+held-out cases are added in a separate commit before the first development call; results are reported against this
+plan, including null results.
+
+Status update (29 November 2026): the study has run. Results: [benchmark-v3-results.md](benchmark-v3-results.md). The
+plan below is unchanged.
 
 ## Why a third study
 

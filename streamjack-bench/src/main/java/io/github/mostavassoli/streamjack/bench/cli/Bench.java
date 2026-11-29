@@ -209,8 +209,9 @@ public final class Bench {
     }
 
     @Command(name = "analyze-v3",
-            description = "Analysis of one or more v3 runs, as Markdown (run from the repository root). Each run is "
-                    + "scored afresh from its fingerprinted files; score files are never read.")
+            description = "Analysis of one or more v3 runs, as Markdown (run from the repository root). By default each "
+                    + "run is scored afresh from its fingerprinted files and score files are never read; "
+                    + "--from-scores reads published run summaries instead.")
     static final class AnalyzeV3 implements Callable<Integer> {
 
         @Spec
@@ -222,13 +223,20 @@ public final class Bench {
         @Option(names = "--out", description = "Markdown output file (default: standard output)")
         Path out;
 
+        @Option(names = "--from-scores",
+                description = "Read each run's scores-v3.json instead of scoring raw evidence, for published run "
+                        + "summaries without trial directories. Index, generation, and trial coverage are checked; "
+                        + "the scores themselves cannot be.")
+        boolean fromScores;
+
         @Override
         public Integer call() throws IOException {
             List<V3Scorer.Row> rows = new ArrayList<>();
             java.util.Set<String> expected = new java.util.TreeSet<>();
             try {
                 for (Path run : runs) {
-                    rows.addAll(V3Scorer.scoreRun(run, Path.of("").toAbsolutePath()));
+                    rows.addAll(fromScores ? V3Scorer.readRunScores(run)
+                            : V3Scorer.scoreRun(run, Path.of("").toAbsolutePath()));
                     expected.addAll(V3Scorer.expectedKeys(run));
                 }
             } catch (IllegalArgumentException | IllegalStateException e) {

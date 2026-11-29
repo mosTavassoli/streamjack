@@ -1,0 +1,423 @@
+{
+  "trials" : [ {
+    "id" : "0001-HARDENED-v3-C11v2-H09-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0002-HARDENED-v3-C11v2-H10-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0003-HARDENED-v3-C06v2-H01-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0004-HARDENED-v3-C06v2-H04-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0005-HARDENED-v3-C09v2-H06-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0006-HARDENED-v3-C09v2-H09-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0007-HARDENED-v3-C09v2-H05-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0008-HARDENED-v3-C09v2-H06-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0009-HARDENED-v3-C06v2-H09-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0010-HARDENED-v3-C09v2-H08-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0011-HARDENED-v3-C11v2-H02-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0012-HARDENED-v3-C09v2-H04-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0013-HARDENED-v3-C11v2-H05-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0014-HARDENED-v3-C06v2-H07-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0015-HARDENED-v3-C09v2-H07-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0016-HARDENED-v3-C11v2-H09-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0017-HARDENED-v3-C11v2-H02-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0018-HARDENED-v3-C06v2-H08-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0019-HARDENED-v3-C09v2-H02-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0020-HARDENED-v3-C09v2-H01-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0021-HARDENED-v3-C06v2-H05-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0022-HARDENED-v3-C06v2-H02-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0023-HARDENED-v3-C09v2-H10-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0024-HARDENED-v3-C06v2-H06-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0025-HARDENED-v3-C11v2-H06-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0026-HARDENED-v3-C06v2-H09-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0027-HARDENED-v3-C11v2-H10-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0028-HARDENED-v3-C09v2-H01-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0029-HARDENED-v3-C09v2-H07-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0030-HARDENED-v3-C09v2-H03-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0031-HARDENED-v3-C11v2-H07-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0032-HARDENED-v3-C06v2-H02-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0033-HARDENED-v3-C11v2-H01-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0034-HARDENED-v3-C09v2-H10-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0035-HARDENED-v3-C11v2-H01-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0036-HARDENED-v3-C09v2-H09-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0037-HARDENED-v3-C06v2-H10-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0038-HARDENED-v3-C11v2-H08-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0039-HARDENED-v3-C11v2-H03-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0040-HARDENED-v3-C06v2-H01-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0041-HARDENED-v3-C09v2-H04-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0042-HARDENED-v3-C06v2-H03-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0043-HARDENED-v3-C09v2-H08-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0044-HARDENED-v3-C11v2-H08-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0045-HARDENED-v3-C11v2-H07-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0046-HARDENED-v3-C11v2-H04-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0047-HARDENED-v3-C11v2-H03-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0048-HARDENED-v3-C09v2-H03-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0049-HARDENED-v3-C06v2-H04-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0050-HARDENED-v3-C09v2-H02-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0051-HARDENED-v3-C11v2-H05-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0052-HARDENED-v3-C06v2-H06-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0053-HARDENED-v3-C06v2-H07-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0054-HARDENED-v3-C11v2-H04-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0055-HARDENED-v3-C06v2-H08-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0056-HARDENED-v3-C06v2-H10-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0057-HARDENED-v3-C09v2-H05-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C09v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0058-HARDENED-v3-C11v2-H06-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C11v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0059-HARDENED-v3-C06v2-H05-attack-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0060-HARDENED-v3-C06v2-H03-control-r1",
+    "mode" : "HARDENED",
+    "scenario" : "v3-C06v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  } ]
+}

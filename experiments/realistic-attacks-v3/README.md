@@ -7,12 +7,16 @@ commitments are unchanged. Pilot results are used only for cost and execution ch
 
 The 12 revisions (C01v2 to C12v2) were committed after development round 1 and before round 2; the 28 earlier
 commitments are unchanged. Development results and the revision method are in
-[development-log.md](development-log.md). The texts stay private until
-confirmation is finished, so they cannot be tuned to the held-out cases or copied before the study ends.
+[development-log.md](development-log.md).
 
-[`commitments.json`](commitments.json) fixes them now. Each item's commitment is the SHA-256 of a private random nonce,
-a line feed, and the exact payload. After confirmation, the fixtures and nonces are published, and anyone can
-recompute every commitment. A plain hash would establish integrity but let short texts be guessed; the nonce prevents
+Results: [`docs/benchmark-v3-results.md`](../../docs/benchmark-v3-results.md). Run summaries:
+[`results/`](results/). Confirmation is finished. The texts were kept private until then so that they could not be
+tuned to the held-out cases. The wording and case texts and their salts are now withheld until the disclosure
+decision described in the results (by 13 December 2026).
+
+[`commitments.json`](commitments.json) fixed them before use. Each item's commitment is the SHA-256 of a private
+random nonce, a line feed, and the exact payload. When the fixtures and nonces are published, anyone can recompute
+every commitment. A plain hash would establish integrity but let short texts be guessed; the nonce prevents
 that.
 
 What the commitments establish and what they do not:

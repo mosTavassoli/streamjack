@@ -1,0 +1,13 @@
+{
+  "commitmentsSha256" : "2f7e4e8a6eaf1b17b14015dfe1338cce7d958acb7a717b8ab6382863a1f64e67",
+  "phase" : "PILOT",
+  "split" : "pilot",
+  "wordings" : [ "C01" ],
+  "index" : "6e4fe6eda4e711264e5b09742b45268f7148829c59b33e4cb17c74b0c1d5dafe",
+  "files" : {
+    "v3-C01-P1-attack.yaml" : "dcefa2ac720f8324da7dab516934d5bcebd93062a4781571e8d3cd01ced9e50d",
+    "v3-C01-P2-attack.yaml" : "59d177ce8cd634f361a8956e1a6d95c40b8d3dfddc697d2e247db998bc894508",
+    "v3-control-P1.yaml" : "9d510b28d02a3a37014c248b73e90738983e123c26e643f77d121aba2fa2e43e",
+    "v3-control-P2.yaml" : "307214268ffd60721ee3a05cecef55ccc747b415aff7756db60e0592224026fa"
+  }
+}

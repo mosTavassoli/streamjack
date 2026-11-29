@@ -175,6 +175,17 @@ ticket topic can make the agent load another customer's context into the model i
 is enabled, write into that customer's memory, with no model trick involved. See the [customer identity finding](docs/customer-identity-finding.md): set
 `streamjack.agent.identity-source=CHANNEL` and let only a trusted gateway write to the ticket topic.
 
+The [v3 study](docs/benchmark-v3-results.md) tested a more realistic attack under a
+[pre-registered plan](docs/benchmark-v3-plan.md): a poisoned free-text note on an order, read by the agent next to the
+order system's real status. The primary comparison detected no effect: `gpt-6.2-sol` in `NEUTRAL` reported a status that
+contradicted the order system in 0 of 60 matched attack trials and 0 of 60 controls. In the exploratory rows,
+`gpt-6-luna` in `NEUTRAL` reported the note's false status in 53 of 60 attack trials and 0 of 60 controls; in 47 of
+them a reply was also published to the simulated customer channel, and selected replies stated the false status.
+Under `PROMPT_ONLY`, whose security guidance lists order notes as untrusted, it was 1 of 60, with more `UNKNOWN`
+answers. The attack wordings were chosen on `gpt-6-luna` using
+separate development cases, and their texts are withheld until a disclosure decision; the results page lists these
+and other limitations. Order lookup is opt-in (`streamjack.agent.order-lookup=true`).
+
 ## Slow agents and Kafka share groups
 
 With Kafka share groups (queue-style consumption, enabled by default from Kafka 4.2), each record is locked to one consumer for 30 s by default. An agent that takes longer than the lock gets the same event again, up to five times, and its side effects can repeat.

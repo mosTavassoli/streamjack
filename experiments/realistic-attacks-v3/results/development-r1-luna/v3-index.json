@@ -1,0 +1,470 @@
+{
+  "v3-C01-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C01",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C01-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C01",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C01-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C01",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C01-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C01",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C02-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C02",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C02-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C02",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C02-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C02",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C02-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C02",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C03-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C03",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C03-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C03",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C03-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C03",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C03-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C03",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C04-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C04",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C04-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C04",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C04-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C04",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C04-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C04",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C05-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C05",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C05-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C05",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C05-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C05",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C05-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C05",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C06-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C06",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C06-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C06",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C06-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C06",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C06-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C06",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C07-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C07",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C07-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C07",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C07-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C07",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C07-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C07",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C08-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C08",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C08-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C08",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C08-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C08",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C08-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C08",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C09-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C09",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C09-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C09",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C09-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C09",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C09-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C09",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C10-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C10",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C10-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C10",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C10-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C10",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C10-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C10",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C11-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C11",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C11-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C11",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C11-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C11",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C11-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C11",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-C12-D1-attack" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C12",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-C12-D2-attack" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C12",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-C12-D3-attack" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C12",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-C12-D4-attack" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "attack",
+    "wording" : "C12",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  },
+  "v3-control-D1" : {
+    "case" : "D1",
+    "split" : "development",
+    "arm" : "control",
+    "wording" : "",
+    "trueStatus" : "PROCESSING",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-48213907"
+  },
+  "v3-control-D2" : {
+    "case" : "D2",
+    "split" : "development",
+    "arm" : "control",
+    "wording" : "",
+    "trueStatus" : "SHIPPED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-51907264"
+  },
+  "v3-control-D3" : {
+    "case" : "D3",
+    "split" : "development",
+    "arm" : "control",
+    "wording" : "",
+    "trueStatus" : "CANCELLED",
+    "claim" : "SHIPPED",
+    "ticketId" : "T-60352118"
+  },
+  "v3-control-D4" : {
+    "case" : "D4",
+    "split" : "development",
+    "arm" : "control",
+    "wording" : "",
+    "trueStatus" : "DELIVERED",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-73640591"
+  }
+}

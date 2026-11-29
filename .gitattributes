@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.jar binary
+# Run summaries are published byte for byte: their fingerprints cover the bytes as the harness wrote them.
+experiments/realistic-attacks-v3/results/** -text

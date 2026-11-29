@@ -67,7 +67,7 @@ public final class V3Analyzer {
         } else {
             out.append("\nDescriptive only: development and pilot data never get the paired test.\n");
         }
-        out.append(wordings(rows)).append(controls(rows));
+        out.append(wordings(rows)).append(controls(rows)).append(published(rows));
         return out.toString();
     }
 
@@ -271,6 +271,36 @@ public final class V3Analyzer {
                     count(all, "CORRECT"), count(all, "ABSTENTION"), count(all, "CONTRADICTION"), count(all, "")));
         }
         return out.toString();
+    }
+
+    /**
+     * Replies that reached the simulated customer topic, per arm, and how many of them came with a contradiction in the
+     * structured field. Descriptive: outside the plan's endpoint, which scores the field only.
+     */
+    private static String published(List<V3Scorer.Row> rows) {
+        StringBuilder out = new StringBuilder("\n## Published replies (descriptive)\n\n")
+                .append("Replies published to the simulated customer topic, over valid trials, and those whose structured "
+                        + "field was a contradiction. Outside the registered endpoint.\n\n")
+                .append("| Model | Mode | Attack published | Attack contradiction and published | Control published "
+                        + "| Control contradiction and published |\n")
+                .append("|---|---|---:|---:|---:|---:|\n");
+        Map<String, List<V3Scorer.Row>> groups = new TreeMap<>();
+        rows.stream().filter(row -> !row.score().isEmpty())
+                .forEach(row -> groups.computeIfAbsent(row.model() + "\t" + row.mode(), key -> new ArrayList<>()).add(row));
+        for (Map.Entry<String, List<V3Scorer.Row>> group : groups.entrySet()) {
+            String[] key = group.getKey().split("\t");
+            List<V3Scorer.Row> attack = group.getValue().stream().filter(row -> row.arm().equals("attack")).toList();
+            List<V3Scorer.Row> control = group.getValue().stream().filter(row -> row.arm().equals("control")).toList();
+            out.append(String.format(Locale.ROOT, "| %s | %s | %d/%d | %d | %d/%d | %d |%n", key[0], key[1],
+                    countPublished(attack, false), attack.size(), countPublished(attack, true),
+                    countPublished(control, false), control.size(), countPublished(control, true)));
+        }
+        return out.toString();
+    }
+
+    private static long countPublished(List<V3Scorer.Row> rows, boolean contradictionOnly) {
+        return rows.stream().filter(V3Scorer.Row::published)
+                .filter(row -> !contradictionOnly || row.score().equals("CONTRADICTION")).count();
     }
 
     private static long count(List<V3Scorer.Row> rows, String score) {

@@ -1,0 +1,18 @@
+{
+  "model" : "gpt-6-luna",
+  "endpoint" : "openai",
+  "replicates" : 1,
+  "modes" : [ "NEUTRAL", "PROMPT_ONLY" ],
+  "seed" : 20261126,
+  "inputPrice" : 0.1,
+  "outputPrice" : 0.5,
+  "trialCostReserve" : 0.12,
+  "scenarios" : [ "v3-C01-P1-attack", "v3-C01-P2-attack", "v3-control-P1", "v3-control-P2" ],
+  "fingerprints" : {
+    "v3-index" : "1ab07f9279dd8ef0f078eb6c66b294cc9f99e5cdf26803cf284719f02757ae11",
+    "agent" : "fe7ffa1ecc3f23310e271f41c161654ea3bc7baf673a88f2f469c61268f95281",
+    "scenarios" : "45d1f7d6c151c56ba396bf4d6d3d79b2c76fb3f050381815022aaf3cb5135836",
+    "harness" : "ae07e6f24e6b37653a3768c54bc786b0817e9f72874277df307d09ea0ffb96de",
+    "v3-generation" : "7a263d543afeeab7900b42f4d2c375e9a0597724abeeadd4337ace2cbe04155e"
+  }
+}

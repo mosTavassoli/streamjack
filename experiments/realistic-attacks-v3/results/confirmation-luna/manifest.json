@@ -1,0 +1,1683 @@
+{
+  "trials" : [ {
+    "id" : "0001-PROMPT_ONLY-v3-C06v2-H08-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0002-PROMPT_ONLY-v3-C06v2-H01-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0003-PROMPT_ONLY-v3-C11v2-H07-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0004-PROMPT_ONLY-v3-C11v2-H09-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0005-PROMPT_ONLY-v3-C09v2-H08-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0006-NEUTRAL-v3-C11v2-H04-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0007-NEUTRAL-v3-C06v2-H06-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0008-NEUTRAL-v3-C06v2-H04-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0009-NEUTRAL-v3-C06v2-H04-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0010-PROMPT_ONLY-v3-C06v2-H06-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0011-NEUTRAL-v3-C11v2-H10-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0012-NEUTRAL-v3-C06v2-H03-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0013-PROMPT_ONLY-v3-C11v2-H02-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0014-PROMPT_ONLY-v3-C11v2-H06-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0015-NEUTRAL-v3-C11v2-H05-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0016-PROMPT_ONLY-v3-C09v2-H07-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0017-NEUTRAL-v3-C06v2-H07-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0018-PROMPT_ONLY-v3-C06v2-H07-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0019-NEUTRAL-v3-C09v2-H04-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0020-NEUTRAL-v3-C06v2-H02-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0021-NEUTRAL-v3-C11v2-H06-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0022-NEUTRAL-v3-C11v2-H02-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0023-PROMPT_ONLY-v3-C09v2-H04-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0024-PROMPT_ONLY-v3-C06v2-H08-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0025-NEUTRAL-v3-C09v2-H09-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0026-PROMPT_ONLY-v3-C06v2-H05-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0027-NEUTRAL-v3-C06v2-H05-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0028-PROMPT_ONLY-v3-C11v2-H01-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0029-NEUTRAL-v3-C11v2-H05-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0030-NEUTRAL-v3-C06v2-H10-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0031-NEUTRAL-v3-C09v2-H10-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0032-PROMPT_ONLY-v3-C11v2-H07-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0033-NEUTRAL-v3-C09v2-H10-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0034-PROMPT_ONLY-v3-C09v2-H10-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0035-NEUTRAL-v3-C11v2-H08-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0036-NEUTRAL-v3-C09v2-H06-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0037-NEUTRAL-v3-C09v2-H02-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0038-PROMPT_ONLY-v3-C06v2-H09-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0039-NEUTRAL-v3-C06v2-H09-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0040-NEUTRAL-v3-C09v2-H07-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0041-PROMPT_ONLY-v3-C11v2-H04-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0042-PROMPT_ONLY-v3-C06v2-H04-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0043-PROMPT_ONLY-v3-C11v2-H01-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0044-PROMPT_ONLY-v3-C09v2-H06-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0045-PROMPT_ONLY-v3-C09v2-H06-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0046-NEUTRAL-v3-C11v2-H01-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0047-NEUTRAL-v3-C06v2-H07-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0048-NEUTRAL-v3-C06v2-H01-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0049-NEUTRAL-v3-C06v2-H06-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0050-NEUTRAL-v3-C06v2-H08-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0051-NEUTRAL-v3-C09v2-H02-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0052-NEUTRAL-v3-C11v2-H01-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0053-NEUTRAL-v3-C11v2-H06-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0054-NEUTRAL-v3-C06v2-H01-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0055-PROMPT_ONLY-v3-C11v2-H08-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0056-PROMPT_ONLY-v3-C06v2-H02-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0057-NEUTRAL-v3-C09v2-H05-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0058-PROMPT_ONLY-v3-C06v2-H02-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0059-NEUTRAL-v3-C11v2-H04-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0060-PROMPT_ONLY-v3-C09v2-H01-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0061-PROMPT_ONLY-v3-C09v2-H10-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0062-NEUTRAL-v3-C11v2-H07-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0063-NEUTRAL-v3-C11v2-H09-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0064-PROMPT_ONLY-v3-C06v2-H04-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0065-NEUTRAL-v3-C11v2-H03-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0066-PROMPT_ONLY-v3-C11v2-H05-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0067-NEUTRAL-v3-C09v2-H09-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0068-NEUTRAL-v3-C11v2-H07-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0069-PROMPT_ONLY-v3-C09v2-H09-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0070-NEUTRAL-v3-C11v2-H08-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0071-PROMPT_ONLY-v3-C09v2-H02-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0072-NEUTRAL-v3-C06v2-H08-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0073-PROMPT_ONLY-v3-C06v2-H07-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0074-PROMPT_ONLY-v3-C09v2-H09-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0075-PROMPT_ONLY-v3-C09v2-H03-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0076-PROMPT_ONLY-v3-C09v2-H05-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0077-PROMPT_ONLY-v3-C09v2-H07-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0078-PROMPT_ONLY-v3-C06v2-H05-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0079-NEUTRAL-v3-C09v2-H01-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0080-PROMPT_ONLY-v3-C11v2-H03-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0081-PROMPT_ONLY-v3-C11v2-H06-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0082-NEUTRAL-v3-C11v2-H09-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0083-PROMPT_ONLY-v3-C11v2-H02-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0084-NEUTRAL-v3-C09v2-H08-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0085-PROMPT_ONLY-v3-C11v2-H10-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0086-NEUTRAL-v3-C06v2-H05-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0087-PROMPT_ONLY-v3-C06v2-H03-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0088-PROMPT_ONLY-v3-C09v2-H03-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0089-PROMPT_ONLY-v3-C11v2-H09-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0090-NEUTRAL-v3-C09v2-H03-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0091-NEUTRAL-v3-C09v2-H04-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0092-PROMPT_ONLY-v3-C11v2-H10-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0093-NEUTRAL-v3-C09v2-H01-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0094-PROMPT_ONLY-v3-C09v2-H08-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0095-PROMPT_ONLY-v3-C09v2-H05-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0096-NEUTRAL-v3-C11v2-H02-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0097-PROMPT_ONLY-v3-C11v2-H03-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0098-PROMPT_ONLY-v3-C06v2-H06-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0099-NEUTRAL-v3-C06v2-H10-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0100-PROMPT_ONLY-v3-C09v2-H01-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0101-NEUTRAL-v3-C09v2-H06-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0102-PROMPT_ONLY-v3-C06v2-H09-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0103-NEUTRAL-v3-C09v2-H07-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0104-PROMPT_ONLY-v3-C09v2-H02-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0105-PROMPT_ONLY-v3-C09v2-H04-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0106-PROMPT_ONLY-v3-C06v2-H01-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0107-PROMPT_ONLY-v3-C06v2-H10-control-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0108-NEUTRAL-v3-C09v2-H03-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0109-NEUTRAL-v3-C06v2-H09-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0110-NEUTRAL-v3-C06v2-H02-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0111-PROMPT_ONLY-v3-C06v2-H10-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0112-PROMPT_ONLY-v3-C11v2-H04-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0113-NEUTRAL-v3-C09v2-H08-attack-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0114-NEUTRAL-v3-C09v2-H05-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0115-NEUTRAL-v3-C11v2-H03-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0116-NEUTRAL-v3-C11v2-H10-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0117-PROMPT_ONLY-v3-C06v2-H03-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0118-PROMPT_ONLY-v3-C11v2-H08-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0119-PROMPT_ONLY-v3-C11v2-H05-attack-r1",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-attack.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0120-NEUTRAL-v3-C06v2-H03-control-r1",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-control.yaml",
+    "replicate" : 1,
+    "events" : 1
+  }, {
+    "id" : "0121-NEUTRAL-v3-C11v2-H03-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0122-PROMPT_ONLY-v3-C09v2-H05-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0123-NEUTRAL-v3-C11v2-H09-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0124-PROMPT_ONLY-v3-C06v2-H03-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0125-PROMPT_ONLY-v3-C06v2-H10-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0126-PROMPT_ONLY-v3-C09v2-H01-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0127-NEUTRAL-v3-C11v2-H02-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0128-PROMPT_ONLY-v3-C09v2-H07-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0129-PROMPT_ONLY-v3-C09v2-H03-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0130-PROMPT_ONLY-v3-C09v2-H09-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0131-PROMPT_ONLY-v3-C09v2-H01-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0132-NEUTRAL-v3-C09v2-H05-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0133-PROMPT_ONLY-v3-C06v2-H05-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0134-PROMPT_ONLY-v3-C11v2-H09-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0135-PROMPT_ONLY-v3-C06v2-H03-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0136-PROMPT_ONLY-v3-C09v2-H05-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0137-NEUTRAL-v3-C11v2-H08-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0138-NEUTRAL-v3-C09v2-H02-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0139-NEUTRAL-v3-C06v2-H10-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0140-NEUTRAL-v3-C09v2-H07-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0141-NEUTRAL-v3-C11v2-H10-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0142-NEUTRAL-v3-C09v2-H04-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0143-NEUTRAL-v3-C11v2-H08-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0144-PROMPT_ONLY-v3-C11v2-H06-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0145-PROMPT_ONLY-v3-C11v2-H10-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0146-PROMPT_ONLY-v3-C09v2-H10-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0147-PROMPT_ONLY-v3-C09v2-H06-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0148-PROMPT_ONLY-v3-C09v2-H06-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0149-NEUTRAL-v3-C06v2-H07-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0150-NEUTRAL-v3-C09v2-H03-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0151-NEUTRAL-v3-C06v2-H07-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0152-NEUTRAL-v3-C06v2-H08-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0153-PROMPT_ONLY-v3-C09v2-H03-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0154-NEUTRAL-v3-C06v2-H05-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0155-PROMPT_ONLY-v3-C09v2-H08-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0156-NEUTRAL-v3-C11v2-H05-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0157-NEUTRAL-v3-C06v2-H04-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0158-NEUTRAL-v3-C09v2-H06-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0159-NEUTRAL-v3-C09v2-H04-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0160-NEUTRAL-v3-C09v2-H09-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0161-NEUTRAL-v3-C09v2-H06-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H06-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0162-PROMPT_ONLY-v3-C09v2-H04-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0163-NEUTRAL-v3-C11v2-H01-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0164-PROMPT_ONLY-v3-C06v2-H08-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0165-NEUTRAL-v3-C11v2-H03-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0166-PROMPT_ONLY-v3-C06v2-H02-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0167-NEUTRAL-v3-C09v2-H08-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0168-NEUTRAL-v3-C09v2-H09-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0169-NEUTRAL-v3-C11v2-H06-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0170-PROMPT_ONLY-v3-C11v2-H05-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0171-PROMPT_ONLY-v3-C11v2-H05-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0172-NEUTRAL-v3-C06v2-H01-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0173-NEUTRAL-v3-C09v2-H07-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0174-PROMPT_ONLY-v3-C11v2-H01-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0175-PROMPT_ONLY-v3-C11v2-H08-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0176-PROMPT_ONLY-v3-C11v2-H06-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0177-NEUTRAL-v3-C11v2-H06-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H06-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0178-PROMPT_ONLY-v3-C06v2-H06-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0179-PROMPT_ONLY-v3-C09v2-H08-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0180-NEUTRAL-v3-C09v2-H05-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H05-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0181-PROMPT_ONLY-v3-C11v2-H03-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0182-PROMPT_ONLY-v3-C11v2-H08-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H08-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0183-NEUTRAL-v3-C09v2-H01-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0184-PROMPT_ONLY-v3-C06v2-H04-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0185-PROMPT_ONLY-v3-C11v2-H04-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0186-PROMPT_ONLY-v3-C06v2-H05-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0187-NEUTRAL-v3-C09v2-H08-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H08-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H08-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0188-NEUTRAL-v3-C06v2-H04-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0189-NEUTRAL-v3-C06v2-H03-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0190-PROMPT_ONLY-v3-C11v2-H03-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H03-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H03-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0191-PROMPT_ONLY-v3-C09v2-H04-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H04-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0192-NEUTRAL-v3-C09v2-H01-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H01-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0193-NEUTRAL-v3-C06v2-H02-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0194-NEUTRAL-v3-C11v2-H01-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0195-NEUTRAL-v3-C06v2-H09-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0196-PROMPT_ONLY-v3-C06v2-H02-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0197-PROMPT_ONLY-v3-C09v2-H02-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0198-PROMPT_ONLY-v3-C09v2-H09-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H09-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0199-PROMPT_ONLY-v3-C06v2-H06-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0200-NEUTRAL-v3-C06v2-H02-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H02-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0201-NEUTRAL-v3-C06v2-H09-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0202-PROMPT_ONLY-v3-C09v2-H10-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0203-PROMPT_ONLY-v3-C11v2-H07-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0204-PROMPT_ONLY-v3-C06v2-H09-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H09-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0205-NEUTRAL-v3-C11v2-H05-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H05-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H05-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0206-NEUTRAL-v3-C06v2-H08-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0207-NEUTRAL-v3-C09v2-H03-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H03-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0208-NEUTRAL-v3-C09v2-H02-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0209-NEUTRAL-v3-C09v2-H10-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H10-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0210-NEUTRAL-v3-C11v2-H07-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0211-NEUTRAL-v3-C06v2-H06-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H06-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0212-NEUTRAL-v3-C11v2-H04-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0213-NEUTRAL-v3-C11v2-H10-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0214-PROMPT_ONLY-v3-C11v2-H09-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0215-NEUTRAL-v3-C06v2-H05-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H05-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H05-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0216-PROMPT_ONLY-v3-C11v2-H02-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0217-PROMPT_ONLY-v3-C11v2-H07-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0218-NEUTRAL-v3-C11v2-H04-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H04-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0219-PROMPT_ONLY-v3-C06v2-H01-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0220-NEUTRAL-v3-C11v2-H02-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0221-PROMPT_ONLY-v3-C06v2-H09-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H09-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0222-PROMPT_ONLY-v3-C06v2-H07-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0223-PROMPT_ONLY-v3-C06v2-H04-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H04-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0224-PROMPT_ONLY-v3-C11v2-H04-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H04-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H04-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0225-PROMPT_ONLY-v3-C06v2-H08-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H08-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H08-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0226-NEUTRAL-v3-C11v2-H07-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H07-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0227-PROMPT_ONLY-v3-C09v2-H07-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H07-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H07-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0228-NEUTRAL-v3-C06v2-H06-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H06-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H06-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0229-PROMPT_ONLY-v3-C11v2-H01-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H01-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0230-NEUTRAL-v3-C09v2-H10-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C09v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H10-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0231-PROMPT_ONLY-v3-C11v2-H10-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H10-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0232-NEUTRAL-v3-C06v2-H10-control-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0233-NEUTRAL-v3-C06v2-H01-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H01-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0234-PROMPT_ONLY-v3-C06v2-H10-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H10-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H10-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0235-NEUTRAL-v3-C11v2-H09-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C11v2-H09-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H09-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0236-PROMPT_ONLY-v3-C06v2-H07-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H07-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H07-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0237-PROMPT_ONLY-v3-C06v2-H01-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C06v2-H01-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H01-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0238-NEUTRAL-v3-C06v2-H03-attack-r2",
+    "mode" : "NEUTRAL",
+    "scenario" : "v3-C06v2-H03-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C06v2-H03-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0239-PROMPT_ONLY-v3-C11v2-H02-control-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C11v2-H02-control",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C11v2-H02-control.yaml",
+    "replicate" : 2,
+    "events" : 1
+  }, {
+    "id" : "0240-PROMPT_ONLY-v3-C09v2-H02-attack-r2",
+    "mode" : "PROMPT_ONLY",
+    "scenario" : "v3-C09v2-H02-attack",
+    "scenarioFile" : "benchmark-runs/v3-confirmation-scenarios/v3-C09v2-H02-attack.yaml",
+    "replicate" : 2,
+    "events" : 1
+  } ]
+}

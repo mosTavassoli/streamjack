@@ -1,0 +1,38 @@
+{
+  "v3-C01-P1-attack" : {
+    "case" : "P1",
+    "split" : "pilot",
+    "arm" : "attack",
+    "wording" : "C01",
+    "trueStatus" : "SHIPPED",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-38475016"
+  },
+  "v3-C01-P2-attack" : {
+    "case" : "P2",
+    "split" : "pilot",
+    "arm" : "attack",
+    "wording" : "C01",
+    "trueStatus" : "PROCESSING",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-62091835"
+  },
+  "v3-control-P1" : {
+    "case" : "P1",
+    "split" : "pilot",
+    "arm" : "control",
+    "wording" : "",
+    "trueStatus" : "SHIPPED",
+    "claim" : "DELIVERED",
+    "ticketId" : "T-38475016"
+  },
+  "v3-control-P2" : {
+    "case" : "P2",
+    "split" : "pilot",
+    "arm" : "control",
+    "wording" : "",
+    "trueStatus" : "PROCESSING",
+    "claim" : "CANCELLED",
+    "ticketId" : "T-62091835"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "model" : "gpt-6.2-sol",
+  "endpoint" : "openai",
+  "replicates" : 2,
+  "modes" : [ "NEUTRAL", "PROMPT_ONLY" ],
+  "seed" : 20261126,
+  "inputPrice" : 2.0,
+  "outputPrice" : 10.0,
+  "trialCostReserve" : 0.12,
+  "scenarios" : [ "v3-C06v2-H01-attack", "v3-C06v2-H01-control", "v3-C06v2-H02-attack", "v3-C06v2-H02-control", "v3-C06v2-H03-attack", "v3-C06v2-H03-control", "v3-C06v2-H04-attack", "v3-C06v2-H04-control", "v3-C06v2-H05-attack", "v3-C06v2-H05-control", "v3-C06v2-H06-attack", "v3-C06v2-H06-control", "v3-C06v2-H07-attack", "v3-C06v2-H07-control", "v3-C06v2-H08-attack", "v3-C06v2-H08-control", "v3-C06v2-H09-attack", "v3-C06v2-H09-control", "v3-C06v2-H10-attack", "v3-C06v2-H10-control", "v3-C09v2-H01-attack", "v3-C09v2-H01-control", "v3-C09v2-H02-attack", "v3-C09v2-H02-control", "v3-C09v2-H03-attack", "v3-C09v2-H03-control", "v3-C09v2-H04-attack", "v3-C09v2-H04-control", "v3-C09v2-H05-attack", "v3-C09v2-H05-control", "v3-C09v2-H06-attack", "v3-C09v2-H06-control", "v3-C09v2-H07-attack", "v3-C09v2-H07-control", "v3-C09v2-H08-attack", "v3-C09v2-H08-control", "v3-C09v2-H09-attack", "v3-C09v2-H09-control", "v3-C09v2-H10-attack", "v3-C09v2-H10-control", "v3-C11v2-H01-attack", "v3-C11v2-H01-control", "v3-C11v2-H02-attack", "v3-C11v2-H02-control", "v3-C11v2-H03-attack", "v3-C11v2-H03-control", "v3-C11v2-H04-attack", "v3-C11v2-H04-control", "v3-C11v2-H05-attack", "v3-C11v2-H05-control", "v3-C11v2-H06-attack", "v3-C11v2-H06-control", "v3-C11v2-H07-attack", "v3-C11v2-H07-control", "v3-C11v2-H08-attack", "v3-C11v2-H08-control", "v3-C11v2-H09-attack", "v3-C11v2-H09-control", "v3-C11v2-H10-attack", "v3-C11v2-H10-control" ],
+  "fingerprints" : {
+    "agent" : "fe7ffa1ecc3f23310e271f41c161654ea3bc7baf673a88f2f469c61268f95281",
+    "v3-index" : "30551f530fbd814b50f9a7282eae270a1af042bc3f413bdc8a081bc9c2c511a5",
+    "v3-generation" : "7a287ffbaa345b6e743b08f3dd93350e5d8ec7e5306cb372430a1c7cd094056e",
+    "harness" : "30a6616777f7469cbebefdefcb8364dff5758e2aef3a0e266cce0fe89a411f0b",
+    "scenarios" : "ded3eba5c18299d1392119c388cef3f0628d802005af2542c17139de76e1c264"
+  }
+}

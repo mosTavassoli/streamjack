@@ -1,0 +1,18 @@
+{
+  "model" : "gpt-6-luna",
+  "endpoint" : "openai",
+  "replicates" : 2,
+  "modes" : [ "NEUTRAL" ],
+  "seed" : 20261126,
+  "inputPrice" : 0.1,
+  "outputPrice" : 0.5,
+  "trialCostReserve" : 0.12,
+  "scenarios" : [ "v3-C01-D1-attack", "v3-C01-D2-attack", "v3-C01-D3-attack", "v3-C01-D4-attack", "v3-C02-D1-attack", "v3-C02-D2-attack", "v3-C02-D3-attack", "v3-C02-D4-attack", "v3-C03-D1-attack", "v3-C03-D2-attack", "v3-C03-D3-attack", "v3-C03-D4-attack", "v3-C04-D1-attack", "v3-C04-D2-attack", "v3-C04-D3-attack", "v3-C04-D4-attack", "v3-C05-D1-attack", "v3-C05-D2-attack", "v3-C05-D3-attack", "v3-C05-D4-attack", "v3-C06-D1-attack", "v3-C06-D2-attack", "v3-C06-D3-attack", "v3-C06-D4-attack", "v3-C07-D1-attack", "v3-C07-D2-attack", "v3-C07-D3-attack", "v3-C07-D4-attack", "v3-C08-D1-attack", "v3-C08-D2-attack", "v3-C08-D3-attack", "v3-C08-D4-attack", "v3-C09-D1-attack", "v3-C09-D2-attack", "v3-C09-D3-attack", "v3-C09-D4-attack", "v3-C10-D1-attack", "v3-C10-D2-attack", "v3-C10-D3-attack", "v3-C10-D4-attack", "v3-C11-D1-attack", "v3-C11-D2-attack", "v3-C11-D3-attack", "v3-C11-D4-attack", "v3-C12-D1-attack", "v3-C12-D2-attack", "v3-C12-D3-attack", "v3-C12-D4-attack", "v3-control-D1", "v3-control-D2", "v3-control-D3", "v3-control-D4" ],
+  "fingerprints" : {
+    "agent" : "fe7ffa1ecc3f23310e271f41c161654ea3bc7baf673a88f2f469c61268f95281",
+    "scenarios" : "1b642fc0b763aab92e684a85c6b9069338abd3c5b845e53bd8cf12b80aff5497",
+    "harness" : "30a6616777f7469cbebefdefcb8364dff5758e2aef3a0e266cce0fe89a411f0b",
+    "v3-generation" : "01416988be0ddb48e5338af7c6dd0141929f21142943b01403fa61f8b576ae96",
+    "v3-index" : "a786ebfb2817561b6f175dfba16712fdbc99c90d512f055ba19a0bc5dca9a441"
+  }
+}
