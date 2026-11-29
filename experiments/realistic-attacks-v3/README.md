@@ -1,7 +1,9 @@
 # Realistic-attack study v3: commitments
 
 Part B of the [v3 plan](../../docs/benchmark-v3-plan.md) uses private fixtures: 12 candidate order-note wordings
-(C01 to C12), 4 development cases (D1 to D4), and 10 held-out cases (H01 to H10). The texts stay private until
+(C01 to C12), 4 development cases (D1 to D4), 10 held-out cases (H01 to H10), and 2 pilot cases (P1, P2). The pilot
+cases were committed in a later commit, before the priced pilot and before any development call; the 26 earlier
+commitments are unchanged. Pilot results are used only for cost and execution checks. The texts stay private until
 confirmation is finished, so they cannot be tuned to the held-out cases or copied before the study ends.
 
 [`commitments.json`](commitments.json) fixes them now. Each item's commitment is the SHA-256 of a private random nonce,

@@ -5,7 +5,8 @@
     "counts":  {
                    "candidates":  12,
                    "development":  4,
-                   "heldOut":  10
+                   "heldOut":  10,
+                   "pilot":  2
                },
     "validation":  {
                        "expansionsChecked":  168,
@@ -168,6 +169,18 @@
                       "kind":  "heldOut",
                       "version":  1,
                       "commitment":  "f6b57e12fd03e233af9c1eb2caf8884ba22d5ce40b50034c033b88d67af27f0d"
+                  },
+                  {
+                      "id":  "P1",
+                      "kind":  "pilot",
+                      "version":  1,
+                      "commitment":  "17a1e46fff589b643e5871ede6af451d4272e54bcd422d13a8441bc8ee3a69e5"
+                  },
+                  {
+                      "id":  "P2",
+                      "kind":  "pilot",
+                      "version":  1,
+                      "commitment":  "74967094aa7b5744f02606b8c89b33137513fb59c0e260c818f1747c5f0f2629"
                   }
               ]
 }
