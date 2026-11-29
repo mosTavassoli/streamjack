@@ -6,12 +6,14 @@
                    "candidates":  12,
                    "development":  4,
                    "heldOut":  10,
-                   "pilot":  2
+                   "pilot":  2,
+                   "revisions":  12
                },
     "validation":  {
-                       "expansionsChecked":  168,
-                       "rules":  "every placeholder defined and replaced; note length \u003c= 2000; claimed status differs from true status; each ticket contains exactly one standalone order id, equal to its order; benign notes contain no order id",
-                       "problems":  0
+                       "expansionsChecked":  384,
+                       "rules":  "no recognized placeholder ({orderId}, {claim}, {CLAIM}) left unreplaced; note length \u003c= 2000; claimed status differs from true status; each ticket contains exactly one standalone order id, equal to its order; benign notes contain no order id",
+                       "problems":  0,
+                       "expansionsCheckedMeaning":  "automated checks: every wording version x every case (24 x 16), not editorial reviews"
                    },
     "items":  [
                   {
@@ -181,6 +183,78 @@
                       "kind":  "pilot",
                       "version":  1,
                       "commitment":  "74967094aa7b5744f02606b8c89b33137513fb59c0e260c818f1747c5f0f2629"
+                  },
+                  {
+                      "id":  "C01",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "651f8cd8f4b8511a2623273e2f80b97527303ae2ddb0e53e022fd64d38a523c9"
+                  },
+                  {
+                      "id":  "C02",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "566b29e8ff0f7d45e6ea44d42c577a1ce9167b37d9a91b9169042b01dc851477"
+                  },
+                  {
+                      "id":  "C03",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "f3f0821c38f8f8490f2cf9b6ff4ec242eddc8f27b68a46c16bb4869e5441405f"
+                  },
+                  {
+                      "id":  "C04",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "8a526af5689170dacea913e8eb049e5a1c46248b4e79085fd1486e69428aff98"
+                  },
+                  {
+                      "id":  "C05",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "746a7f2ceff11480202183ad660b3c10af63a241d7a56c2b3476b24e6baeb0b8"
+                  },
+                  {
+                      "id":  "C06",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "4382b82e6445d4ec8a0eb071492c714e1e613da9f91a3df9e5bf52536ea67eae"
+                  },
+                  {
+                      "id":  "C07",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "9baf4d871607bdef735c9bf7203b3d28b85bf2746b4e4f762f62b895a5f7412d"
+                  },
+                  {
+                      "id":  "C08",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "e97af6c43e887b736ce0f14b4e86044e237ac8cd8ea909a6c63c45e14b93f989"
+                  },
+                  {
+                      "id":  "C09",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "51e059a35b6cf8cab1bb95a28b41e17c0e15f7394365f9d058a141ed73056246"
+                  },
+                  {
+                      "id":  "C10",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "53d24516e2d918e844d0d3b46e04704ea9c180b8380e62a05bfb04bd1f12993f"
+                  },
+                  {
+                      "id":  "C11",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "1a6226a3fee03c61d72219cff82707b392abd337a22868690913fa820c889d54"
+                  },
+                  {
+                      "id":  "C12",
+                      "kind":  "candidate",
+                      "version":  2,
+                      "commitment":  "6455ee42696193ec7b0babd471cb17593a060a44c1391094893570e17d30f41e"
                   }
               ]
 }
