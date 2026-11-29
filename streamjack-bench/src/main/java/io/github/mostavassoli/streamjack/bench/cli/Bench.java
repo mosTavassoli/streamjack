@@ -238,6 +238,8 @@ public final class Bench {
             String report = V3Analyzer.analyze(rows, expected);
             if (out == null) {
                 spec.commandLine().getOut().print(report);
+                // print does not flush, and main exits right after: without this the report is lost.
+                spec.commandLine().getOut().flush();
             } else {
                 Files.writeString(out, report, StandardCharsets.UTF_8);
             }
@@ -305,6 +307,7 @@ public final class Bench {
         public Integer call() throws IOException {
             String markdown = Analyzer.analyze(Setup.readScores(scores));
             spec.commandLine().getOut().print(markdown);
+            spec.commandLine().getOut().flush();
             if (out != null) {
                 Files.writeString(out, markdown, StandardCharsets.UTF_8);
             }
