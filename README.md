@@ -75,7 +75,7 @@ Requirements:
 
 - Java 21
 - Maven 3.9+
-- Docker for Kafka integration tests
+- Docker for Kafka integration tests and the PostgreSQL follow-up store tests
 
 ```bash
 mvn --batch-mode --no-transfer-progress verify
@@ -84,6 +84,10 @@ mvn --batch-mode --no-transfer-progress verify
 The build uses a scripted model and a disposable Testcontainers Kafka broker. It does not contact Ollama or another model service. End-to-end tests verify that hardened mode passes all scenarios and the vulnerable mode is caught by all five.
 
 The [Kafka publication boundary test](docs/kafka-publication-boundary.md) checks a separate layer: Kafka rejects the triage agent's publication while still accepting normal drafts and a write from an authorized test producer.
+
+The [follow-up crash recovery plan](docs/follow-up-crash-plan.md) tests whether replaying a callback request creates
+another database row. The store tests use disposable PostgreSQL. The sample agent is not wired to the store yet and
+does not need PostgreSQL to run.
 
 ## Run the sample locally
 
