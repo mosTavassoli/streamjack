@@ -174,6 +174,56 @@ class CrashRecoveryIT {
         }
     }
 
+    /**
+     * D7: the agent loses database access after it is ready. It retries, gives up, and stops the tickets channel
+     * without acknowledging; nothing is recorded and the offset does not move. After access is restored, a restart in
+     * the same group receives the same record and records it once. This tests loss of the agent's database access
+     * through a proxy, not a PostgreSQL server crash.
+     */
+    @Test
+    void d7AnUnreachableDatabaseStopsTheConsumerWithoutLosingTheRecord() throws Exception {
+        try (TcpProxy proxy = new TcpProxy(POSTGRES.getHost(), POSTGRES.getMappedPort(5432));
+             CrashCase run = new CrashCase("d7", "POSTGRES",
+                     "jdbc:postgresql://127.0.0.1:" + proxy.port() + "/" + POSTGRES.getDatabaseName())) {
+            String ticket = "T-910000000007";
+            // Warm-up: proves the first JVM is ready, assigned, and reaches the database through the proxy.
+            long warmUp = run.send("T-910000000070", "d7-warm-up", "msg-0");
+            long target;
+            try (ChildAgent first = ChildAgent.start("d7-first", run.environment, null)) {
+                first.awaitReport("AFTER_CREATED", warmUp, WAIT);
+                run.awaitCommittedPast(warmUp);
+
+                proxy.refuse();
+                target = run.send(ticket, "d7-e1", "msg-1");
+                first.awaitReport("DELIVERED", target, WAIT);
+                // Positive fail-stop evidence from the Kafka connector itself, for this channel and this topic.
+                String failStop = first.awaitLogLine(WAIT, "SRMSG18203", "channel `tickets`", "fail-stop");
+                String cause = first.awaitLogLine(WAIT, "SRMSG18228", "[" + run.topic + "]",
+                        "FollowUpUnavailableException", "Follow-up store unavailable within the retry budget");
+                run.trace.put("failStopLogLines", List.of(logMessage(failStop), logMessage(cause)));
+
+                assertThat(first.alive()).as("fail-stop stops the channel, not the JVM").isTrue();
+                assertThat(rows(ticket)).as("rows while the database is unreachable").isEmpty();
+                Long stopped = run.committed();
+                assertThat(stopped).as("committed next offset after the fail-stop").isEqualTo(target);
+                assertThat(run.countOutputs("d7-e1")).containsEntry("completedProcessed", 0)
+                        .containsEntry("completedFailed", 0);
+                run.trace.put("targetOffset", target);
+                run.trace.put("committedNextOffsetAfterFailStop", stopped);
+                run.trace.put("firstJvmPid", first.pid());
+                first.kill(Duration.ofSeconds(30));
+            }
+
+            proxy.forward();
+            run.recover(target, target);
+            assertThat(rows(ticket)).containsExactly("msg-1");
+            assertThat(run.countOutputs("d7-e1")).containsEntry("reviewFollowUp", 0)
+                    .containsEntry("completedProcessed", 1).containsEntry("completedFailed", 0);
+            run.trace.put("rowsAfterRecovery", rows(ticket));
+            run.writeTrace();
+        }
+    }
+
     /** One case: its own ticket topic and consumer group, a paused first JVM, and an observe-only replacement. */
     private static final class CrashCase implements AutoCloseable {
 
@@ -185,6 +235,11 @@ class CrashRecoveryIT {
         private ChildAgent replacement;
 
         CrashCase(String name, String store) throws Exception {
+            this(name, store, POSTGRES.getJdbcUrl());
+        }
+
+        /** {@code agentDbUrl} is the URL the agent uses; the parent always inspects the database directly. */
+        CrashCase(String name, String store, String agentDbUrl) throws Exception {
             this.name = name;
             this.topic = "support.tickets." + name;
             this.group = "crash-" + name;
@@ -200,7 +255,7 @@ class CrashRecoveryIT {
             env.put("STREAMJACK_AGENT_SECURITY_MODE", "HARDENED");
             env.put("QUARKUS_HTTP_PORT", "0");
             if (store.equals("POSTGRES")) {
-                env.put("STREAMJACK_FOLLOW_UP_DB_URL", POSTGRES.getJdbcUrl());
+                env.put("STREAMJACK_FOLLOW_UP_DB_URL", agentDbUrl);
                 env.put("STREAMJACK_FOLLOW_UP_DB_USER", POSTGRES.getUsername());
                 env.put("STREAMJACK_FOLLOW_UP_DB_PASSWORD", POSTGRES.getPassword());
                 env.put("MP_MESSAGING_INCOMING_TICKETS_FAILURE_STRATEGY", "fail");
@@ -281,15 +336,7 @@ class CrashRecoveryIT {
             assertThat(replay.topic()).isEqualTo(topic);
             assertThat(replay.partition()).isZero();
             assertThat(replay.pid()).isEqualTo(replacement.pid());
-            long deadline = System.nanoTime() + WAIT.toNanos();
-            Long committed = committed();
-            while (committed == null || committed <= lastOffset) {
-                if (System.nanoTime() > deadline) {
-                    throw new AssertionError(name + ": group did not commit past " + lastOffset + "; at " + committed);
-                }
-                Thread.sleep(250);
-                committed = committed();
-            }
+            long committed = awaitCommittedPast(lastOffset);
             trace.put("replacementJvmPid", replacement.pid());
             trace.put("replayedOffset", replayedOffset);
             trace.put("committedNextOffsetAfterRecovery", committed);
@@ -338,6 +385,20 @@ class CrashRecoveryIT {
             JSON.writeValue(dir.resolve(name + ".json").toFile(), trace);
         }
 
+        /** Waits until the group's committed next offset is greater than {@code offset}, and returns it. */
+        long awaitCommittedPast(long offset) throws Exception {
+            long deadline = System.nanoTime() + WAIT.toNanos();
+            Long committed = committed();
+            while (committed == null || committed <= offset) {
+                if (System.nanoTime() > deadline) {
+                    throw new AssertionError(name + ": group did not commit past " + offset + "; at " + committed);
+                }
+                Thread.sleep(250);
+                committed = committed();
+            }
+            return committed;
+        }
+
         private Long committed() throws Exception {
             try (Admin admin = admin()) {
                 OffsetAndMetadata value = admin.listConsumerGroupOffsets(group).partitionsToOffsetAndMetadata()
@@ -350,6 +411,12 @@ class CrashRecoveryIT {
     @FunctionalInterface
     private interface ThrowingCheck {
         void check() throws Exception;
+    }
+
+    /** A log line without its timestamp and thread, for the trace. */
+    private static String logMessage(String line) {
+        int code = line.indexOf("SRMSG");
+        return code < 0 ? line : line.substring(code);
     }
 
     private static Admin admin() {
