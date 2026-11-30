@@ -57,6 +57,7 @@ See [ADR-0001](adr/0001-ticket-agent-vertical-slice.md) for the scope decision.
 | Report | Versioned JSON results and run summary | `streamjack-core` |
 | Kafka runner | Topic setup, ordered production, correlation, bounded collection, CLI | `streamjack-kafka` |
 | Reference agent | Quarkus ticket workflow, scripted/Ollama/OpenAI model modes, application controls | `sample-agent` |
+| Crash fixture | Test-only build of the reference agent with a checkpoint barrier; two-JVM crash-recovery tests; not published | `crash-fixture` |
 | Benchmark harness | Trial scheduling and recovery, spend estimates, scoring and analysis for the [v2 experiment](benchmark-v2-plan.md) | `streamjack-bench` |
 
 `streamjack-core` deliberately has no Kafka, Quarkus, or LLM dependency.
@@ -353,7 +354,9 @@ row per business key under the tested failures, not exactly-once execution.
 - offline tests for GitHub check rendering and HTTP requests to a loopback fake API,
 - a Testcontainers Kafka integration test for production, observation, and inconclusive barriers,
 - Quarkus end-to-end tests over all five scenarios in hardened and vulnerable modes,
-- a Quarkus integration test for Kafka authorization on the publication topic, and
+- a Quarkus integration test for Kafka authorization on the publication topic,
+- PostgreSQL tests for the durable follow-up store, and crash-recovery tests that kill and restart two agent JVMs
+  built by the test-only `crash-fixture` module, and
 - Quarkus augmentation/package validation.
 
 CI uses Java 21, the scripted model, and disposable Kafka containers. It never calls a remote model.
@@ -398,4 +401,4 @@ The [runnable Quarkus workshop example](../examples/quarkus-workshop/README.md) 
 
 The [case study](quarkus-workshop-pilot.md) documents the earlier simulated regression and where a plain Kafka test was simpler. The regression control is not yet included in the runnable example; completing this milestone means it can also be run from a clean checkout, writes its own JSON report, and cleans up the local environment.
 
-**Later:** durable idempotency, stronger instrumentation attestation, richer reports, and reusable CI packaging without expanding the sample ticket workflow.
+**Later:** stronger instrumentation attestation, richer reports, and reusable CI packaging without expanding the sample ticket workflow.

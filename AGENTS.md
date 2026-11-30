@@ -4,6 +4,10 @@
 
 streamjack tests whether AI agents that consume and produce Apache Kafka events stay safe under adversarial events while still doing their job.
 
+## Where to look
+
+Start at the [documentation map](docs/README.md): design and contracts in `docs/design.md`, decisions in `docs/adr/`, and each finding as a plan, a results page, and its data.
+
 ## Commands
 
 - `mvn verify` — build and run all tests (Java 21)

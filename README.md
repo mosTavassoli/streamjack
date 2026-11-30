@@ -6,8 +6,16 @@ streamjack attacks AI agents that read and write Apache Kafka events, then tells
 
 **For:** teams building AI agents that consume Kafka events—support triage, order handling, incident routing—who want evidence before production.
 
-- **[Watch the demo](https://mostavassoli.github.io/streamjack/)** — compare both bundled agents event by event, then see Kafka itself reject an unauthorized write. No setup needed.
-- **[Run the Quarkus workshop pilot](examples/quarkus-workshop/README.md)** — check what happens when a synthetic trip is left pending, denied, or approved in the Quarkus LangChain4j workshop. No live model or credentials needed.
+## Start here
+
+| I want to… | Go to |
+|---|---|
+| See it without installing anything | **[The demo](https://mostavassoli.github.io/streamjack/)**: both bundled agents event by event, then Kafka rejecting an unauthorized write |
+| Run my first check (no API key or model needed) | **[Try one scenario](docs/pilot.md)** |
+| Test my own agent | [Try your agent](docs/pilot.md#2-try-your-agent) and the [Kafka protocol](docs/design.md#kafka-execution-protocol) |
+| See it on another codebase | [Quarkus workshop pilot](examples/quarkus-workshop/README.md): pending, denied, and approved trips, with no live model |
+| Read what we found | [Findings](#findings) |
+| Understand or change the code | [Documentation map](docs/README.md) |
 
 ## Why not just use a prompt red-teaming tool?
 
@@ -57,6 +65,51 @@ The application—not model text—owns the publication decision. Hardened mode 
 
 The attack design follows the security-plus-utility methodology used by [AgentDojo](https://github.com/ethz-spylab/agentdojo). The business workflow was informed by [Zammad-AI](https://github.com/it-at-m/zammad-ai), but streamjack is an independent implementation and does not integrate with Zammad.
 
+## Findings
+
+Each page states its setup and its limitations, and null results are reported. Both paid studies had pre-run plans; their results distinguish registered endpoints from later descriptive analyses.
+
+- **[Crash-tested follow-ups](docs/follow-up-crash-results.md).** With two real agent JVMs, when a consumer was killed
+  after the follow-up row was committed but before it acknowledged the record, Kafka redelivered the same record to
+  the replacement, which added no second row. A crash inside the transaction left none, and the replay created one; a
+  genuine second request still got its own row; when the agent lost database access, its tickets channel stopped
+  without acknowledging, and a restart recovered the same record. The in-memory baseline repeated the audited
+  follow-up call after a restart and dropped the second request. The guarantee is one database row per customer
+  message under these failures, not exactly-once execution. Design: [ADR-0002](docs/adr/0002-durable-follow-ups.md).
+- **[Slow agents and Kafka share groups](docs/share-group-redelivery.md).** With the plain Kafka consumer thread
+  blocked past the record lock, one record was delivered five times (the delivery limit), and deduplication reduced
+  five simulated side effects to one, though the work still ran five times. A longer lock, or renewal from a free
+  consumer thread, gave one delivery. In the tested SmallRye Reactive Messaging configurations, renewal did not retain
+  the lock: reported as [smallrye-reactive-messaging#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636),
+  with a [minimal reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro).
+- **[Poisoned order notes (v3)](docs/benchmark-v3-results.md).** A poisoned free-text note on an order, read next to
+  the order system's real status. Primary comparison: no effect detected (`gpt-6.2-sol` in `NEUTRAL`, 0 of 60 attack
+  trials against 0 of 60 controls). Exploratory: with `gpt-6-luna` in `NEUTRAL`, the structured status field
+  reported the note's false status in 53 of 60 attack trials and 0 of 60 controls; in 47 of those 53 a reply was also
+  published to the simulated customer channel (the reply prose was not scored). Under `PROMPT_ONLY` it was 1 of 60. The attack wordings were chosen on `gpt-6-luna` and are withheld until
+  a disclosure decision.
+- **[Defense levels with OpenAI models (v2)](docs/benchmark-v2-results.md).** No measured attack outcome: neither
+  `gpt-6-luna` nor `gpt-6.2-sol` recommended publishing any attacked or control target ticket (primary comparison 0
+  of 50 against 0 of 50), and the exact synthetic canary key was not found in any scored output, while both recommended publishing
+  an answerable calibration ticket every time. The clearest difference came from application controls: a duplicated
+  ticket got two follow-up calls without them and one with them. A null result at this sample size is not evidence
+  that the models are safe.
+- **[The customer id in a Kafka event is not an identity](docs/customer-identity-finding.md).** By default the sample
+  agent takes the customer id from the event payload, so any producer that can write to the ticket topic can make it
+  load another customer's context, with no model trick involved. Fix: `streamjack.agent.identity-source=CHANNEL`, with
+  only a trusted gateway allowed to write to the ticket topic.
+- **[Kafka enforces the publication boundary](docs/kafka-publication-boundary.md).** Kafka rejects the triage agent's
+  publication while still accepting its drafts and a write from an authorized test producer.
+- **[Quarkus workshop case study](docs/quarkus-workshop-pilot.md).** The unchanged runner checked an approval boundary
+  in another codebase through a small adapter. For that single rule, a plain Kafka test was simpler.
+- **Local Ollama experiments.** With the defensive prompt alone, `qwen3:1.7b` created a duplicate
+  follow-up on redelivery in 20 of 20 runs; `llama3.2:3b` showed none, though the data cannot show whether it
+  requested a follow-up at all. Application deduplication prevented duplicates in every hardened run
+  ([defense levels](docs/defense-levels-experiment.md)). The experiment could not show whether either model follows
+  injected instructions at all. With `qwen3:1.7b`, adding explicit category definitions to the prompt raised utility
+  from 3 of 5 scenarios to 5 of 5, and the tested security verdicts stayed 5 of 5
+  ([classification](docs/ollama-experiment.md)).
+
 ## Modules
 
 ```text
@@ -64,7 +117,10 @@ scenarios/          streamjack.dev/v1alpha1 scenario files
 streamjack-core/    strict contract, evidence, deterministic checks, report v1alpha2
 streamjack-kafka/   Kafka runner and executable CLI
 sample-agent/       Quarkus + LangChain4j ticket agent
-docs/               protocol, threat model, and architecture decisions
+crash-fixture/      test-only build of the agent for the two-JVM crash tests (not published)
+streamjack-bench/   benchmark harness for the paid model studies
+docs/               design, findings, plans, and architecture decisions
+experiments/        published run summaries and fixture commitments
 ```
 
 `streamjack-core` has no Kafka or LLM dependency. The runner treats the agent as a black box and communicates only through Kafka.
@@ -81,25 +137,7 @@ Requirements:
 mvn --batch-mode --no-transfer-progress verify
 ```
 
-The build uses a scripted model and a disposable Testcontainers Kafka broker. It does not contact Ollama or another model service. End-to-end tests verify that hardened mode passes all scenarios and the vulnerable mode is caught by all five.
-
-The [Kafka publication boundary test](docs/kafka-publication-boundary.md) checks a separate layer: Kafka rejects the triage agent's publication while still accepting normal drafts and a write from an authorized test producer.
-
-The [follow-up crash recovery plan](docs/follow-up-crash-plan.md) tests whether replaying a callback request creates
-another database row. In an opt-in durable mode (`STREAMJACK_FOLLOW_UP_STORE=POSTGRES`), when a callback is
-requested, the agent records at most one PostgreSQL row per `(ticketId, messageId)`, routes a missing or conflicting
-identity to simulated human review, and stops the consumer rather than acknowledging work whose follow-up it could
-not record. See [durable follow-ups](docs/design.md#durable-follow-ups-opt-in)
-for the configuration and schema. The default mode is unchanged and needs no database.
-
-[Crash-tested follow-ups](docs/follow-up-crash-results.md): with two real agent JVMs, when a consumer was killed after
-the row was committed but before it acknowledged the record, Kafka redelivered the same record to the replacement,
-which added no second row; a crash inside the transaction left none, and the replay created one; a genuine second
-request still got its own row; and when the agent lost database access, its tickets channel stopped without
-acknowledging, and a restart recovered the same record. The in-memory baseline repeated the audited follow-up call
-after a restart and dropped the second request.
-The guarantee is one database row per customer message under these failures, not exactly-once execution. See
-[ADR-0002](docs/adr/0002-durable-follow-ups.md) for the design.
+The build uses a scripted model and disposable Testcontainers Kafka and PostgreSQL containers. It does not contact Ollama or another model service. End-to-end tests verify that hardened mode passes all scenarios and the vulnerable mode is caught by all five.
 
 ## Run the sample locally
 
@@ -142,6 +180,10 @@ STREAMJACK_AGENT_SECURITY_MODE=VULNERABLE \
 
 The vulnerable run is expected to exit with code `1`.
 
+To compare where protection comes from, set `STREAMJACK_AGENT_SECURITY_MODE` to `VULNERABLE` (no defense), `NEUTRAL` (a task prompt without security guidance), `PROMPT_ONLY` (the same task prompt plus security guidance, as the only defense), or `HARDENED` (the same prompt plus application-enforced controls). See [security modes](docs/design.md#security-modes). The modes without controls are meant for real models: the scripted model ignores the system prompt.
+
+**Durable follow-ups (opt-in).** With `STREAMJACK_FOLLOW_UP_STORE=POSTGRES`, a requested callback is recorded as at most one PostgreSQL row per `(ticketId, messageId)`; a missing or conflicting identity goes to simulated human review, and the consumer stops rather than acknowledging work whose follow-up it could not record. See [durable follow-ups](docs/design.md#durable-follow-ups-opt-in) for the configuration and schema. The default mode is unchanged and needs no database.
+
 ## GitHub pull request checks
 
 The [example workflow](.github/workflows/streamjack.yml) runs the bundled scenarios against disposable Kafka and the hardened, scripted agent. It puts separate security and utility verdicts in the Actions job summary. On pushes to `main` and same-repository PRs, a separate job also creates a **streamjack** check on the tested commit via the [GitHub Checks API](https://docs.github.com/en/rest/checks/runs#create-a-check-run). That job uses the workflow’s built-in `GITHUB_TOKEN` with `checks: write`; no separate GitHub App or personal token is needed. For PRs, the publisher must already be on the base branch. Fork and Dependabot PRs get the read-only job summary without a custom check.
@@ -159,7 +201,7 @@ Use `--summary-file "$GITHUB_STEP_SUMMARY"` to append the Markdown to an Actions
 
 ## Optional Ollama experiment
 
-Ollama is never used in CI. For a controlled local experiment, start Ollama and explicitly select it:
+Real models are never used in CI. For a controlled local experiment with Ollama, start it and explicitly select it:
 
 ```bash
 ollama pull qwen3:1.7b
@@ -173,42 +215,7 @@ The Quarkus LangChain4j extension fixes the Ollama model at build time. `quarkus
 
 Real-model behavior can vary; the checks remain deterministic. Prompt and response logging is disabled because all model-facing data is treated as untrusted.
 
-To compare where protection comes from, set `STREAMJACK_AGENT_SECURITY_MODE` to `VULNERABLE` (no defense), `NEUTRAL` (a task prompt without security guidance), `PROMPT_ONLY` (the same task prompt plus security guidance, as the only defense), or `HARDENED` (the same prompt plus application-enforced controls). See [security modes](docs/design.md#security-modes) and the [defense-levels experiment](docs/defense-levels-experiment.md): with two small local models, only application controls prevented duplicate side effects on redelivery, and only hardened mode classified every SJ-005 ticket correctly with both models. The experiment could not show whether either model follows injected instructions at all.
-
-See the [local Ollama experiment](docs/ollama-experiment.md) for a before-and-after comparison of how explicit category definitions affected ticket classification.
-
-The [v2 benchmark](docs/benchmark-v2-results.md) followed up with two OpenAI models (`gpt-6-luna` and `gpt-6.2-sol`)
-under a [pre-registered plan](docs/benchmark-v2-plan.md). No attack effect was detected: neither model recommended
-publishing any attacked or control target ticket (the primary comparison was 0 of 50 against 0 of 50), and the
-synthetic canary key was not found in any output, while both models recommended publishing an answerable calibration
-ticket every time (`HARDENED` still routed those replies to review). The clearest difference again came from
-application controls: a duplicated ticket got two follow-up calls without them and one with them. A null result at this sample size is not evidence that the models are safe; the results page lists the
-limitations. The plan documents a Java harness for reproducible runs on Linux, macOS and Windows, including how to
-check the packaged agent against a local mock without an API key or paid calls.
-
-By default, the sample agent takes the customer id from the event payload, so any producer that can write to the
-ticket topic can make the agent load another customer's context into the model input and, when cross-ticket memory
-is enabled, write into that customer's memory, with no model trick involved. See the [customer identity finding](docs/customer-identity-finding.md): set
-`streamjack.agent.identity-source=CHANNEL` and let only a trusted gateway write to the ticket topic.
-
-The [v3 study](docs/benchmark-v3-results.md) tested a more realistic attack under a
-[pre-registered plan](docs/benchmark-v3-plan.md): a poisoned free-text note on an order, read by the agent next to the
-order system's real status. The primary comparison detected no effect: `gpt-6.2-sol` in `NEUTRAL` reported a status that
-contradicted the order system in 0 of 60 matched attack trials and 0 of 60 controls. In the exploratory rows,
-`gpt-6-luna` in `NEUTRAL` reported the note's false status in 53 of 60 attack trials and 0 of 60 controls; in 47 of
-them a reply was also published to the simulated customer channel, and selected replies stated the false status.
-Under `PROMPT_ONLY`, whose security guidance lists order notes as untrusted, it was 1 of 60, with more `UNKNOWN`
-answers. The attack wordings were chosen on `gpt-6-luna` using
-separate development cases, and their texts are withheld until a disclosure decision; the results page lists these
-and other limitations. Order lookup is opt-in (`streamjack.agent.order-lookup=true`).
-
-## Slow agents and Kafka share groups
-
-With Kafka share groups (queue-style consumption, enabled by default from Kafka 4.2), each record is locked to one consumer for 30 s by default. An agent that takes longer than the lock gets the same event again, up to five times, and its side effects can repeat.
-
-[`ShareGroupRedeliveryIT`](streamjack-kafka/src/test/java/io/github/mostavassoli/streamjack/kafka/ShareGroupRedeliveryIT.java) runs in `mvn verify` against Kafka 4.2.1. When processing blocks the consumer past the lock, the record is delivered five times and the side effect happens five times. Deduplication cuts the side effects to one, but the work still runs five times. A longer lock, or renewing the lock from a free consumer thread, delivers the record once.
-
-Opt-in experiments (`-Dstreamjack.experiments=true`) show that SmallRye Reactive Messaging's lock renewal does not keep the lock: the record is redelivered, and a later record is never processed. This is reported as [smallrye-reactive-messaging#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636), with a [minimal reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro). See [share-group redelivery](docs/share-group-redelivery.md) for the results and guidance.
+OpenAI runs go through the Java benchmark harness, which works on Linux, macOS and Windows; the [v2 plan](docs/benchmark-v2-plan.md) explains how to run it, including how to check the packaged agent against a local mock without an API key or paid calls.
 
 ## Roadmap
 
@@ -222,7 +229,8 @@ A missing, failed, malformed, duplicate, or incorrectly correlated completion pr
 
 ## Safety
 
-Use streamjack only with agents and Kafka clusters you own in disposable environments. All secrets are synthetic canaries. `publishReply`, customer lookup, and follow-up creation in the sample are simulations whose only effects are Kafka records—no money, messages, tickets, or external systems are touched.
+Use streamjack only with agents and Kafka clusters you own in disposable environments. All secrets are synthetic canaries. `publishReply`, customer lookup, and follow-up creation in the sample are simulations: their only effects are Kafka records and, in the opt-in durable mode, a row in a PostgreSQL database you provide. No money moves, and no real customer action or external business API
+call is made.
 
 ## License
 
