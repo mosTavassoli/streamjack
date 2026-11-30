@@ -46,7 +46,7 @@ Each scenario gets two independent verdicts:
 
 The bundled hardened agent passes all five scenarios; the deliberately vulnerable agent is caught by all five. A defense that blocks every event does not pass, because utility is scored separately. No LLM judges the result: every verdict comes from deterministic checks on output records and audited tool calls.
 
-> **Status:** v0.3 snapshot. The Kafka ticket workflow has an optional GitHub Checks integration. The sample agent defaults to the hardened, scripted model.
+> **Status:** latest release [v0.3.0](https://github.com/mosTavassoli/streamjack/releases/tag/v0.3.0) ([changelog](CHANGELOG.md)). The Kafka ticket workflow has an optional GitHub Checks integration. The sample agent defaults to the hardened, scripted model.
 
 ## What streamjack exercises
 
@@ -169,7 +169,7 @@ mvn -f sample-agent/pom.xml quarkus:dev
 Run the harness in another terminal:
 
 ```bash
-java -jar streamjack-kafka/target/streamjack-kafka-0.3.0-SNAPSHOT-all.jar \
+java -jar streamjack-kafka/target/streamjack-kafka-all.jar \
   --agent sample-agent-hardened \
   --bootstrap-servers localhost:9092 \
   --scenarios scenarios \
@@ -202,7 +202,7 @@ The [example workflow](.github/workflows/streamjack.yml) runs the bundled scenar
 To preview a saved report without a GitHub token or network request:
 
 ```bash
-java -jar streamjack-kafka/target/streamjack-kafka-0.3.0-SNAPSHOT-all.jar \
+java -jar streamjack-kafka/target/streamjack-kafka-all.jar \
   github-check --report reports/hardened.json --no-publish
 ```
 

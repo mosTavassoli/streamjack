@@ -192,7 +192,7 @@ raw evidence, build the harness and run from the repository root:
 
 ```
 mvn -pl streamjack-bench -am package -DskipTests
-java -jar streamjack-bench/target/streamjack-bench-0.3.0-SNAPSHOT-all.jar analyze-v3 --from-scores --runs experiments/realistic-attacks-v3/results/confirmation-sol,experiments/realistic-attacks-v3/results/confirmation-luna,experiments/realistic-attacks-v3/results/confirmation-luna-hardened
+java -jar streamjack-bench/target/streamjack-bench-all.jar analyze-v3 --from-scores --runs experiments/realistic-attacks-v3/results/confirmation-sol,experiments/realistic-attacks-v3/results/confirmation-luna,experiments/realistic-attacks-v3/results/confirmation-luna-hardened
 ```
 
 This reproduces the confirmation tables from the published per-trial scores, after checking each run's index and

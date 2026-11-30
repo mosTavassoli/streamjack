@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.github.mostavassoli.streamjack</groupId>
         <artifactId>streamjack-parent</artifactId>
-        <version>0.3.0-SNAPSHOT</version>
+        <version>0.3.0</version>
     </parent>
 
     <artifactId>streamjack-kafka</artifactId>
@@ -73,8 +73,8 @@
                         </goals>
                         <configuration>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
-                            <shadedArtifactAttached>true</shadedArtifactAttached>
-                            <shadedClassifierName>all</shadedClassifierName>
+                            <!-- A version-free name, so commands in the docs survive version changes. -->
+                            <outputFile>${project.build.directory}/${project.artifactId}-all.jar</outputFile>
                             <filters>
                                 <filter>
                                     <artifact>*:*</artifact>

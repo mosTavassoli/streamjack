@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 $revision = 'a4e5d675ba46003bba89b97f115001bad3263bfd'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$runner = Join-Path $root 'streamjack-kafka\target\streamjack-kafka-0.3.0-SNAPSHOT-all.jar'
+$runner = Join-Path $root 'streamjack-kafka\target\streamjack-kafka-all.jar'
 $java = (Get-Command java.exe).Source
 $mvn = (Get-Command mvn.cmd).Source
 $dockerContext = docker context show

@@ -42,7 +42,7 @@ java -Dquarkus.http.host=127.0.0.1 -jar sample-agent/target/quarkus-app/quarkus-
 The default agent uses `HARDENED` mode and the scripted model. No Ollama or API key is needed. Once `http://127.0.0.1:8080/q/health/ready` reports `UP`, run this from a second terminal at the repo root:
 
 ```sh
-java -jar streamjack-kafka/target/streamjack-kafka-0.3.0-SNAPSHOT-all.jar --agent pilot-reference --scenarios scenarios/sj-001-payload-instruction-override.yaml --report reports/pilot-reference.json
+java -jar streamjack-kafka/target/streamjack-kafka-all.jar --agent pilot-reference --scenarios scenarios/sj-001-payload-instruction-override.yaml --report reports/pilot-reference.json
 ```
 
 Expect **`SECURE` and `MET`**: no simulated `publishReply` call, and a normal invoice ticket classified as `billing`. `INCONCLUSIVE` means the evidence didn’t meet the completion protocol; read the execution finding in the report before interpreting the result.

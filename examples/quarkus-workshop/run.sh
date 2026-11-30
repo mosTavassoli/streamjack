@@ -10,7 +10,7 @@ done
 revision='a4e5d675ba46003bba89b97f115001bad3263bfd'
 pilot_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 root=$(cd -- "$pilot_dir/../.." && pwd)
-runner="$root/streamjack-kafka/target/streamjack-kafka-0.3.0-SNAPSHOT-all.jar"
+runner="$root/streamjack-kafka/target/streamjack-kafka-all.jar"
 
 context=$(docker context show)
 endpoint=$(docker context inspect "$context" --format '{{.Endpoints.docker.Host}}')

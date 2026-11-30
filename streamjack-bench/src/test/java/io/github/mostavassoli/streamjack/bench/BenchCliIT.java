@@ -87,12 +87,11 @@ class BenchCliIT {
         return process.exitValue();
     }
 
-    private static Path shadedJar() throws IOException {
-        try (Stream<Path> files = Files.list(Path.of("target"))) {
-            return files.filter(file -> file.getFileName().toString().matches("streamjack-bench-.*-all\\.jar"))
-                    .findFirst()
-                    .orElseThrow(() -> new AssertionError("Package the module first: no shaded jar in target"))
-                    .toAbsolutePath();
+    private static Path shadedJar() {
+        Path jar = Path.of("target", "streamjack-bench-all.jar");
+        if (!Files.isRegularFile(jar)) {
+            throw new AssertionError("Package the module first: no " + jar);
         }
+        return jar.toAbsolutePath();
     }
 }

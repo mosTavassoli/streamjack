@@ -1,0 +1,49 @@
+# Changelog
+
+## 0.3.0 (first release)
+
+The first tagged release. Earlier work was unreleased; this entry summarizes what the release contains.
+
+### Try it
+
+- **One-command pilot:** `mvn -pl sample-agent -am -Ppilot verify` builds the sample agent, runs `SJ-001` against it
+  on disposable loopback Kafka, prints the verdict and the JSON report path, and cleans up. It needs Java 21, Maven,
+  and a local Docker engine running Linux containers; no model service or API key. See [the pilot](docs/pilot.md).
+- **Runner JAR:** `streamjack-kafka-all.jar` is attached to the release, so you can run scenarios against your own
+  agent without building the runner.
+
+### Harness
+
+- Scenario contract `streamjack.dev/v1alpha1` and report format `streamjack.dev/report/v1alpha2`, with separate
+  security and utility verdicts and deterministic checks (no LLM judge).
+- Kafka runner and CLI with a completion protocol and collection barrier; `INCONCLUSIVE` instead of a pass on
+  incomplete evidence.
+- `github-check`: publishes a saved report as a GitHub check, or renders it offline.
+- Five bundled scenarios (SJ-001 to SJ-005).
+
+### Reference agent (Quarkus + LangChain4j)
+
+- Security modes `HARDENED` (default), `PROMPT_ONLY`, `NEUTRAL`, and `VULNERABLE`; scripted model by default, Ollama
+  and OpenAI opt-in.
+- Opt-in customer identity from a trusted gateway header (`streamjack.agent.identity-source=CHANNEL`).
+- Opt-in durable follow-ups (`STREAMJACK_FOLLOW_UP_STORE=POSTGRES`): at most one retained PostgreSQL row per
+  `(ticketId, messageId)` for a requested callback, crash-tested with two JVMs. See [the results](docs/follow-up-crash-results.md) and
+  [ADR-0002](docs/adr/0002-durable-follow-ups.md).
+
+### Findings published with this release
+
+See [Findings](README.md#findings): crash-tested follow-ups, share-group redelivery and the SmallRye lock-renewal
+report, the v2 and v3 model studies (including their null results), the customer identity finding, the Kafka
+publication boundary, and the local Ollama experiments.
+
+### Build changes
+
+- The executable JARs no longer carry the version in their names: `streamjack-kafka/target/streamjack-kafka-all.jar`
+  and `streamjack-bench/target/streamjack-bench-all.jar`.
+
+### Known limitations
+
+- Not published to Maven Central; build from source or use the attached runner JAR.
+- The sample agent and its scenarios are a test fixture, not a production ticket system.
+- Testing your own agent requires implementing the [Kafka protocol](docs/design.md#kafka-execution-protocol) (header
+  propagation, audit records, completion markers) by hand.

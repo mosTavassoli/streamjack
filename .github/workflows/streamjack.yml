@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  STREAMJACK_JAR: streamjack-kafka/target/streamjack-kafka-0.3.0-SNAPSHOT-all.jar
+  STREAMJACK_JAR: streamjack-kafka/target/streamjack-kafka-all.jar
   REPORT_PATH: streamjack-report/streamjack-report.json
 
 jobs:
@@ -138,4 +138,16 @@ jobs:
             echo "Expected one regular file from the report artifact." >&2
             exit 1
           fi
-          java -jar "$STREAMJACK_JAR" github-check --report "${files[0]}" --head-sha "$HEAD_SHA"
+          # Use the publisher built from the trusted base above, never a PR-head binary. The base may predate the
+          # version-free JAR name (v0.3.0), so accept exactly one of the new or the legacy names.
+          shopt -s nullglob
+          publishers=(streamjack-kafka/target/streamjack-kafka-all.jar streamjack-kafka/target/streamjack-kafka-*-all.jar)
+          existing=()
+          for jar in "${publishers[@]}"; do
+            if [[ -f "$jar" && ! -L "$jar" ]]; then existing+=("$jar"); fi
+          done
+          if (( ${#existing[@]} != 1 )); then
+            echo "Expected one publisher JAR from the base build, found ${#existing[@]}." >&2
+            exit 1
+          fi
+          java -jar "${existing[0]}" github-check --report "${files[0]}" --head-sha "$HEAD_SHA"
