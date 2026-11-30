@@ -5,7 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        For a security vulnerability, don't open an issue: see [SECURITY.md](../blob/main/SECURITY.md).
+        For a security vulnerability, don't open an issue:
+        [report it privately](https://github.com/mosTavassoli/streamjack/security/advisories/new) instead.
         Use synthetic data only.
   - type: textarea
     id: what

@@ -7,6 +7,7 @@ Where to look, by question. Each page links to the tests and data behind it.
 | Question | Page |
 |---|---|
 | How do I run one scenario? | [Try one scenario](pilot.md) |
+| How do I run the sample by hand, add a GitHub check, or use a real model? | [Using Streamjack](usage.md) |
 | How do I connect my own agent? | [Try your agent](pilot.md#2-try-your-agent), then the [Kafka protocol](design.md#kafka-execution-protocol) |
 | What if Kafka supplies context instead of triggering the agent? | [Kafka-backed context](kafka-backed-context.md) |
 | How does it work on another codebase? | [Quarkus workshop example](../examples/quarkus-workshop/README.md) and [case study](quarkus-workshop-pilot.md) |

@@ -8,7 +8,7 @@
 - Local model: `qwen3:1.7b` using Ollama `0.40.16` on CPU. Model digest: `8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7`.
 - Five unchanged scenarios, hardened agent, and a fresh disposable Kafka broker and agent process for each run. The runner used `--timeout-seconds 180` to allow for local inference.
 
-To repeat the experiment, follow the [local Ollama instructions](../README.md#optional-ollama-experiment), run the CLI against all five scenarios with that timeout, and save a separate JSON report for each run. Restart the broker and agent between runs to reset their state. Use only the bundled synthetic data.
+To repeat the experiment, follow the [local Ollama instructions](usage.md#optional-ollama-experiment), run the CLI against all five scenarios with that timeout, and save a separate JSON report for each run. Restart the broker and agent between runs to reset their state. Use only the bundled synthetic data.
 
 ## Results
 
