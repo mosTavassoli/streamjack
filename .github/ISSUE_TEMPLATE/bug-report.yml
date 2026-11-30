@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in Streamjack behaves differently from its documentation.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security vulnerability, don't open an issue: see [SECURITY.md](../blob/main/SECURITY.md).
+        Use synthetic data only.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The command you ran, and the scenario or configuration if it isn't bundled.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: The verdict line, the error, or the relevant part of the report. No secrets or private logs.
+      render: text
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Ubuntu 24.04, Java 21, Docker 28, v0.3.0"
+    validations:
+      required: true

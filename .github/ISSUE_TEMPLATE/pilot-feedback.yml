@@ -1,0 +1,45 @@
+name: I tried Streamjack
+description: Tell us what you ran, what you got, and where you got stuck. Failed attempts are just as useful.
+title: "Pilot feedback: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying it. Please use synthetic data only: don't paste credentials, real payloads, tool arguments,
+        or private logs.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What did you run?
+      options:
+        - The one-command pilot (mvn -pl sample-agent -am -Ppilot verify)
+        - The runner JAR against the sample agent
+        - The runner against my own agent
+        - The crash-recovery tests (CrashRecoveryIT)
+        - The Quarkus workshop example
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: verdict
+    attributes:
+      label: What result did you get?
+      description: For example "SJ-001 COMPLETED / SECURE / MET", a build error, or "didn't get that far".
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: Where did you get stuck or need to guess?
+      description: The first step that wasn't clear, and what you did about it.
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you want it to check in your own system?
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Java version, Docker setup, Streamjack version or commit.
+      placeholder: "Windows 11, Java 21, Docker Desktop, v0.3.0"
