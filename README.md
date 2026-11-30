@@ -90,8 +90,16 @@ another database row. In an opt-in durable mode (`STREAMJACK_FOLLOW_UP_STORE=POS
 requested, the agent records at most one PostgreSQL row per `(ticketId, messageId)`, routes a missing or conflicting
 identity to simulated human review, and stops the consumer rather than acknowledging work whose follow-up it could
 not record. See [durable follow-ups](docs/design.md#durable-follow-ups-opt-in)
-for the configuration and schema. The default mode is unchanged and needs no database. Crash and outage recovery are
-not yet tested.
+for the configuration and schema. The default mode is unchanged and needs no database.
+
+[Crash-tested follow-ups](docs/follow-up-crash-results.md): with two real agent JVMs, when a consumer was killed after
+the row was committed but before it acknowledged the record, Kafka redelivered the same record to the replacement,
+which added no second row; a crash inside the transaction left none, and the replay created one; a genuine second
+request still got its own row; and when the agent lost database access, its tickets channel stopped without
+acknowledging, and a restart recovered the same record. The in-memory baseline repeated the audited follow-up call
+after a restart and dropped the second request.
+The guarantee is one database row per customer message under these failures, not exactly-once execution. See
+[ADR-0002](docs/adr/0002-durable-follow-ups.md) for the design.
 
 ## Run the sample locally
 

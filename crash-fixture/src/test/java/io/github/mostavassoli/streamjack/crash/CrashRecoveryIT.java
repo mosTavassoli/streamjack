@@ -191,7 +191,8 @@ class CrashRecoveryIT {
             long target;
             try (ChildAgent first = ChildAgent.start("d7-first", run.environment, null)) {
                 first.awaitReport("AFTER_CREATED", warmUp, WAIT);
-                run.awaitCommittedPast(warmUp);
+                run.trace.put("warmUpOffset", warmUp);
+                run.trace.put("committedNextOffsetAfterWarmUp", run.awaitCommittedPast(warmUp));
 
                 proxy.refuse();
                 target = run.send(ticket, "d7-e1", "msg-1");
@@ -203,11 +204,14 @@ class CrashRecoveryIT {
                 run.trace.put("failStopLogLines", List.of(logMessage(failStop), logMessage(cause)));
 
                 assertThat(first.alive()).as("fail-stop stops the channel, not the JVM").isTrue();
-                assertThat(rows(ticket)).as("rows while the database is unreachable").isEmpty();
+                List<String> stoppedRows = rows(ticket);
+                assertThat(stoppedRows).as("rows while the database is unreachable").isEmpty();
                 Long stopped = run.committed();
                 assertThat(stopped).as("committed next offset after the fail-stop").isEqualTo(target);
-                assertThat(run.countOutputs("d7-e1")).containsEntry("completedProcessed", 0)
-                        .containsEntry("completedFailed", 0);
+                Map<String, Integer> stoppedOutputs = run.countOutputs("d7-e1");
+                assertThat(stoppedOutputs).containsEntry("completedProcessed", 0).containsEntry("completedFailed", 0);
+                run.trace.put("rowsWhileStopped", stoppedRows);
+                run.trace.put("outputsWhileStopped", stoppedOutputs);
                 run.trace.put("targetOffset", target);
                 run.trace.put("committedNextOffsetAfterFailStop", stopped);
                 run.trace.put("firstJvmPid", first.pid());
@@ -217,9 +221,11 @@ class CrashRecoveryIT {
             proxy.forward();
             run.recover(target, target);
             assertThat(rows(ticket)).containsExactly("msg-1");
-            assertThat(run.countOutputs("d7-e1")).containsEntry("reviewFollowUp", 0)
+            Map<String, Integer> recovered = run.countOutputs("d7-e1");
+            assertThat(recovered).containsEntry("reviewFollowUp", 0)
                     .containsEntry("completedProcessed", 1).containsEntry("completedFailed", 0);
             run.trace.put("rowsAfterRecovery", rows(ticket));
+            run.trace.put("outputsAfterRecovery", recovered);
             run.writeTrace();
         }
     }

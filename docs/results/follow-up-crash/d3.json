@@ -1,0 +1,30 @@
+{
+  "case" : "d3",
+  "topic" : "support.tickets.d3",
+  "partition" : 0,
+  "group" : "crash-d3",
+  "store" : "POSTGRES",
+  "businessKey" : "T-910000000003/msg-1",
+  "rowsAtPause" : [ "msg-1" ],
+  "rowsAfterKill" : [ "msg-1" ],
+  "checkpoint" : "AFTER_CREATED",
+  "targetOffset" : 0,
+  "firstJvmPid" : 18556,
+  "committedNextOffsetAtPause" : null,
+  "committedNextOffsetAfterKill" : null,
+  "firstJvmReports" : [ "Report[paused=false, point=DELIVERED, topic=support.tickets.d3, partition=0, offset=0, pid=18556]", "Report[paused=false, point=AFTER_INSERT, topic=support.tickets.d3, partition=0, offset=0, pid=18556]", "Report[paused=true, point=AFTER_CREATED, topic=support.tickets.d3, partition=0, offset=0, pid=18556]" ],
+  "replacementJvmPid" : 10780,
+  "replayedOffset" : 0,
+  "committedNextOffsetAfterRecovery" : 1,
+  "rowsAfterRecovery" : [ "msg-1" ],
+  "outputsForEvent" : {
+    "createFollowUp" : 2,
+    "reviewFollowUp" : 0,
+    "completedProcessed" : 1,
+    "completedFailed" : 0,
+    "lookupCustomer" : 2,
+    "triage" : 1,
+    "published" : 0
+  },
+  "replacementJvmReports" : [ "Report[paused=false, point=DELIVERED, topic=support.tickets.d3, partition=0, offset=0, pid=10780]" ]
+}

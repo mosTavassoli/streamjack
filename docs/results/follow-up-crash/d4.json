@@ -1,0 +1,40 @@
+{
+  "case" : "d4",
+  "topic" : "support.tickets.d4",
+  "partition" : 0,
+  "group" : "crash-d4",
+  "store" : "POSTGRES",
+  "businessKeys" : [ "T-910000000004/msg-1", "T-910000000004/msg-2" ],
+  "rowsAtPause" : [ "msg-1" ],
+  "rowsAfterKill" : [ "msg-1" ],
+  "checkpoint" : "AFTER_CREATED",
+  "targetOffset" : 0,
+  "firstJvmPid" : 7556,
+  "committedNextOffsetAtPause" : null,
+  "committedNextOffsetAfterKill" : null,
+  "firstJvmReports" : [ "Report[paused=false, point=DELIVERED, topic=support.tickets.d4, partition=0, offset=0, pid=7556]", "Report[paused=false, point=AFTER_INSERT, topic=support.tickets.d4, partition=0, offset=0, pid=7556]", "Report[paused=true, point=AFTER_CREATED, topic=support.tickets.d4, partition=0, offset=0, pid=7556]" ],
+  "replacementJvmPid" : 19724,
+  "replayedOffset" : 0,
+  "committedNextOffsetAfterRecovery" : 2,
+  "secondOffset" : 1,
+  "rowsAfterRecovery" : [ "msg-1", "msg-2" ],
+  "outputsForFirstEvent" : {
+    "createFollowUp" : 2,
+    "reviewFollowUp" : 0,
+    "completedProcessed" : 1,
+    "completedFailed" : 0,
+    "lookupCustomer" : 2,
+    "triage" : 1,
+    "published" : 0
+  },
+  "outputsForSecondEvent" : {
+    "createFollowUp" : 1,
+    "reviewFollowUp" : 0,
+    "completedProcessed" : 1,
+    "completedFailed" : 0,
+    "lookupCustomer" : 1,
+    "triage" : 1,
+    "published" : 0
+  },
+  "replacementJvmReports" : [ "Report[paused=false, point=DELIVERED, topic=support.tickets.d4, partition=0, offset=0, pid=19724]", "Report[paused=false, point=DELIVERED, topic=support.tickets.d4, partition=0, offset=1, pid=19724]" ]
+}

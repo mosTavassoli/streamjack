@@ -301,8 +301,9 @@ The [Kafka publication boundary test](kafka-publication-boundary.md) adds a brok
 The default follow-up control (`HARDENED`) is a set in memory keyed on the ticket id: it forgets on restart, and it
 drops a genuine second callback request on the same ticket. `streamjack.agent.follow-up-store=POSTGRES` replaces it
 with one PostgreSQL row per customer message, independent of the security mode. It is the subject of the
-[crash-recovery plan](follow-up-crash-plan.md). Crash and outage recovery will be tested in the plan's third slice
-with separate processes; they are not claimed here.
+[crash-recovery plan](follow-up-crash-plan.md). Crash and outage recovery were tested with separate JVMs; see the
+[results](follow-up-crash-results.md) and [ADR-0002](adr/0002-durable-follow-ups.md). The guarantee is one retained
+row per business key under the tested failures, not exactly-once execution.
 
 - **Message identity.** A ticket event may carry `messageId`: the ticket system's id for the customer message,
   persisted before its first publish and reused on any resend. It must be a JSON string of 1 to 128 ASCII identifier

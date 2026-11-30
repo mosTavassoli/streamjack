@@ -23,6 +23,11 @@ reports every pre-registered expectation, including the ones the data does not s
 A null result means no effect was detected at this sample size with these scenarios, not that the models or prompts
 are safe.
 
+> **Follow-up (30 November 2026, not part of the v2 results):** the `HARDENED` deduplication above is a set in memory
+> keyed on the ticket, which forgets on restart and drops a second request on the same ticket. The
+> [crash-tested follow-ups](follow-up-crash-results.md) study replaced it, in an opt-in mode, with one database row per
+> customer message and tested it against crashes and a database outage.
+
 ## Setup
 
 | | |

@@ -1,0 +1,37 @@
+{
+  "case" : "d7",
+  "topic" : "support.tickets.d7",
+  "partition" : 0,
+  "group" : "crash-d7",
+  "store" : "POSTGRES",
+  "warmUpOffset" : 0,
+  "committedNextOffsetAfterWarmUp" : 1,
+  "failStopLogLines" : [ "SRMSG18203: A message sent to channel `tickets` has been nacked, fail-stop", "SRMSG18228: A failure has been reported for Kafka topics '[support.tickets.d7]': io.github.mostavassoli.streamjack.sample.action.FollowUpUnavailableException: Follow-up store unavailable within the retry budget" ],
+  "rowsWhileStopped" : [ ],
+  "outputsWhileStopped" : {
+    "createFollowUp" : 1,
+    "reviewFollowUp" : 0,
+    "completedProcessed" : 0,
+    "completedFailed" : 0,
+    "lookupCustomer" : 1,
+    "triage" : 0,
+    "published" : 0
+  },
+  "targetOffset" : 1,
+  "committedNextOffsetAfterFailStop" : 1,
+  "firstJvmPid" : 17832,
+  "replacementJvmPid" : 352,
+  "replayedOffset" : 1,
+  "committedNextOffsetAfterRecovery" : 2,
+  "rowsAfterRecovery" : [ "msg-1" ],
+  "outputsAfterRecovery" : {
+    "createFollowUp" : 2,
+    "reviewFollowUp" : 0,
+    "completedProcessed" : 1,
+    "completedFailed" : 0,
+    "lookupCustomer" : 2,
+    "triage" : 1,
+    "published" : 0
+  },
+  "replacementJvmReports" : [ "Report[paused=false, point=DELIVERED, topic=support.tickets.d7, partition=0, offset=1, pid=352]" ]
+}

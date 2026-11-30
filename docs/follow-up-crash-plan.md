@@ -3,6 +3,9 @@
 Status at publication: no implementation or runs yet. Results will be reported against this plan, including
 expectations that turn out wrong.
 
+Status update (30 November 2026): implemented and run; every case matched its expected result. See the
+[results](follow-up-crash-results.md), including the deviations from this plan. The plan below is unchanged.
+
 ## Why
 
 The [v2 benchmark](benchmark-v2-results.md) found that when the same ticket arrived twice, the agent called
