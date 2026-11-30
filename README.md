@@ -1,4 +1,7 @@
-# streamjack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+  <img alt="streamjack" src="docs/assets/logo-light.svg" width="360">
+</picture>
 
 [![release](https://img.shields.io/github/v/release/mosTavassoli/streamjack)](https://github.com/mosTavassoli/streamjack/releases/latest)
 [![license](https://img.shields.io/github/license/mosTavassoli/streamjack)](LICENSE)
