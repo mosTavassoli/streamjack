@@ -116,4 +116,14 @@
             </plugins>
         </pluginManagement>
     </build>
+
+    <profiles>
+        <profile>
+            <id>pilot</id>
+            <properties>
+                <!-- Build the artifacts but skip the ordinary tests. The sample-agent runs just PilotIT. -->
+                <skipTests>true</skipTests>
+            </properties>
+        </profile>
+    </profiles>
 </project>

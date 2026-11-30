@@ -354,6 +354,7 @@ row per business key under the tested failures, not exactly-once execution.
 - offline tests for GitHub check rendering and HTTP requests to a loopback fake API,
 - a Testcontainers Kafka integration test for production, observation, and inconclusive barriers,
 - Quarkus end-to-end tests over all five scenarios in hardened and vulnerable modes,
+- the [one-command pilot](pilot.md), which runs one scenario against the packaged sample agent on disposable Kafka,
 - a Quarkus integration test for Kafka authorization on the publication topic,
 - PostgreSQL tests for the durable follow-up store, and crash-recovery tests that kill and restart two agent JVMs
   built by the test-only `crash-fixture` module, and

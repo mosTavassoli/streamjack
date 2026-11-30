@@ -11,11 +11,20 @@ streamjack attacks AI agents that read and write Apache Kafka events, then tells
 | I want to… | Go to |
 |---|---|
 | See it without installing anything | **[The demo](https://mostavassoli.github.io/streamjack/)**: both bundled agents event by event, then Kafka rejecting an unauthorized write |
-| Run my first check (no API key or model needed) | **[Try one scenario](docs/pilot.md)** |
+| Run my first check (one command; no API key or model service) | **[Try one scenario](docs/pilot.md)** |
 | Test my own agent | [Try your agent](docs/pilot.md#2-try-your-agent) and the [Kafka protocol](docs/design.md#kafka-execution-protocol) |
 | See it on another codebase | [Quarkus workshop pilot](examples/quarkus-workshop/README.md): pending, denied, and approved trips, with no live model |
 | Read what we found | [Findings](#findings) |
 | Understand or change the code | [Documentation map](docs/README.md) |
+
+With Java 21, Maven 3.9+, and local Docker running Linux containers, run this from the checkout:
+
+```sh
+mvn -pl sample-agent -am -Ppilot verify
+```
+
+It runs one check against the scripted sample on fresh Kafka, prints the verdict and JSON report path, and cleans
+up. No separate broker setup or second terminal.
 
 ## Why not just use a prompt red-teaming tool?
 
