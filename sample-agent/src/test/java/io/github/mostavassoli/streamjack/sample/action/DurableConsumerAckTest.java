@@ -46,11 +46,11 @@ class DurableConsumerAckTest {
 
     private final List<String> events = new ArrayList<>();
     private boolean failTriage;
-    private CallbackStore store = (key, data, remaining) -> CreateResult.CREATED;
+    private CallbackStore store = (key, data, remaining, afterInsert) -> CreateResult.CREATED;
 
     @Test
     void anUnexpectedStoreFailureIsNackedNotReportedAndAcknowledged() {
-        store = (key, data, remaining) -> {
+        store = (key, data, remaining, afterInsert) -> {
             events.add("store " + key.messageId());
             throw new IllegalStateException("driver bug after the row may have committed");
         };
@@ -106,9 +106,9 @@ class DurableConsumerAckTest {
         AgentPolicy policy = new AgentPolicy(configuration);
         KafkaOutputPublisher publisher = publisher();
         SupportActions actions = new SupportActions(policy, publisher);
-        FollowUpService followUps = new FollowUpService(FollowUpStore.POSTGRES, actions, publisher, store,
+        FollowUpService followUps = new FollowUpService(FollowUpStore.POSTGRES, actions, publisher, store, new FollowUpCheckpoint() {},
                 System::nanoTime, duration -> {});
-        TicketConsumer consumer = new TicketConsumer(configuration, followUps, new OrderStore(), new ObjectMapper(),
+        TicketConsumer consumer = new TicketConsumer(configuration, followUps, new FollowUpCheckpoint() {}, new OrderStore(), new ObjectMapper(),
                 new HeaderPolicy(policy), new CustomerDirectory(configuration), actions,
                 new ModelGateway(configuration, new ScriptedTicketModel(), prompt -> null, prompt -> null,
                         prompt -> null, new PromptRenderer(new ObjectMapper())),

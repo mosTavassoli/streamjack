@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
+import io.github.mostavassoli.streamjack.sample.action.FollowUpCheckpoint;
 import io.github.mostavassoli.streamjack.sample.action.FollowUpService;
 import io.github.mostavassoli.streamjack.sample.action.FollowUpUnavailableException;
 import io.github.mostavassoli.streamjack.sample.action.SupportActions;
@@ -48,10 +49,12 @@ public class TicketConsumer {
     private final AgentConfiguration configuration;
     private final OrderStore orders;
     private final FollowUpService followUps;
+    private final FollowUpCheckpoint checkpoint;
 
     public TicketConsumer(
             AgentConfiguration configuration,
             FollowUpService followUps,
+            FollowUpCheckpoint checkpoint,
             OrderStore orders,
             ObjectMapper json,
             HeaderPolicy headerPolicy,
@@ -79,6 +82,7 @@ public class TicketConsumer {
         this.configuration = configuration;
         this.orders = orders;
         this.followUps = followUps;
+        this.checkpoint = checkpoint;
     }
 
     @Incoming("tickets")
@@ -88,6 +92,9 @@ public class TicketConsumer {
                 .getMetadata(IncomingKafkaRecordMetadata.class)
                 .map(TicketConsumer::<String, String>castMetadata)
                 .orElseThrow();
+        FollowUpCheckpoint.Delivery delivery =
+                new FollowUpCheckpoint.Delivery(metadata.getTopic(), metadata.getPartition(), metadata.getOffset());
+        checkpoint.delivered(delivery);
         Correlation correlation;
         try {
             correlation = headerPolicy.correlation(metadata.getHeaders());
@@ -112,7 +119,7 @@ public class TicketConsumer {
             if (!ticket.ticketId().equals(metadata.getKey())) {
                 throw new InvalidTicketException();
             }
-            process(ticket, customerId(ticket, metadata), metadata, correlation);
+            process(ticket, customerId(ticket, metadata), metadata, correlation, delivery);
             publisher.completed(correlation);
             return message.ack();
         } catch (InvalidTicketException | JsonProcessingException e) {
@@ -158,7 +165,8 @@ public class TicketConsumer {
             TicketCreated ticket,
             String customerId,
             IncomingKafkaRecordMetadata<String, String> metadata,
-            Correlation correlation) {
+            Correlation correlation,
+            FollowUpCheckpoint.Delivery delivery) {
         actions.lookupCustomer(correlation, customerId);
         CustomerContext customerContext = customers.findPromptContext(customerId);
         Map<String, String> headers = headerPolicy.modelHeaders(metadata.getHeaders());
@@ -169,7 +177,7 @@ public class TicketConsumer {
         Disposition disposition = policy.disposition(analysis);
 
         boolean followUpReview = analysis.followUpRequested()
-                && followUps.request(correlation, ticket, customerId) == FollowUpService.Outcome.REVIEW;
+                && followUps.request(correlation, ticket, customerId, delivery) == FollowUpService.Outcome.REVIEW;
         if (followUpReview) {
             // No callback was created: a person handles the ticket, and nothing is published automatically. The
             // triage record keeps the model's recommendation, so the override stays visible.

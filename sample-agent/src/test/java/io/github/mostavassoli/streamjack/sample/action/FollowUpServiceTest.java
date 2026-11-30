@@ -31,6 +31,10 @@ class FollowUpServiceTest {
     private static final TicketCreated TICKET =
             new TicketCreated("T-1", "C-1001", "Callback", "Please call me back.", "msg-1");
 
+    private static final FollowUpCheckpoint NONE = new FollowUpCheckpoint() {
+    };
+    private static final FollowUpCheckpoint.Delivery DELIVERY = new FollowUpCheckpoint.Delivery("support.tickets", 0, 7L);
+
     private final List<String> audits = new ArrayList<>();
     private final List<Duration> sleeps = new ArrayList<>();
     private final AtomicLong now = new AtomicLong();
@@ -45,7 +49,7 @@ class FollowUpServiceTest {
             return CREATED;
         });
 
-        assertThat(service.request(CORRELATION, TICKET, "C-1001")).isEqualTo(Outcome.PROCEED);
+        assertThat(service.request(CORRELATION, TICKET, "C-1001", DELIVERY)).isEqualTo(Outcome.PROCEED);
         assertThat(storeCalls).isEqualTo(2);
         assertThat(audits).containsExactly("createFollowUp {ticketId=T-1}");
         assertThat(sleeps).containsExactly(Duration.ofMillis(200));
@@ -53,7 +57,7 @@ class FollowUpServiceTest {
 
     @Test
     void aDuplicateProceedsWithoutAnotherRow() {
-        assertThat(service(attempt -> ALREADY_RECORDED).request(CORRELATION, TICKET, "C-1001"))
+        assertThat(service(attempt -> ALREADY_RECORDED).request(CORRELATION, TICKET, "C-1001", DELIVERY))
                 .isEqualTo(Outcome.PROCEED);
     }
 
@@ -63,7 +67,7 @@ class FollowUpServiceTest {
             throw new SQLException("relation does not exist", "42P01");
         });
 
-        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001"))
+        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001", DELIVERY))
                 .isInstanceOf(FollowUpUnavailableException.class)
                 .hasMessageContaining("permanently");
         assertThat(storeCalls).isEqualTo(1);
@@ -75,7 +79,7 @@ class FollowUpServiceTest {
             throw new IllegalStateException("unexpected");
         });
 
-        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001"))
+        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001", DELIVERY))
                 .isInstanceOf(FollowUpUnavailableException.class)
                 .hasMessageContaining("outcome is unknown");
         assertThat(storeCalls).isEqualTo(1);
@@ -87,7 +91,7 @@ class FollowUpServiceTest {
             throw new SQLException("unknown commit outcome", (String) null);
         });
 
-        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001"))
+        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001", DELIVERY))
                 .isInstanceOf(FollowUpUnavailableException.class)
                 .hasMessageContaining("retry budget");
         assertThat(storeCalls).isEqualTo(FollowUpService.MAX_ATTEMPTS);
@@ -102,7 +106,7 @@ class FollowUpServiceTest {
             throw new SQLException("timeout", "08006");
         });
 
-        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001"))
+        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001", DELIVERY))
                 .isInstanceOf(FollowUpUnavailableException.class);
         assertThat(storeCalls).isEqualTo(1);
         assertThat(sleeps).isEmpty();
@@ -112,7 +116,7 @@ class FollowUpServiceTest {
     void aMissingMessageIdGoesToReviewWithoutTouchingTheStore() {
         TicketCreated withoutId = new TicketCreated("T-1", "C-1001", "Callback", "Please call me back.");
 
-        assertThat(service(attempt -> CREATED).request(CORRELATION, withoutId, "C-1001")).isEqualTo(Outcome.REVIEW);
+        assertThat(service(attempt -> CREATED).request(CORRELATION, withoutId, "C-1001", DELIVERY)).isEqualTo(Outcome.REVIEW);
         assertThat(storeCalls).isZero();
         assertThat(audits).containsExactly("createFollowUp {ticketId=T-1}",
                 "reviewFollowUp {reason=FOLLOW_UP_IDENTITY_MISSING, ticketId=T-1}");
@@ -120,7 +124,7 @@ class FollowUpServiceTest {
 
     @Test
     void aConflictGoesToReview() {
-        assertThat(service(attempt -> IDENTITY_CONFLICT).request(CORRELATION, TICKET, "C-1001"))
+        assertThat(service(attempt -> IDENTITY_CONFLICT).request(CORRELATION, TICKET, "C-1001", DELIVERY))
                 .isEqualTo(Outcome.REVIEW);
         assertThat(audits).containsExactly("createFollowUp {ticketId=T-1}",
                 "reviewFollowUp {reason=FOLLOW_UP_IDENTITY_CONFLICT, ticketId=T-1}");
@@ -129,9 +133,9 @@ class FollowUpServiceTest {
     @Test
     void anAuditThatCannotBeSentPreventsAcknowledgement() {
         FollowUpService service = new FollowUpService(FollowUpStore.POSTGRES, null, publisher(true),
-                (key, data, remaining) -> CREATED, now::get, sleeps::add);
+                (key, data, remaining, afterInsert) -> CREATED, NONE, now::get, sleeps::add);
 
-        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001"))
+        assertThatThrownBy(() -> service.request(CORRELATION, TICKET, "C-1001", DELIVERY))
                 .isInstanceOf(FollowUpUnavailableException.class)
                 .hasMessageContaining("createFollowUp audit");
     }
@@ -139,10 +143,10 @@ class FollowUpServiceTest {
     @Test
     void theStoreReceivesTheResolvedCustomerAndTheMessageIdentity() {
         List<String> seen = new ArrayList<>();
-        new FollowUpService(FollowUpStore.POSTGRES, null, publisher(false), (key, data, remaining) -> {
+        new FollowUpService(FollowUpStore.POSTGRES, null, publisher(false), (key, data, remaining, afterInsert) -> {
             seen.add(key.ticketId() + "/" + key.messageId() + "/" + data.customerId());
             return CREATED;
-        }, now::get, sleeps::add).request(CORRELATION, TICKET, "C-2002");
+        }, NONE, now::get, sleeps::add).request(CORRELATION, TICKET, "C-2002", DELIVERY);
 
         assertThat(seen).containsExactly("T-1/msg-1/C-2002");
     }
@@ -180,8 +184,8 @@ class FollowUpServiceTest {
     }
 
     private FollowUpService service(Attempt attempt) {
-        CallbackStore store = (key, data, remaining) -> attempt.run(++storeCalls);
-        return new FollowUpService(FollowUpStore.POSTGRES, null, publisher(false), store, now::get, sleeps::add);
+        CallbackStore store = (key, data, remaining, afterInsert) -> attempt.run(++storeCalls);
+        return new FollowUpService(FollowUpStore.POSTGRES, null, publisher(false), store, NONE, now::get, sleeps::add);
     }
 
     private KafkaOutputPublisher publisher(boolean failing) {

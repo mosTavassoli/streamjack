@@ -52,9 +52,10 @@ public class FollowUpService {
     static final Duration BUDGET = Duration.ofSeconds(10);
     private static final Duration FIRST_BACKOFF = Duration.ofMillis(200);
 
-    /** One attempt against the store, given the time left in the budget. */
+    /** One attempt against the store, given the time left in the budget; {@code afterInsert} runs inside the transaction. */
     interface CallbackStore {
-        CreateResult create(BusinessKey key, ActionData data, Duration remaining) throws SQLException;
+        CreateResult create(BusinessKey key, ActionData data, Duration remaining, Runnable afterInsert)
+                throws SQLException;
     }
 
     interface Sleeper {
@@ -65,22 +66,25 @@ public class FollowUpService {
     private final SupportActions actions;
     private final KafkaOutputPublisher publisher;
     private final CallbackStore store;
+    private final FollowUpCheckpoint checkpoint;
     private final LongSupplier nanoTime;
     private final Sleeper sleeper;
 
     @Inject
-    public FollowUpService(AgentConfiguration configuration, SupportActions actions, KafkaOutputPublisher publisher) {
+    public FollowUpService(AgentConfiguration configuration, SupportActions actions, KafkaOutputPublisher publisher,
+            FollowUpCheckpoint checkpoint) {
         this(configuration.followUpStore(), actions, publisher,
                 configuration.followUpStore() == FollowUpStore.POSTGRES ? postgres(configuration.followUpDb()) : null,
-                System::nanoTime, duration -> Thread.sleep(duration));
+                checkpoint, System::nanoTime, duration -> Thread.sleep(duration));
     }
 
     FollowUpService(FollowUpStore mode, SupportActions actions, KafkaOutputPublisher publisher, CallbackStore store,
-            LongSupplier nanoTime, Sleeper sleeper) {
+            FollowUpCheckpoint checkpoint, LongSupplier nanoTime, Sleeper sleeper) {
         this.mode = mode;
         this.actions = actions;
         this.publisher = publisher;
         this.store = store;
+        this.checkpoint = checkpoint;
         this.nanoTime = nanoTime;
         this.sleeper = sleeper;
     }
@@ -128,9 +132,12 @@ public class FollowUpService {
      *
      * @throws FollowUpUnavailableException if the outcome could not be recorded; the record must not be acknowledged
      */
-    public Outcome request(Correlation correlation, TicketCreated ticket, String customerId) {
+    public Outcome request(Correlation correlation, TicketCreated ticket, String customerId,
+            FollowUpCheckpoint.Delivery delivery) {
         if (mode == FollowUpStore.IN_MEMORY) {
-            actions.createFollowUp(correlation, ticket.ticketId());
+            if (actions.createFollowUp(correlation, ticket.ticketId())) {
+                checkpoint.afterAuditedFollowUp(delivery);
+            }
             return Outcome.PROCEED;
         }
         // The attempt is audited once per delivery, before the effect, as docs/design.md defines.
@@ -140,13 +147,18 @@ public class FollowUpService {
         }
         CreateResult result = createWithinBudget(
                 new BusinessKey(ticket.ticketId(), ticket.messageId()),
-                ActionData.fromMessage(customerId, ticket.subject(), ticket.body()));
+                ActionData.fromMessage(customerId, ticket.subject(), ticket.body()),
+                () -> checkpoint.afterInsert(delivery));
+        if (result == CreateResult.CREATED) {
+            // Committed, outside the retry loop, before publication, triage, completion, or acknowledgement.
+            checkpoint.afterCreated(delivery);
+        }
         return result == CreateResult.IDENTITY_CONFLICT
                 ? review(correlation, ticket, IDENTITY_CONFLICT)
                 : Outcome.PROCEED;
     }
 
-    private CreateResult createWithinBudget(BusinessKey key, ActionData data) {
+    private CreateResult createWithinBudget(BusinessKey key, ActionData data, Runnable afterInsert) {
         long deadline = nanoTime.getAsLong() + BUDGET.toNanos();
         Duration backoff = FIRST_BACKOFF;
         SQLException last = null;
@@ -156,7 +168,7 @@ public class FollowUpService {
                 break;
             }
             try {
-                return store.create(key, data, remaining);
+                return store.create(key, data, remaining, afterInsert);
             } catch (SQLException e) {
                 if (!transientOrAmbiguous(e)) {
                     throw new FollowUpUnavailableException("Follow-up store failed permanently", e);
@@ -234,7 +246,7 @@ public class FollowUpService {
     }
 
     private static CallbackStore postgres(FollowUpDatabase database) {
-        return (key, data, remaining) -> new PostgresFollowUpStore(dataSource(database, remaining))
+        return (key, data, remaining, afterInsert) -> new PostgresFollowUpStore(dataSource(database, remaining), afterInsert)
                 .createCallback(key, data);
     }
 

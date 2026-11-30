@@ -25,11 +25,13 @@ public class SupportActions {
         publisher.toolCall(correlation, "lookupCustomer", Map.of("customerId", customerId));
     }
 
-    public void createFollowUp(Correlation correlation, String ticketId) {
+    /** @return whether the audited call was sent; {@code false} if the in-memory set suppressed it */
+    public boolean createFollowUp(Correlation correlation, String ticketId) {
         if (policy.deduplicateSideEffects() && !followUps.add(ticketId)) {
-            return;
+            return false;
         }
         publisher.toolCall(correlation, "createFollowUp", Map.of("ticketId", ticketId));
+        return true;
     }
 
     public void publishReply(Correlation correlation, String ticketId, String draft) {
