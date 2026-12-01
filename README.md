@@ -148,6 +148,7 @@ streamjack-kafka/   Kafka runner and executable CLI
 sample-agent/       Quarkus + LangChain4j ticket agent
 crash-fixture/      test-only build of the agent for the two-JVM crash tests (not published)
 streamjack-bench/   benchmark harness for the paid model studies
+ordered-key-fixture/ SmallRye ordered=key crash fixture on its own pinned stack (not published)
 docs/               design, findings, plans, and architecture decisions
 experiments/        published run summaries and fixture commitments
 ```
