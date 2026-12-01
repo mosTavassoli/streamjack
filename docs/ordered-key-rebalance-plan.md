@@ -3,6 +3,9 @@
 Status at publication: no implementation or runs yet. Results will be reported against this plan, including
 expectations that turn out wrong, and inconclusive runs.
 
+Status update (1 December 2026): paused before implementation, in favor of exploratory probes of newer code. Not run;
+no results. The plan below is unchanged.
+
 ## Why
 
 The [ordered-key crash study](ordered-key-crash-results.md) showed SmallRye Reactive Messaging's `ordered=key`
