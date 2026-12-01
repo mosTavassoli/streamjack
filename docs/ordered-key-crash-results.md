@@ -9,7 +9,7 @@ Results for the [plan](ordered-key-crash-plan.md), registered in `9fce4a0` befor
 Reactive Messaging's `ordered=key` concurrent processing and the `throttled` commit strategy:
 
 - **The committed offset stopped at the unfinished record.** While a record of key `A` was still being processed and
-  later records of other keys had been acknowledged, the broker showed committed next offset 1, not beyond it. It
+  one later record of another key had been acknowledged, the broker showed committed next offset 1, not beyond it. It
   stayed at 1 after the first JVM was killed, and a replacement JVM in the same group received offset 1.
 - **Records with the same key stayed in order.** A second record of key `A` never started before the first one had
   finished its work, while records of other keys ran concurrently.
@@ -45,10 +45,11 @@ Every numbered check held in every attempt (20 per case).
 
 Descriptive measurements (not criteria), from the parent's clock:
 
-- The gap commit (next offset 1) was first observed 0.76 to 1.06 s after `ACKED 0` arrived on Windows, and 0.74 to
-  0.88 s on Linux, with a 500 ms commit interval.
-- After the kill, JVM B entered offset 1 after 11.4 to 11.8 s on Windows and 11.3 to 11.7 s on Linux. Most of that is
-  the 10 s session timeout before the group reassigns the killed member's partition.
+- In case R, the first read showing the gap commit (next offset 1) completed 0.77 to 1.08 s after `ACKED 0` arrived on Windows,
+  and 0.75 to 0.89 s on Linux, with a 500 ms commit interval.
+- From the completion of the post-kill R2 read to the receipt of JVM B's `ENTERED 1`: 11.4 to 11.8 s on Windows and
+  11.3 to 11.7 s on Linux. This includes B's startup and the group's reassignment of the killed member's partition
+  (session timeout 10 s); the trace does not apportion the time between them.
 - Case C had no duplicate deliveries.
 - The forced kill ended JVM A with exit code 1 on Windows and 137 (`SIGKILL`) on Linux; neither is one of the fixture's
   own halt codes.
@@ -57,7 +58,9 @@ Descriptive measurements (not criteria), from the parent's clock:
 
 - **Stack:** Quarkus `4.0.0.CR1`, SmallRye Reactive Messaging Kafka `5.0.0-RC2`, Kafka clients `4.2.2` (pinned by
   Quarkus), broker `apache/kafka:4.2.1`, Testcontainers `2.0.5`. Java `21.0.13` (Windows) and `21.0.13.1` (Linux,
-  Temurin). Each child reported these versions at startup; a mismatch would have stopped the campaign.
+  Temurin). Each child reported its Quarkus, SmallRye, Kafka client and Java versions at startup. The gate enforced
+  the exact Quarkus and SmallRye versions and Java major 21; the Kafka client and Java patch versions were recorded.
+  The broker image and Testcontainers version come from the build and are not reported by the children.
 - **Consumer:** `@Incoming` with `@Blocking(ordered = false)` on a worker pool, a `Message<String>` handler returning
   `CompletionStage<Void>` with explicit manual acknowledgment. Channel settings: `ordered=key`,
   `ordered.max-concurrency=8`, `commit-strategy=throttled`, `enable.auto.commit=false`, `failure-strategy=fail`,

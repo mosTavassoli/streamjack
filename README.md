@@ -106,7 +106,7 @@ Each page states its setup and its limitations, and null results are reported. B
   message under these failures, not exactly-once execution. Design: [ADR-0002](docs/adr/0002-durable-follow-ups.md).
 - **[Ordered-by-key processing across a crash](docs/ordered-key-crash-results.md).** SmallRye Reactive Messaging can
   process records concurrently while keeping each key in order (`ordered=key`, experimental). With a record of one
-  key still in progress and later records of other keys acknowledged, the committed offset stopped at the unfinished
+  key still in progress and one later record of another key acknowledged, the committed offset stopped at the unfinished
   record, survived a forced kill of the consumer, and a replacement in the same group received that record; a second
   record of the same key never started before the first had finished. No lead in 40 of 40 scheduled attempts on
   Windows and Linux (Quarkus 4.0.0.CR1, SmallRye 5.0.0-RC2): this confirms documented behavior for one partition and
