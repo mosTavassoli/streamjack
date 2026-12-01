@@ -3,6 +3,9 @@
 Status at publication: no implementation or runs yet. Results will be reported against this plan, including
 expectations that turn out wrong, and inconclusive runs.
 
+Status update (1 December 2026): implemented in `28c46e7` and run; 40 of 40 scheduled attempts passed, with no lead. See
+the [results](ordered-key-crash-results.md), including the deviations from this plan. The plan below is unchanged.
+
 ## Why
 
 An AI agent that consumes Kafka events is slow: a model call takes seconds. Teams therefore want to process records

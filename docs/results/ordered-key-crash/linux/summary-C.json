@@ -1,0 +1,12 @@
+{
+  "campaign" : "measured-28c46e7",
+  "platform" : "linux",
+  "case" : "C",
+  "attempts" : 10,
+  "pass" : 10,
+  "lead" : 0,
+  "inconclusive" : 0,
+  "outcomes" : [ "PASS", "PASS", "PASS", "PASS", "PASS", "PASS", "PASS", "PASS", "PASS", "PASS" ],
+  "registeredTarget" : ">=9 PASS, 0 LEAD, <=1 INCONCLUSIVE in 10 scheduled attempts",
+  "registeredTargetMet" : "true"
+}

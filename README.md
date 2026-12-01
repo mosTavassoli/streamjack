@@ -104,6 +104,13 @@ Each page states its setup and its limitations, and null results are reported. B
   without acknowledging, and a restart recovered the same record. The in-memory baseline repeated the audited
   follow-up call after a restart and dropped the second request. The guarantee is one database row per customer
   message under these failures, not exactly-once execution. Design: [ADR-0002](docs/adr/0002-durable-follow-ups.md).
+- **[Ordered-by-key processing across a crash](docs/ordered-key-crash-results.md).** SmallRye Reactive Messaging can
+  process records concurrently while keeping each key in order (`ordered=key`, experimental). With a record of one
+  key still in progress and later records of other keys acknowledged, the committed offset stopped at the unfinished
+  record, survived a forced kill of the consumer, and a replacement in the same group received that record; a second
+  record of the same key never started before the first had finished. No lead in 40 of 40 scheduled attempts on
+  Windows and Linux (Quarkus 4.0.0.CR1, SmallRye 5.0.0-RC2): this confirms documented behavior for one partition and
+  one crash point, not a new finding.
 - **[Slow agents and Kafka share groups](docs/share-group-redelivery.md).** With the plain Kafka consumer thread
   blocked past the record lock, one record was delivered five times (the delivery limit), and deduplication reduced
   five simulated side effects to one, though the work still ran five times. A longer lock, or renewal from a free

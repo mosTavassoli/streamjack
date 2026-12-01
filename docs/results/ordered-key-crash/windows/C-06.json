@@ -1,0 +1,46 @@
+{
+  "campaign" : "measured-28c46e7",
+  "platform" : "windows",
+  "case" : "C",
+  "attempt" : 6,
+  "started" : "2026-12-01T05:35:39.650200900Z",
+  "outcome" : "PASS",
+  "leads" : [ ],
+  "inconclusive" : [ ],
+  "checks" : {
+    "C1 offset 3 not entered while 1 held" : true,
+    "C2 ENTERED 3 after WORK_COMPLETE 1 in the child's order" : true,
+    "C3 committed next offset reached 4" : true
+  },
+  "notes" : {
+    "fresh committed next offset 1 observed before the C1 window" : true,
+    "duplicate deliveries (until C3)" : { }
+  },
+  "topic" : "ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c",
+  "group" : "ordered-key-b05381eb-bb9c-42ad-844b-1b2c0cc26353",
+  "keysByOffset" : [ "P", "A", "B", "A" ],
+  "versions" : {
+    "A" : {
+      "quarkus-core" : "4.0.0.CR1",
+      "smallrye-reactive-messaging-kafka" : "5.0.0-RC2",
+      "kafka-clients" : "4.2.2",
+      "java" : "21.0.13"
+    }
+  },
+  "pids" : {
+    "A" : 1628
+  },
+  "exitCodes" : { },
+  "timeUnit" : "nanoseconds since attempt start (parent clock)",
+  "firstReleaseSent" : {
+    "offset 2" : 7019437700,
+    "offset 0" : 7056401200,
+    "offset 1" : 9923251700,
+    "offset 3" : 9928354600
+  },
+  "events" : {
+    "A" : [ "t=5617871500 1 VERSION quarkus-core=4.0.0.CR1", "t=5617977800 2 VERSION smallrye-reactive-messaging-kafka=5.0.0-RC2", "t=5618182000 3 VERSION kafka-clients=4.2.2", "t=5618280500 4 VERSION java=21.0.13", "t=5625803400 5 ASSIGNED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0", "t=7017565700 6 ENTERED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@0 key=P", "t=7018655600 7 ENTERED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@2 key=B", "t=7019250500 8 ENTERED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@1 key=A", "t=7022654700 9 WORK_COMPLETE ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@2 key=B", "t=7056214300 10 ACKED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@2 key=B", "t=7058069300 11 WORK_COMPLETE ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@0 key=P", "t=7060664100 12 ACKED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@0 key=P", "t=9924331100 13 WORK_COMPLETE ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@1 key=A", "t=9926282500 14 ACKED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@1 key=A", "t=9928263200 15 ENTERED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@3 key=A", "t=9929084600 16 WORK_COMPLETE ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@3 key=A", "t=9930108900 17 ACKED ordered-key-cfafed6c-8bb2-49b8-9b0b-9e13b1571b4c-0@3 key=A" ]
+  },
+  "observations" : [ "217965100..249321900 committed=null", "363470400..374376900 committed=null", "489662400..497010600 committed=null", "600695900..611742000 committed=null", "725738600..734716200 committed=null", "835756700..852308300 committed=null", "960130800..978024900 committed=null", "1085510300..1102627600 committed=null", "1204985500..1221477800 committed=null", "1331727700..1348133900 committed=null", "1456548500..1479594800 committed=null", "1583656200..1603163500 committed=null", "1705718900..1727228600 committed=null", "1832709700..1850453800 committed=null", "1955291400..1966621900 committed=null", "2081513700..2093352000 committed=null", "2207347600..2219267900 committed=null", "2334824800..2347182500 committed=null", "2458995800..2471731100 committed=null", "2583874500..2626117100 committed=null", "2733871100..2741580000 committed=null", "2845651500..2852093300 committed=null", "2957396800..2964412100 committed=null", "3067381000..3078102800 committed=null", "3179016800..3185919000 committed=null", "3290959800..3300461500 committed=null", "3415096200..3421409600 committed=null", "3525754400..3534109900 committed=null", "3636787300..3646202300 committed=null", "3746867900..3757767500 committed=null", "3858071100..3865838700 committed=null", "3967987600..3976798500 committed=null", "4091009200..4104673200 committed=null", "4215669000..4227119800 committed=null", "4339544600..4348768300 committed=null", "4449503300..4459389000 committed=null", "4559544900..4575523900 committed=null", "4685426700..4704699800 committed=null", "4810186300..4827514800 committed=null", "4933401400..4952369100 committed=null", "5056977200..5078193500 committed=null", "5179995600..5203705500 committed=null", "5304557900..5314305500 committed=null", "5427982100..5435688900 committed=null", "5550957100..5562948200 committed=null", "5673546300..5683191600 committed=null", "5798087400..5811375700 committed=null", "5921488700..5929901000 committed=null", "6035837000..6047283300 committed=null", "6149608100..6160980700 committed=null", "6276584400..6292133800 committed=null", "6403843200..6421753800 committed=null", "6531207400..6549617500 committed=null", "6657978700..6677559800 committed=null", "6785575300..6807460700 committed=null", "6912292800..6932938500 committed=null", "7033136800..7052978300 committed=null", "7159854500..7178915700 committed=null", "7287220500..7309083800 committed=null", "7409332500..7433339300 committed=null", "7547675300..7560391100 committed=null", "7666959100..7675572000 committed=null", "7776320900..7793271500 committed=null", "7904233000..7922904100 committed=1", "8031883800..8051707200 committed=1", "8162165300..8180161200 committed=1", "8287431200..8305307400 committed=1", "8413054200..8430802800 committed=1", "8538141300..8555460000 committed=1", "8665946200..8689137200 committed=1", "8792079100..8809498100 committed=1", "8918035100..8937307400 committed=1", "9046729700..9064825000 committed=1", "9174719700..9193212900 committed=1", "9300419400..9318030700 committed=1", "9426290700..9447015700 committed=1", "9562685000..9580193900 committed=1", "9689313900..9708089800 committed=1", "9813097200..9844987200 committed=1", "9954651600..9963826100 committed=1", "10065994400..10085263900 committed=1", "10192174600..10210459900 committed=1", "10318980800..10338578400 committed=1", "10445273200..10464993800 committed=1", "10572180200..10591050600 committed=1", "10700160700..10718991100 committed=1", "10828577200..10846819800 committed=1", "10948370200..10968954600 committed=4" ],
+  "directObservations" : [ ]
+}
