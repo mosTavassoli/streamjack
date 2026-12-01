@@ -16,7 +16,7 @@ documented findings (such as the [customer identity finding](docs/customer-ident
 purpose. A new way to break the `HARDENED` sample agent is welcome as a report, but note that the agent is a test
 fixture, not a product.
 
-This is a one-person project: I aim to acknowledge reports within a week. Only the
+This is a one-person project, so response times may vary. Only the
 [latest release](https://github.com/mosTavassoli/streamjack/releases/latest) and `main` receive fixes.
 
 ## How this project discloses findings about other software
