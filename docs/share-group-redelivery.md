@@ -24,6 +24,8 @@ What this shows:
 - **Deduplication prevents repeated side effects, not repeated work.** The model still runs five times.
 - **A longer lock works if you know the worst-case processing time.** The broker caps it (`group.share.max.record.lock.duration.ms`, 60 s by default).
 - **Renewal works with the plain client** if the thread that polls Kafka stays free to renew while another thread does the work. A consumer that blocks while working cannot renew.
+- **Deduplication assumes both attempts do the same thing.** If a redelivered attempt decides differently, one row
+  can still hold the wrong decision: see [One row, wrong decision](stale-decision.md).
 
 ## What a framework does: SmallRye Reactive Messaging
 

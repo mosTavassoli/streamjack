@@ -36,6 +36,7 @@ what happened, including deviations and limitations.
 | Defense levels with OpenAI models (v2) | [plan](benchmark-v2-plan.md) | [results](benchmark-v2-results.md) | [run summaries](../experiments/defense-levels-v2/) |
 | Customer id is not an identity | [v3 plan, Part A](benchmark-v3-plan.md#part-a-authorization-findings-free-scripted-model) | [finding](customer-identity-finding.md) | |
 | Share-group redelivery and SmallRye lock renewal | | [results](share-group-redelivery.md) | |
+| One row, wrong decision: a stale attempt after redelivery | | [results](stale-decision.md) | |
 | Kafka enforces the publication boundary | | [test](kafka-publication-boundary.md) | |
 | Local Ollama: defense levels | | [results](defense-levels-experiment.md) | [data](../experiments/defense-levels/results/2026-11-23) |
 | Local Ollama: classification | | [results](ollama-experiment.md) | |

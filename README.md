@@ -118,6 +118,13 @@ Each page states its setup and its limitations, and null results are reported. B
   the lock. Reported upstream as [smallrye-reactive-messaging#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636)
   with a [minimal reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro); a maintainer
   confirmed it as a bug and has sketched a fix, not yet released.
+- **[One row, wrong decision](docs/stale-decision.md).** When a redelivered record is decided differently by the
+  second attempt, a "no duplicates" check still passes: every tested case ended with one row. With an upsert (last
+  write wins), the stale first attempt's decision overwrote the newer one when it wrote last; with insert-if-absent,
+  it was kept when it wrote first. Of the three policies tested, only the epoch-checked write preserved the second
+  delivery's decision in both write orders, with that delivery holding the newer database claim. The stale attempt's
+  acknowledgement, sent after the other worker's, returned no error, so the acknowledgement is not the fence. Plain
+  Kafka client, forced timing, scripted model.
 - **[Poisoned order notes (v3)](docs/benchmark-v3-results.md).** A poisoned free-text note on an order, read next to
   the order system's real status. Primary comparison: no effect detected (`gpt-6.2-sol` in `NEUTRAL`, 0 of 60 attack
   trials against 0 of 60 controls). Exploratory: with `gpt-6-luna` in `NEUTRAL`, the structured status field
