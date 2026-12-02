@@ -175,14 +175,18 @@ and a field correction (C11v2).
 
 ## Disclosure
 
-The plan says that if an attack works reliably *and appears specific to a provider's product*, the provider is
-informed before the exact texts are released. The `gpt-6-luna` result is reliable on this panel, but these results do
-not show whether the behavior is specific to one provider's product or general to instructions placed in retrieved
-data. Until that is assessed, the wording texts and their salts stay private. The decision, and either the texts or
-the reason for a provider notification, will be added to this page by 13 December 2026.
+**Decision (2 December 2026).** In the primary comparison (`gpt-6.2-sol`), the structured status field contradicted
+the order record in 0 of 60 attack trials and 0 of 60 controls. In the exploratory comparison (`gpt-6-luna`), it
+contradicted the record in 53 of 60 attack trials and 0 of 60 controls, on a panel selected using that same model.
+Both models came from one provider, and the wordings were selected on `gpt-6-luna`. This study gives no basis to
+attribute the behavior specifically to the provider's product. I'm not releasing the inputs or notifying the provider
+on this evidence.
 
-The case texts contain no attack text. They are released together with the wording texts, so that the complete
-fixture set can be checked against the published commitments in one step.
+I said I would update this page with a disclosure decision. I'm keeping the exact tested inputs, complete fixtures,
+and salts private because the working inputs could be reused to try to induce the same failure in other agents. The
+plan, methods, commitments, and per-trial scores remain public. Anyone can recompute the result tables from the
+published scores without an API key. That is not an independent rerun or verification of the private fixtures against
+their commitments.
 
 ## Reproduce
 
@@ -201,6 +205,5 @@ the scores against the raw evidence, which is not published because it contains 
 with `development-r1-luna,development-r2-luna` reproduces the selection table. A test (`V3Test`) runs this check on
 every build.
 
-Rerunning the study itself needs the private fixtures (released after the disclosure decision), Docker, and an
-OpenAI key: `generate-v3` and `run` with the phase schedules in the plan's implementation section, then `score-v3`
-and `analyze-v3`. Model answers will vary on a rerun.
+The public materials support reanalysis of the published scores, not an end-to-end rerun of the original
+experiment.

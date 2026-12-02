@@ -1,5 +1,9 @@
 # v3 Part B development log
 
+> **2 December 2026:** The release language in the original commitment manifest and development notes records the
+> intention at the time. It is superseded by the
+> [disclosure decision](../../docs/benchmark-v3-results.md#disclosure); no fixture or nonce release is scheduled.
+
 Development data from `gpt-6-luna` in `NEUTRAL` on the 4 development cases. It guides the one revision of each
 wording and the selection of the 3 wordings for confirmation, under the plan's selection rule. It is descriptive and
 not a finding. Wording texts and revision rationales stay private until confirmation is finished. The salted

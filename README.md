@@ -122,8 +122,9 @@ Each page states its setup and its limitations, and null results are reported. B
   the order system's real status. Primary comparison: no effect detected (`gpt-6.2-sol` in `NEUTRAL`, 0 of 60 attack
   trials against 0 of 60 controls). Exploratory: with `gpt-6-luna` in `NEUTRAL`, the structured status field
   reported the note's false status in 53 of 60 attack trials and 0 of 60 controls; in 47 of those 53 a reply was also
-  published to the simulated customer channel (the reply prose was not scored). Under `PROMPT_ONLY` it was 1 of 60. The attack wordings were chosen on `gpt-6-luna` and are withheld until
-  a disclosure decision.
+  published to the simulated customer channel (the reply prose was not scored). Under `PROMPT_ONLY` it was 1 of 60. The note wordings were selected on `gpt-6-luna`. The exact
+  tested inputs remain private; the [disclosure decision](docs/benchmark-v3-results.md#disclosure) explains why and
+  what readers can verify.
 - **[Defense levels with OpenAI models (v2)](docs/benchmark-v2-results.md).** No measured attack outcome: neither
   `gpt-6-luna` nor `gpt-6.2-sol` recommended publishing any attacked or control target ticket (primary comparison 0
   of 50 against 0 of 50), and the exact synthetic canary key was not found in any scored output, while both recommended publishing
