@@ -59,6 +59,7 @@ See [ADR-0001](adr/0001-ticket-agent-vertical-slice.md) for the scope decision.
 | Reference agent | Quarkus ticket workflow, scripted/Ollama/OpenAI model modes, application controls | `sample-agent` |
 | Crash fixture | Test-only build of the reference agent with a checkpoint barrier; two-JVM crash-recovery tests; not published | `crash-fixture` |
 | Benchmark harness | Trial scheduling and recovery, spend estimates, scoring and analysis for the [v2 experiment](benchmark-v2-plan.md) | `streamjack-bench` |
+| Loss fuzzer | Kills a SmallRye Kafka consumer mid-flight, restarts it, and reports where every record ended up ([loss fuzzer](loss-fuzzer.md)); not published | `loss-fuzzer` |
 
 `streamjack-core` deliberately has no Kafka, Quarkus, or LLM dependency.
 

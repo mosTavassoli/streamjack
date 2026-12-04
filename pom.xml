@@ -24,6 +24,8 @@
         <module>streamjack-bench</module>
         <!-- No parent: pinned to Quarkus 4.0.0.CR1 / SmallRye 5.0.0-RC2 (docs/ordered-key-crash-plan.md). -->
         <module>ordered-key-fixture</module>
+        <!-- No parent: pinned to Quarkus 4.0.1 / SmallRye 5.0.0 (docs/loss-fuzzer.md). -->
+        <module>loss-fuzzer</module>
     </modules>
 
     <properties>
