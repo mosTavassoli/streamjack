@@ -12,6 +12,14 @@ streamjack attacks AI agents that read and write Apache Kafka events, then tells
 
 **For:** teams building AI agents that consume Kafka events—support triage, order handling, incident routing—who want evidence before production.
 
+## Bugs found
+
+- **SmallRye Reactive Messaging [#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636):** with
+  Kafka share groups, lock renewal did not keep the lock for a handler slower than the lock, and a later record was
+  acknowledged by the broker but never reached the handler. Confirmed as a bug by the maintainer; fix not yet released.
+  [Minimal reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro),
+  [details](docs/share-group-redelivery.md#what-a-framework-does-smallrye-reactive-messaging).
+
 ## Start here
 
 | I want to… | Go to |
