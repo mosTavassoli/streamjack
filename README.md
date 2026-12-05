@@ -20,6 +20,8 @@ From the checkout, with Java 21, Maven 3.9+, and Docker running Linux containers
 mvn -pl loss-fuzzer verify
 ```
 
+The loss experiment is on `main`; it is not in a release yet.
+
 This runs the bundled fixture, not your application. No existing broker, model service, or API key is needed.
 
 ### What happened
@@ -46,7 +48,7 @@ See the [experiment details and results](docs/loss-fuzzer.md) for the setup and 
 | Issue | What we observed | Status |
 |---|---|---|
 | SmallRye [#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) | Delayed retry committed past an unfinished record. [Standalone reproducer](https://github.com/mosTavassoli/smallrye-delayed-retry-commit-repro/tree/a1faa99) | Reported; awaiting maintainer confirmation |
-| SmallRye [#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636) | Share-group lock renewal failed and a later record never reached the handler. [Evidence](docs/share-group-redelivery.md#what-a-framework-does-smallrye-reactive-messaging) · [Reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro) | Confirmed by a maintainer |
+| SmallRye [#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636) | Share-group lock renewal failed and a later record never reached the handler. [Evidence](docs/share-group-redelivery.md#what-a-framework-does-smallrye-reactive-messaging) · [Reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro) | Confirmed by a maintainer; fix not yet released |
 
 <a name="findings"></a>
 
