@@ -20,8 +20,6 @@ From the checkout, with Java 21, Maven 3.9+, and Docker running Linux containers
 mvn -pl loss-fuzzer verify
 ```
 
-The loss experiment is on `main`; it is not in a release yet.
-
 This runs the bundled fixture, not your application. No existing broker, model service, or API key is needed.
 
 ### What happened

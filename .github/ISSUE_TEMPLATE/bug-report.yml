@@ -32,6 +32,6 @@ body:
     id: env
     attributes:
       label: Environment
-      placeholder: "Ubuntu 24.04, Java 21, Docker 28, v0.3.0"
+      placeholder: "Ubuntu 24.04, Java 21, Docker 28, v0.4.0"
     validations:
       required: true
