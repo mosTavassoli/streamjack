@@ -43,12 +43,22 @@ This tests one partition and one crash schedule, not whether sequential processi
 The run writes `report.md`, `report.json`, and the before/after logs to `loss-fuzzer/target/loss-fuzzer/`.
 See the [experiment details and results](docs/loss-fuzzer.md) for the setup and how to read the offsets.
 
+**Checking a fix:** the SmallRye version is a Maven property. Against the proposed fix for #3655, the same command
+processed all four records in both cases, with one retried record processed twice: a duplicate instead of a loss.
+[How to run it against a SmallRye build](docs/loss-fuzzer.md#checking-a-proposed-fix).
+
 ## Upstream reports
+
+Each report has a standalone reproducer whose tests flip when the problem is fixed. When someone proposes a fix, we
+run the reproducer against it on a real broker and post the before/after numbers.
 
 | Issue | What we observed | Status |
 |---|---|---|
-| SmallRye [#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) | Delayed retry committed past an unfinished record. [Standalone reproducer](https://github.com/mosTavassoli/smallrye-delayed-retry-commit-repro/tree/a1faa99) | Reported; awaiting maintainer confirmation |
+| SmallRye [#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) | Delayed retry committed past an unfinished record, which was lost when the app was killed. Found by the loss fuzzer above. [Reproducer](https://github.com/mosTavassoli/smallrye-delayed-retry-commit-repro/tree/a1faa99) | Reported. Fix proposed in [PR #3656](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656); the record was processed after the kill in [3 of 3 runs with it](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656#issuecomment-7435375712). Awaiting maintainer review |
+| Spring Kafka [#5012](https://github.com/spring-projects/spring-kafka/issues/5012) | The share consumer's default sync commit dropped acknowledgement failures without a log. [Reproducer](https://github.com/mosTavassoli/spring-kafka-share-silent-ack-repro) | Reported. Fix proposed in [PR #5017](https://github.com/spring-projects/spring-kafka/pull/5017); [verified before/after](https://github.com/spring-projects/spring-kafka/pull/5017#issuecomment-7435608227). Awaiting maintainer review |
 | SmallRye [#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636) | Share-group lock renewal failed and a later record never reached the handler. [Evidence](docs/share-group-redelivery.md#what-a-framework-does-smallrye-reactive-messaging) · [Reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro) | Confirmed by a maintainer; fix not yet released |
+
+How each one was found and checked, plus what we checked and found no bug in: [upstream reports](docs/upstream.md).
 
 <a name="findings"></a>
 

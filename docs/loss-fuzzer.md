@@ -47,6 +47,29 @@ had been committed when it was forwarded to the retry topic. Reported upstream a
 The test asserts this observed behavior, so it passes while the problem reproduces. A fix is expected to make the
 `retry-in-flight` case fail, at which point the assertions change to "every record processed".
 
+## Checking a proposed fix
+
+The SmallRye version is a Maven property, so the same experiment can run against any SmallRye build. Build the
+fix's `smallrye-reactive-messaging-kafka` module into the local Maven repository (in the SmallRye checkout:
+`mvn install -pl smallrye-reactive-messaging-kafka -am -DskipTests`), then:
+
+```text
+mvn -pl loss-fuzzer verify -Dsmallrye-reactive-messaging.version=999-SNAPSHOT
+```
+
+With the proposed fix for #3655, [PR #3656](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656) at
+commit `e21037659` (one Windows run, 2026-12-05), the test fails as intended and the report shows:
+
+| Case | Processed | Lost |
+|---|---|---|
+| `control-sequential` | 4 of 4 | none |
+| `retry-in-flight` | 4 of 4 | none |
+
+Before the kill, the retry group had committed nothing on the retry topic, so after the restart both retried records
+were delivered again. `fail-slow` finished; `fail-fast`, which had already finished before the kill, was processed a
+second time. That is the at-least-once trade-off: a duplicate instead of a loss, so the handler must tolerate
+repeats.
+
 ## What a result means
 
 - **Processed** means a record's processing finished in one of the two runs. **LOST** means it did not finish, is not

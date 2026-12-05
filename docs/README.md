@@ -42,6 +42,11 @@ what happened, including deviations and limitations.
 | Local Ollama: defense levels | | [results](defense-levels-experiment.md) | [data](../experiments/defense-levels/results/2026-11-23) |
 | Local Ollama: classification | | [results](ollama-experiment.md) | |
 
+## Upstream reports
+
+Bugs reported to Kafka frameworks, their reproducers, proposed fixes and how we verified them:
+[upstream reports](upstream.md).
+
 ## Which page wins?
 
 Results pages describe what was run at the revisions they name. The design page describes the current behavior. If
