@@ -60,6 +60,7 @@ See [ADR-0001](adr/0001-ticket-agent-vertical-slice.md) for the scope decision.
 | Crash fixture | Test-only build of the reference agent with a checkpoint barrier; two-JVM crash-recovery tests; not published | `crash-fixture` |
 | Benchmark harness | Trial scheduling and recovery, spend estimates, scoring and analysis for the [v2 experiment](benchmark-v2-plan.md) | `streamjack-bench` |
 | Loss fuzzer | Kills a SmallRye Kafka consumer mid-flight, restarts it, and reports where every record ended up ([loss fuzzer](loss-fuzzer.md)); not published | `loss-fuzzer` |
+| Outbox crash fixture | Kills plain Java request workers and relays at named PostgreSQL/Kafka boundaries and records what survives ([study plan](outbox-plan.md)); not published | `outbox-fixture` |
 
 `streamjack-core` deliberately has no Kafka, Quarkus, or LLM dependency.
 

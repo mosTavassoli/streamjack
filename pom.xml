@@ -26,6 +26,8 @@
         <module>ordered-key-fixture</module>
         <!-- No parent: pinned to Quarkus 4.0.1 / SmallRye 5.0.0 (docs/loss-fuzzer.md). -->
         <module>loss-fuzzer</module>
+        <!-- Test-only plain Java fixture with study pins (docs/outbox-plan.md). -->
+        <module>outbox-fixture</module>
     </modules>
 
     <properties>
