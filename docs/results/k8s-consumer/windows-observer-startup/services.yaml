@@ -1,0 +1,141 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: combined
+  labels:
+    strimzi.io/cluster: study
+spec:
+  replicas: 1
+  roles: [controller, broker]
+  storage:
+    type: ephemeral
+  resources:
+    requests:
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+  template:
+    pod:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: study-role
+                    operator: In
+                    values: [data]
+---
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: study
+spec:
+  kafka:
+    version: 4.3.2
+    image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.2@sha256:bc23e15a057a5e26e19b10eaa5be4d727b2483a1fe63f9645dcbeca4116d1013
+    listeners:
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+      auto.create.topics.enable: false
+      group.initial.rebalance.delay.ms: 0
+    jvmOptions:
+      -Xms: 256m
+      -Xmx: 384m
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: study-ledger
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /var/local/study-ledger
+    type: DirectoryOrCreate
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: study-role
+              operator: In
+              values: [data]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ledger
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: ""
+  volumeName: study-ledger
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledger
+spec:
+  selector:
+    app: ledger
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ledger}
+  template:
+    metadata:
+      labels: {app: ledger}
+    spec:
+      nodeSelector:
+        study-role: data
+      containers:
+        - name: postgres
+          image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+          env:
+            - name: POSTGRES_PASSWORD
+              value: synthetic-study-only
+          readinessProbe:
+            exec:
+              command: [pg_isready, "-h", "127.0.0.1"]
+          volumeMounts:
+            - name: ledger
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: ledger
+          persistentVolumeClaim:
+            claimName: ledger
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: observer
+spec:
+  nodeSelector:
+    study-role: data
+  restartPolicy: Never
+  containers:
+    - name: observer
+      image: streamjack-k8s-consumer:sj-k8s-24d51253
+      imagePullPolicy: Never
+      args: [observer]
+      ports:
+        - containerPort: 8080

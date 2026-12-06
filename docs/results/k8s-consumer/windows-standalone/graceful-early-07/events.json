@@ -1,0 +1,2974 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-01-b6b87df55-qkhpp",
+                "namespace": "myproject",
+                "resourceVersion": "1193",
+                "uid": "4dd16f04-4c47-4831-a43d-eeffb50a1fa0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:36Z",
+            "message": "Successfully assigned myproject/graceful-early-01-b6b87df55-qkhpp to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:36Z",
+                "name": "graceful-early-01-b6b87df55-qkhpp.18eeb77eae403499",
+                "namespace": "myproject",
+                "resourceVersion": "1202",
+                "uid": "82f5f4dd-a737-40c4-b7ca-14812da91b1d"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-b6b87df55-qkhpp",
+                "namespace": "myproject",
+                "resourceVersion": "1198",
+                "uid": "4dd16f04-4c47-4831-a43d-eeffb50a1fa0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:36Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:36Z",
+                "name": "graceful-early-01-b6b87df55-qkhpp.18eeb77ed94f0fb3",
+                "namespace": "myproject",
+                "resourceVersion": "1209",
+                "uid": "f9aa649e-ef0d-4572-889c-2d676419d658"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-b6b87df55-qkhpp",
+                "namespace": "myproject",
+                "resourceVersion": "1198",
+                "uid": "4dd16f04-4c47-4831-a43d-eeffb50a1fa0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:36Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:36Z",
+                "name": "graceful-early-01-b6b87df55-qkhpp.18eeb77edf9e9ae0",
+                "namespace": "myproject",
+                "resourceVersion": "1211",
+                "uid": "a5e5e0a5-c36e-47b5-b728-e9dd4de377db"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:37Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-b6b87df55-qkhpp",
+                "namespace": "myproject",
+                "resourceVersion": "1198",
+                "uid": "4dd16f04-4c47-4831-a43d-eeffb50a1fa0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:37Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:37Z",
+                "name": "graceful-early-01-b6b87df55-qkhpp.18eeb77ee6812b1f",
+                "namespace": "myproject",
+                "resourceVersion": "1212",
+                "uid": "4ba46e4a-c070-4d36-9e77-462b8016d1b3"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:09Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-b6b87df55-qkhpp",
+                "namespace": "myproject",
+                "resourceVersion": "1198",
+                "uid": "4dd16f04-4c47-4831-a43d-eeffb50a1fa0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:09Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:09Z",
+                "name": "graceful-early-01-b6b87df55-qkhpp.18eeb7869368fc0c",
+                "namespace": "myproject",
+                "resourceVersion": "1294",
+                "uid": "3e0afc1e-b628-4b8c-b7e4-0e04606a02bd"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:14Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-01-d9bff6965-kzzsc",
+                "namespace": "myproject",
+                "resourceVersion": "1123",
+                "uid": "cfdf812b-670d-4855-bfc8-445c4707e8aa"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:14Z",
+            "message": "Successfully assigned myproject/graceful-early-01-d9bff6965-kzzsc to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:14Z",
+                "name": "graceful-early-01-d9bff6965-kzzsc.18eeb779ba07c1e2",
+                "namespace": "myproject",
+                "resourceVersion": "1128",
+                "uid": "e6579915-5f95-469e-bcf0-676e0cdc4a91"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-d9bff6965-kzzsc",
+                "namespace": "myproject",
+                "resourceVersion": "1125",
+                "uid": "cfdf812b-670d-4855-bfc8-445c4707e8aa"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:15Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:15Z",
+                "name": "graceful-early-01-d9bff6965-kzzsc.18eeb779e013c824",
+                "namespace": "myproject",
+                "resourceVersion": "1133",
+                "uid": "a1ba5b83-e5ef-4f26-a135-5a51c712e263"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-d9bff6965-kzzsc",
+                "namespace": "myproject",
+                "resourceVersion": "1125",
+                "uid": "cfdf812b-670d-4855-bfc8-445c4707e8aa"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:15Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:15Z",
+                "name": "graceful-early-01-d9bff6965-kzzsc.18eeb779e6d86593",
+                "namespace": "myproject",
+                "resourceVersion": "1135",
+                "uid": "5a935036-5686-4c38-a8b9-53f25f6a75b5"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:15Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-d9bff6965-kzzsc",
+                "namespace": "myproject",
+                "resourceVersion": "1125",
+                "uid": "cfdf812b-670d-4855-bfc8-445c4707e8aa"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:15Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:15Z",
+                "name": "graceful-early-01-d9bff6965-kzzsc.18eeb779ecf27d83",
+                "namespace": "myproject",
+                "resourceVersion": "1136",
+                "uid": "8a52e48c-98e8-45aa-8879-004b60206b13"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:36Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-01-d9bff6965-kzzsc",
+                "namespace": "myproject",
+                "resourceVersion": "1125",
+                "uid": "cfdf812b-670d-4855-bfc8-445c4707e8aa"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:36Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:36Z",
+                "name": "graceful-early-01-d9bff6965-kzzsc.18eeb77eaa823a97",
+                "namespace": "myproject",
+                "resourceVersion": "1192",
+                "uid": "ae352873-bd62-4e8b-8cc2-9a83986a5f64"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-02-68696f95b7-mlx7r",
+                "namespace": "myproject",
+                "resourceVersion": "1371",
+                "uid": "48406659-1bf0-4192-839f-b0f4aac40297"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:29Z",
+            "message": "Successfully assigned myproject/graceful-early-02-68696f95b7-mlx7r to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:29Z",
+                "name": "graceful-early-02-68696f95b7-mlx7r.18eeb78b2f0178f2",
+                "namespace": "myproject",
+                "resourceVersion": "1380",
+                "uid": "8fdf0b14-89df-400f-bc43-28991e5a656e"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-68696f95b7-mlx7r",
+                "namespace": "myproject",
+                "resourceVersion": "1378",
+                "uid": "48406659-1bf0-4192-839f-b0f4aac40297"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:30Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:30Z",
+                "name": "graceful-early-02-68696f95b7-mlx7r.18eeb78b52cd8b32",
+                "namespace": "myproject",
+                "resourceVersion": "1385",
+                "uid": "ae901165-8491-47a3-9574-17774be2feaf"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-68696f95b7-mlx7r",
+                "namespace": "myproject",
+                "resourceVersion": "1378",
+                "uid": "48406659-1bf0-4192-839f-b0f4aac40297"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:30Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:30Z",
+                "name": "graceful-early-02-68696f95b7-mlx7r.18eeb78b5695e56e",
+                "namespace": "myproject",
+                "resourceVersion": "1387",
+                "uid": "3517d813-31cf-439f-bb9b-7f226e1a8220"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-68696f95b7-mlx7r",
+                "namespace": "myproject",
+                "resourceVersion": "1378",
+                "uid": "48406659-1bf0-4192-839f-b0f4aac40297"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:30Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:30Z",
+                "name": "graceful-early-02-68696f95b7-mlx7r.18eeb78b5ca9e5ce",
+                "namespace": "myproject",
+                "resourceVersion": "1388",
+                "uid": "afa10112-3ae3-4cdb-b2c2-f5b0335e2cc1"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-68696f95b7-mlx7r",
+                "namespace": "myproject",
+                "resourceVersion": "1378",
+                "uid": "48406659-1bf0-4192-839f-b0f4aac40297"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:03Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:03Z",
+                "name": "graceful-early-02-68696f95b7-mlx7r.18eeb7931775876d",
+                "namespace": "myproject",
+                "resourceVersion": "1474",
+                "uid": "321a8fb7-d402-4763-a9a4-b4d2f328c297"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-02-7bbff75567-k2qmm",
+                "namespace": "myproject",
+                "resourceVersion": "1307",
+                "uid": "6443115a-72eb-4283-9fba-93eab0eac7b3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:11Z",
+            "message": "Successfully assigned myproject/graceful-early-02-7bbff75567-k2qmm to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:11Z",
+                "name": "graceful-early-02-7bbff75567-k2qmm.18eeb786fd257b81",
+                "namespace": "myproject",
+                "resourceVersion": "1312",
+                "uid": "b7f26512-59ee-45bd-b65f-30139e85033f"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-7bbff75567-k2qmm",
+                "namespace": "myproject",
+                "resourceVersion": "1309",
+                "uid": "6443115a-72eb-4283-9fba-93eab0eac7b3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:12Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:12Z",
+                "name": "graceful-early-02-7bbff75567-k2qmm.18eeb78724bbf049",
+                "namespace": "myproject",
+                "resourceVersion": "1316",
+                "uid": "67048ea2-633c-4019-b33f-9392c4768bc4"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-7bbff75567-k2qmm",
+                "namespace": "myproject",
+                "resourceVersion": "1309",
+                "uid": "6443115a-72eb-4283-9fba-93eab0eac7b3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:12Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:12Z",
+                "name": "graceful-early-02-7bbff75567-k2qmm.18eeb78729fed1d9",
+                "namespace": "myproject",
+                "resourceVersion": "1318",
+                "uid": "4df3dc17-2253-49d9-b2f7-f94e5bb31219"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-7bbff75567-k2qmm",
+                "namespace": "myproject",
+                "resourceVersion": "1309",
+                "uid": "6443115a-72eb-4283-9fba-93eab0eac7b3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:12Z",
+                "name": "graceful-early-02-7bbff75567-k2qmm.18eeb7872fd69de8",
+                "namespace": "myproject",
+                "resourceVersion": "1319",
+                "uid": "e5b9ce0e-2f9f-46d7-bfe4-c8b2f61b1f24"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:38:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-02-7bbff75567-k2qmm",
+                "namespace": "myproject",
+                "resourceVersion": "1309",
+                "uid": "6443115a-72eb-4283-9fba-93eab0eac7b3"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:38:29Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:38:29Z",
+                "name": "graceful-early-02-7bbff75567-k2qmm.18eeb78b2c6156ea",
+                "namespace": "myproject",
+                "resourceVersion": "1370",
+                "uid": "4bd7db59-7643-47da-91df-400edfb09e85"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw",
+                "namespace": "myproject",
+                "resourceVersion": "1486",
+                "uid": "30a9d9d1-1a9e-4da1-b41d-aff82417fc20"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:05Z",
+            "message": "Successfully assigned myproject/graceful-early-03-7885c8b7b9-p9dbw to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:05Z",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw.18eeb793925cac19",
+                "namespace": "myproject",
+                "resourceVersion": "1493",
+                "uid": "38b6bc2c-9890-4923-bb00-ba4fc510d4f0"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw",
+                "namespace": "myproject",
+                "resourceVersion": "1490",
+                "uid": "30a9d9d1-1a9e-4da1-b41d-aff82417fc20"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:06Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:06Z",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw.18eeb793b7f5872c",
+                "namespace": "myproject",
+                "resourceVersion": "1495",
+                "uid": "d2c2d716-36df-4d11-9a1b-7fe587348c55"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw",
+                "namespace": "myproject",
+                "resourceVersion": "1490",
+                "uid": "30a9d9d1-1a9e-4da1-b41d-aff82417fc20"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:06Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:06Z",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw.18eeb793bd0022bf",
+                "namespace": "myproject",
+                "resourceVersion": "1497",
+                "uid": "76c1ddd1-8ef4-496e-9078-353e5cf7e7ce"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw",
+                "namespace": "myproject",
+                "resourceVersion": "1490",
+                "uid": "30a9d9d1-1a9e-4da1-b41d-aff82417fc20"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:06Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:06Z",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw.18eeb793c5ea4c25",
+                "namespace": "myproject",
+                "resourceVersion": "1498",
+                "uid": "4d5af2f0-1b33-4b95-aaf0-1c4ff06ab151"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:23Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw",
+                "namespace": "myproject",
+                "resourceVersion": "1490",
+                "uid": "30a9d9d1-1a9e-4da1-b41d-aff82417fc20"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:23Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:23Z",
+                "name": "graceful-early-03-7885c8b7b9-p9dbw.18eeb797cd21ef0e",
+                "namespace": "myproject",
+                "resourceVersion": "1550",
+                "uid": "bd98b731-b89e-4055-8799-1a41d77f02a3"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:24Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-03-78db57775-bng22",
+                "namespace": "myproject",
+                "resourceVersion": "1554",
+                "uid": "e42daf0f-b5cc-42ba-bda0-1202f84f1169"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:24Z",
+            "message": "Successfully assigned myproject/graceful-early-03-78db57775-bng22 to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:24Z",
+                "name": "graceful-early-03-78db57775-bng22.18eeb797cfb2a3ca",
+                "namespace": "myproject",
+                "resourceVersion": "1561",
+                "uid": "6f1615ae-c8c0-4f89-b0bd-56e65089a4d9"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:24Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-78db57775-bng22",
+                "namespace": "myproject",
+                "resourceVersion": "1557",
+                "uid": "e42daf0f-b5cc-42ba-bda0-1202f84f1169"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:24Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:24Z",
+                "name": "graceful-early-03-78db57775-bng22.18eeb797f24234c9",
+                "namespace": "myproject",
+                "resourceVersion": "1566",
+                "uid": "141c8a88-ab2f-4c0b-b274-57c5ded430f8"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:24Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-78db57775-bng22",
+                "namespace": "myproject",
+                "resourceVersion": "1557",
+                "uid": "e42daf0f-b5cc-42ba-bda0-1202f84f1169"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:24Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:24Z",
+                "name": "graceful-early-03-78db57775-bng22.18eeb797f778d8d5",
+                "namespace": "myproject",
+                "resourceVersion": "1568",
+                "uid": "1374363a-c980-4c0a-9957-cf8ccd74be6a"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:24Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-78db57775-bng22",
+                "namespace": "myproject",
+                "resourceVersion": "1557",
+                "uid": "e42daf0f-b5cc-42ba-bda0-1202f84f1169"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:24Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:24Z",
+                "name": "graceful-early-03-78db57775-bng22.18eeb797ffe54997",
+                "namespace": "myproject",
+                "resourceVersion": "1570",
+                "uid": "a0859a33-5826-4b6f-9cda-d9e3f2d85d4b"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:57Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-03-78db57775-bng22",
+                "namespace": "myproject",
+                "resourceVersion": "1557",
+                "uid": "e42daf0f-b5cc-42ba-bda0-1202f84f1169"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:57Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:57Z",
+                "name": "graceful-early-03-78db57775-bng22.18eeb79fb7309e48",
+                "namespace": "myproject",
+                "resourceVersion": "1653",
+                "uid": "99811a60-c765-4824-a98e-9e22ff35f13e"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:18Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-04-69dcddd67f-7js92",
+                "namespace": "myproject",
+                "resourceVersion": "1732",
+                "uid": "5e568739-0609-45eb-a37e-803bacfe1c95"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:18Z",
+            "message": "Successfully assigned myproject/graceful-early-04-69dcddd67f-7js92 to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:18Z",
+                "name": "graceful-early-04-69dcddd67f-7js92.18eeb7a4739d901b",
+                "namespace": "myproject",
+                "resourceVersion": "1740",
+                "uid": "ed1cc642-f716-454d-b39a-3708b73085e8"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:18Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-69dcddd67f-7js92",
+                "namespace": "myproject",
+                "resourceVersion": "1738",
+                "uid": "5e568739-0609-45eb-a37e-803bacfe1c95"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:18Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:18Z",
+                "name": "graceful-early-04-69dcddd67f-7js92.18eeb7a4938fe500",
+                "namespace": "myproject",
+                "resourceVersion": "1745",
+                "uid": "c27c48e0-8dd7-4166-83de-c2729dcfd94c"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:18Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-69dcddd67f-7js92",
+                "namespace": "myproject",
+                "resourceVersion": "1738",
+                "uid": "5e568739-0609-45eb-a37e-803bacfe1c95"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:18Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:18Z",
+                "name": "graceful-early-04-69dcddd67f-7js92.18eeb7a4982dd224",
+                "namespace": "myproject",
+                "resourceVersion": "1747",
+                "uid": "c3f4dd64-034b-4627-8da6-c4b17de0f00f"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:19Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-69dcddd67f-7js92",
+                "namespace": "myproject",
+                "resourceVersion": "1738",
+                "uid": "5e568739-0609-45eb-a37e-803bacfe1c95"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:19Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:19Z",
+                "name": "graceful-early-04-69dcddd67f-7js92.18eeb7a4a0f99791",
+                "namespace": "myproject",
+                "resourceVersion": "1748",
+                "uid": "f30ede80-19d3-442f-9b57-a9f1cbe299b2"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:52Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-69dcddd67f-7js92",
+                "namespace": "myproject",
+                "resourceVersion": "1738",
+                "uid": "5e568739-0609-45eb-a37e-803bacfe1c95"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:52Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:52Z",
+                "name": "graceful-early-04-69dcddd67f-7js92.18eeb7ac5d2674b4",
+                "namespace": "myproject",
+                "resourceVersion": "1829",
+                "uid": "71d45ee6-651d-4548-b80b-e9682986b2a6"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:39:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd",
+                "namespace": "myproject",
+                "resourceVersion": "1665",
+                "uid": "4ece2e72-beb9-49bf-bb8b-031945a1907c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:39:59Z",
+            "message": "Successfully assigned myproject/graceful-early-04-ddfdf7d6c-xd8zd to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:39:59Z",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd.18eeb7a02d8cd538",
+                "namespace": "myproject",
+                "resourceVersion": "1670",
+                "uid": "e2cc2d04-0c14-4410-a58f-690abf20fd8b"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd",
+                "namespace": "myproject",
+                "resourceVersion": "1667",
+                "uid": "4ece2e72-beb9-49bf-bb8b-031945a1907c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:00Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:00Z",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd.18eeb7a05174e59f",
+                "namespace": "myproject",
+                "resourceVersion": "1674",
+                "uid": "18eb74d9-3e33-4565-a84d-d16384defacc"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd",
+                "namespace": "myproject",
+                "resourceVersion": "1667",
+                "uid": "4ece2e72-beb9-49bf-bb8b-031945a1907c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:00Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:00Z",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd.18eeb7a056e8c4e1",
+                "namespace": "myproject",
+                "resourceVersion": "1676",
+                "uid": "d33e5c82-4b1b-402e-9fb5-8046a3167c27"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd",
+                "namespace": "myproject",
+                "resourceVersion": "1667",
+                "uid": "4ece2e72-beb9-49bf-bb8b-031945a1907c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:00Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:00Z",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd.18eeb7a05d048b28",
+                "namespace": "myproject",
+                "resourceVersion": "1678",
+                "uid": "964d4e88-6725-42a8-baeb-7beacedce235"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:18Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd",
+                "namespace": "myproject",
+                "resourceVersion": "1667",
+                "uid": "4ece2e72-beb9-49bf-bb8b-031945a1907c"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:18Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:18Z",
+                "name": "graceful-early-04-ddfdf7d6c-xd8zd.18eeb7a4706ff332",
+                "namespace": "myproject",
+                "resourceVersion": "1730",
+                "uid": "d211db19-7ce2-48f0-8ab6-53121cb03bdd"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:53Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-05-598df8cc7c-kc97l",
+                "namespace": "myproject",
+                "resourceVersion": "1845",
+                "uid": "094816a9-8041-4370-87d0-030db29b5d00"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:53Z",
+            "message": "Successfully assigned myproject/graceful-early-05-598df8cc7c-kc97l to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:53Z",
+                "name": "graceful-early-05-598df8cc7c-kc97l.18eeb7acbeab51e0",
+                "namespace": "myproject",
+                "resourceVersion": "1851",
+                "uid": "170ec88f-be31-497f-9bfb-fa48d238ec6f"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-598df8cc7c-kc97l",
+                "namespace": "myproject",
+                "resourceVersion": "1850",
+                "uid": "094816a9-8041-4370-87d0-030db29b5d00"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:54Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:54Z",
+                "name": "graceful-early-05-598df8cc7c-kc97l.18eeb7ace4ecfeff",
+                "namespace": "myproject",
+                "resourceVersion": "1855",
+                "uid": "3ac1582b-8fc8-4130-8ff9-533ed40924d1"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-598df8cc7c-kc97l",
+                "namespace": "myproject",
+                "resourceVersion": "1850",
+                "uid": "094816a9-8041-4370-87d0-030db29b5d00"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:54Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:54Z",
+                "name": "graceful-early-05-598df8cc7c-kc97l.18eeb7ace9c6134c",
+                "namespace": "myproject",
+                "resourceVersion": "1857",
+                "uid": "0d289e99-1ac2-481d-9492-fa58dfec0622"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:40:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-598df8cc7c-kc97l",
+                "namespace": "myproject",
+                "resourceVersion": "1850",
+                "uid": "094816a9-8041-4370-87d0-030db29b5d00"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:40:54Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:40:54Z",
+                "name": "graceful-early-05-598df8cc7c-kc97l.18eeb7acf2c01909",
+                "namespace": "myproject",
+                "resourceVersion": "1859",
+                "uid": "aadd8528-2206-4ed0-8e5e-e044834847f5"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-598df8cc7c-kc97l",
+                "namespace": "myproject",
+                "resourceVersion": "1850",
+                "uid": "094816a9-8041-4370-87d0-030db29b5d00"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:11Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:11Z",
+                "name": "graceful-early-05-598df8cc7c-kc97l.18eeb7b0ef562a35",
+                "namespace": "myproject",
+                "resourceVersion": "1904",
+                "uid": "bcc5ecaa-10f0-4ac3-9fd6-65aaa3bc344c"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-05-b64644987-cnjwh",
+                "namespace": "myproject",
+                "resourceVersion": "1909",
+                "uid": "cdeef926-a836-477c-a436-d57687ce19c9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:11Z",
+            "message": "Successfully assigned myproject/graceful-early-05-b64644987-cnjwh to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:11Z",
+                "name": "graceful-early-05-b64644987-cnjwh.18eeb7b0f2363793",
+                "namespace": "myproject",
+                "resourceVersion": "1915",
+                "uid": "d0d02ac6-c06e-4fb3-b815-72b2cf6d657f"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-b64644987-cnjwh",
+                "namespace": "myproject",
+                "resourceVersion": "1913",
+                "uid": "cdeef926-a836-477c-a436-d57687ce19c9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:12Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:12Z",
+                "name": "graceful-early-05-b64644987-cnjwh.18eeb7b1166e0d32",
+                "namespace": "myproject",
+                "resourceVersion": "1920",
+                "uid": "d085f07b-110e-4cc1-9601-621eac9b112c"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-b64644987-cnjwh",
+                "namespace": "myproject",
+                "resourceVersion": "1913",
+                "uid": "cdeef926-a836-477c-a436-d57687ce19c9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:12Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:12Z",
+                "name": "graceful-early-05-b64644987-cnjwh.18eeb7b11cf5f550",
+                "namespace": "myproject",
+                "resourceVersion": "1923",
+                "uid": "f56762ba-72ff-442b-9002-56ce090151af"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:12Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-b64644987-cnjwh",
+                "namespace": "myproject",
+                "resourceVersion": "1913",
+                "uid": "cdeef926-a836-477c-a436-d57687ce19c9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:12Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:12Z",
+                "name": "graceful-early-05-b64644987-cnjwh.18eeb7b125429a01",
+                "namespace": "myproject",
+                "resourceVersion": "1924",
+                "uid": "3f4de1ce-2a79-443f-990a-3fb96e1f4726"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:45Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-05-b64644987-cnjwh",
+                "namespace": "myproject",
+                "resourceVersion": "1913",
+                "uid": "cdeef926-a836-477c-a436-d57687ce19c9"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:45Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:45Z",
+                "name": "graceful-early-05-b64644987-cnjwh.18eeb7b8c234e556",
+                "namespace": "myproject",
+                "resourceVersion": "2011",
+                "uid": "f87a2eef-7d87-4f6b-a53c-1f2209b687a3"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-06-786c74d8d7-569rb",
+                "namespace": "myproject",
+                "resourceVersion": "2088",
+                "uid": "fc4ec8ab-cdaa-4b49-9f67-4aad9b45f222"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:05Z",
+            "message": "Successfully assigned myproject/graceful-early-06-786c74d8d7-569rb to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:05Z",
+                "name": "graceful-early-06-786c74d8d7-569rb.18eeb7bd63ba8aee",
+                "namespace": "myproject",
+                "resourceVersion": "2096",
+                "uid": "d96e8635-752e-49ff-9680-486b59adbdc2"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-786c74d8d7-569rb",
+                "namespace": "myproject",
+                "resourceVersion": "2093",
+                "uid": "fc4ec8ab-cdaa-4b49-9f67-4aad9b45f222"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:05Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:05Z",
+                "name": "graceful-early-06-786c74d8d7-569rb.18eeb7bd85964fd9",
+                "namespace": "myproject",
+                "resourceVersion": "2102",
+                "uid": "b3a13697-10b8-4c97-9d99-d2deb49d79b6"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-786c74d8d7-569rb",
+                "namespace": "myproject",
+                "resourceVersion": "2093",
+                "uid": "fc4ec8ab-cdaa-4b49-9f67-4aad9b45f222"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:06Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:06Z",
+                "name": "graceful-early-06-786c74d8d7-569rb.18eeb7bd8a40232c",
+                "namespace": "myproject",
+                "resourceVersion": "2105",
+                "uid": "65be2554-bc25-4d09-8245-38cd92bdf153"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:06Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-786c74d8d7-569rb",
+                "namespace": "myproject",
+                "resourceVersion": "2093",
+                "uid": "fc4ec8ab-cdaa-4b49-9f67-4aad9b45f222"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:06Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:06Z",
+                "name": "graceful-early-06-786c74d8d7-569rb.18eeb7bd93f70b6e",
+                "namespace": "myproject",
+                "resourceVersion": "2106",
+                "uid": "f3761fd8-b6c1-49d1-8de7-f988ae0c5d75"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:38Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-786c74d8d7-569rb",
+                "namespace": "myproject",
+                "resourceVersion": "2093",
+                "uid": "fc4ec8ab-cdaa-4b49-9f67-4aad9b45f222"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:38Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:38Z",
+                "name": "graceful-early-06-786c74d8d7-569rb.18eeb7c52d8f342c",
+                "namespace": "myproject",
+                "resourceVersion": "2188",
+                "uid": "d2e47cb6-e34b-4d26-a74f-0773aa978891"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:47Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-06-7d67965f-4j87g",
+                "namespace": "myproject",
+                "resourceVersion": "2023",
+                "uid": "121b718b-8407-451b-93df-242ca7c4b2ce"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:47Z",
+            "message": "Successfully assigned myproject/graceful-early-06-7d67965f-4j87g to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:47Z",
+                "name": "graceful-early-06-7d67965f-4j87g.18eeb7b928e2160f",
+                "namespace": "myproject",
+                "resourceVersion": "2029",
+                "uid": "8f82b58d-4bb6-4fa2-bae3-2b33ca39442b"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:47Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-7d67965f-4j87g",
+                "namespace": "myproject",
+                "resourceVersion": "2026",
+                "uid": "121b718b-8407-451b-93df-242ca7c4b2ce"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:47Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:47Z",
+                "name": "graceful-early-06-7d67965f-4j87g.18eeb7b94d5ffce1",
+                "namespace": "myproject",
+                "resourceVersion": "2032",
+                "uid": "bfa81956-a057-4597-a919-fbd4ec6385ea"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:47Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-7d67965f-4j87g",
+                "namespace": "myproject",
+                "resourceVersion": "2026",
+                "uid": "121b718b-8407-451b-93df-242ca7c4b2ce"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:47Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:47Z",
+                "name": "graceful-early-06-7d67965f-4j87g.18eeb7b95231eea6",
+                "namespace": "myproject",
+                "resourceVersion": "2035",
+                "uid": "0efe9538-eff5-43a8-88dc-c0388d6081aa"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:41:48Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-7d67965f-4j87g",
+                "namespace": "myproject",
+                "resourceVersion": "2026",
+                "uid": "121b718b-8407-451b-93df-242ca7c4b2ce"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:41:48Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:41:48Z",
+                "name": "graceful-early-06-7d67965f-4j87g.18eeb7b95aa9dd88",
+                "namespace": "myproject",
+                "resourceVersion": "2036",
+                "uid": "2d8428c4-f017-495f-8f9c-21524f8dbf6f"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:05Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-06-7d67965f-4j87g",
+                "namespace": "myproject",
+                "resourceVersion": "2026",
+                "uid": "121b718b-8407-451b-93df-242ca7c4b2ce"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:05Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:05Z",
+                "name": "graceful-early-06-7d67965f-4j87g.18eeb7bd607a296b",
+                "namespace": "myproject",
+                "resourceVersion": "2085",
+                "uid": "d309c197-671a-4c37-8654-c24b8a4dab6e"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-07-665567769f-5l45j",
+                "namespace": "myproject",
+                "resourceVersion": "2265",
+                "uid": "fb93fdc3-a7dc-477f-b354-40331ae635a0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:58Z",
+            "message": "Successfully assigned myproject/graceful-early-07-665567769f-5l45j to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:58Z",
+                "name": "graceful-early-07-665567769f-5l45j.18eeb7c9ca716814",
+                "namespace": "myproject",
+                "resourceVersion": "2275",
+                "uid": "0e9348f9-2e4a-4e7d-855f-1bf6e01623b2"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-07-665567769f-5l45j",
+                "namespace": "myproject",
+                "resourceVersion": "2270",
+                "uid": "fb93fdc3-a7dc-477f-b354-40331ae635a0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:59Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:59Z",
+                "name": "graceful-early-07-665567769f-5l45j.18eeb7c9f0a147f6",
+                "namespace": "myproject",
+                "resourceVersion": "2279",
+                "uid": "bf465281-cc77-4d6a-a765-9fec0fbaf2a1"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-07-665567769f-5l45j",
+                "namespace": "myproject",
+                "resourceVersion": "2270",
+                "uid": "fb93fdc3-a7dc-477f-b354-40331ae635a0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:59Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:59Z",
+                "name": "graceful-early-07-665567769f-5l45j.18eeb7c9f518d240",
+                "namespace": "myproject",
+                "resourceVersion": "2281",
+                "uid": "d4f027af-a87f-4aca-9180-fef48a78c045"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-07-665567769f-5l45j",
+                "namespace": "myproject",
+                "resourceVersion": "2270",
+                "uid": "fb93fdc3-a7dc-477f-b354-40331ae635a0"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:59Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:59Z",
+                "name": "graceful-early-07-665567769f-5l45j.18eeb7ca0069172e",
+                "namespace": "myproject",
+                "resourceVersion": "2282",
+                "uid": "68e9ccb3-ad2d-4692-a3e3-c762772e3ee5"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:40Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "graceful-early-07-868458967c-267qh",
+                "namespace": "myproject",
+                "resourceVersion": "2200",
+                "uid": "d639a6c6-c8bc-4cbf-a939-17741b099d8e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:40Z",
+            "message": "Successfully assigned myproject/graceful-early-07-868458967c-267qh to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:40Z",
+                "name": "graceful-early-07-868458967c-267qh.18eeb7c591c08cfb",
+                "namespace": "myproject",
+                "resourceVersion": "2205",
+                "uid": "369b195e-8b60-4de9-bdae-705bed1f40cb"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:41Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-07-868458967c-267qh",
+                "namespace": "myproject",
+                "resourceVersion": "2201",
+                "uid": "d639a6c6-c8bc-4cbf-a939-17741b099d8e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:41Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:41Z",
+                "name": "graceful-early-07-868458967c-267qh.18eeb7c5b8ef9296",
+                "namespace": "myproject",
+                "resourceVersion": "2210",
+                "uid": "747de23b-5110-4485-a266-dca7bf6420d2"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:41Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-07-868458967c-267qh",
+                "namespace": "myproject",
+                "resourceVersion": "2201",
+                "uid": "d639a6c6-c8bc-4cbf-a939-17741b099d8e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:41Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:41Z",
+                "name": "graceful-early-07-868458967c-267qh.18eeb7c5bdd2fb13",
+                "namespace": "myproject",
+                "resourceVersion": "2212",
+                "uid": "a017368d-50bb-4df3-a4c9-94999893690f"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:41Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-07-868458967c-267qh",
+                "namespace": "myproject",
+                "resourceVersion": "2201",
+                "uid": "d639a6c6-c8bc-4cbf-a939-17741b099d8e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:41Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:41Z",
+                "name": "graceful-early-07-868458967c-267qh.18eeb7c5c59046b3",
+                "namespace": "myproject",
+                "resourceVersion": "2213",
+                "uid": "e815fb37-1f50-47c1-b4ea-4431e5532c65"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:42:58Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{consumer}",
+                "kind": "Pod",
+                "name": "graceful-early-07-868458967c-267qh",
+                "namespace": "myproject",
+                "resourceVersion": "2201",
+                "uid": "d639a6c6-c8bc-4cbf-a939-17741b099d8e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:42:58Z",
+            "message": "Stopping container consumer",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:42:58Z",
+                "name": "graceful-early-07-868458967c-267qh.18eeb7c9c779d1b8",
+                "namespace": "myproject",
+                "resourceVersion": "2263",
+                "uid": "b07c93ab-7f0b-4d9b-8a11-50350a0e2637"
+            },
+            "reason": "Killing",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:35:45Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-jqks7",
+                "namespace": "myproject",
+                "resourceVersion": "834",
+                "uid": "48a3888b-e38d-44fb-9690-d54b03015dbc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:35:45Z",
+            "message": "Successfully assigned myproject/ledger-57f9b6d5df-jqks7 to sj-k8s-2ce3eaa7-worker2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:35:45Z",
+                "name": "ledger-57f9b6d5df-jqks7.18eeb764e1bfe0e5",
+                "namespace": "myproject",
+                "resourceVersion": "840",
+                "uid": "20b0cc58-50b2-40c5-89ab-d227ec0eacfd"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:35:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{postgres}",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-jqks7",
+                "namespace": "myproject",
+                "resourceVersion": "839",
+                "uid": "48a3888b-e38d-44fb-9690-d54b03015dbc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:35:46Z",
+            "message": "Pulling image \"postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:35:46Z",
+                "name": "ledger-57f9b6d5df-jqks7.18eeb7650e1f27a6",
+                "namespace": "myproject",
+                "resourceVersion": "847",
+                "uid": "4885d05d-6ca2-498e-9737-e3e80a29286a"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{postgres}",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-jqks7",
+                "namespace": "myproject",
+                "resourceVersion": "839",
+                "uid": "48a3888b-e38d-44fb-9690-d54b03015dbc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:03Z",
+            "message": "Successfully pulled image \"postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73\" in 17.899s (17.899s including waiting). Image size: 117384993 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:03Z",
+                "name": "ledger-57f9b6d5df-jqks7.18eeb76938c5e784",
+                "namespace": "myproject",
+                "resourceVersion": "930",
+                "uid": "e548e684-853f-47db-ac18-1b34c9b3ae01"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:03Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{postgres}",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-jqks7",
+                "namespace": "myproject",
+                "resourceVersion": "839",
+                "uid": "48a3888b-e38d-44fb-9690-d54b03015dbc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:03Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:04Z",
+                "name": "ledger-57f9b6d5df-jqks7.18eeb7693d8449ed",
+                "namespace": "myproject",
+                "resourceVersion": "931",
+                "uid": "196907cf-05ad-4118-bef1-a458291c1236"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:04Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{postgres}",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-jqks7",
+                "namespace": "myproject",
+                "resourceVersion": "839",
+                "uid": "48a3888b-e38d-44fb-9690-d54b03015dbc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:04Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:04Z",
+                "name": "ledger-57f9b6d5df-jqks7.18eeb76945bc78bc",
+                "namespace": "myproject",
+                "resourceVersion": "932",
+                "uid": "903946af-d73b-4a19-8893-f72018142251"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 3,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:04Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{postgres}",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-jqks7",
+                "namespace": "myproject",
+                "resourceVersion": "839",
+                "uid": "48a3888b-e38d-44fb-9690-d54b03015dbc"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:06Z",
+            "message": "Readiness probe failed: 127.0.0.1:5432 - no response\n",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:04Z",
+                "name": "ledger-57f9b6d5df-jqks7.18eeb769497a1fc8",
+                "namespace": "myproject",
+                "resourceVersion": "942",
+                "uid": "eec2dffb-8e93-47b6-b8dc-2f62793e840f"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:07Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "1092",
+                "uid": "87e189fb-1786-4f2c-8978-c8def059edf6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:07Z",
+            "message": "Successfully assigned myproject/observer to sj-k8s-2ce3eaa7-worker2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:07Z",
+                "name": "observer.18eeb777fb3afd01",
+                "namespace": "myproject",
+                "resourceVersion": "1094",
+                "uid": "e9a982df-c994-4cc3-a9bd-94d8df5d904c"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:07Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{observer}",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "1093",
+                "uid": "87e189fb-1786-4f2c-8978-c8def059edf6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:07Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-2ce3eaa7\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:07Z",
+                "name": "observer.18eeb7781ee7f455",
+                "namespace": "myproject",
+                "resourceVersion": "1097",
+                "uid": "e8e4d4b5-ec7e-4086-9b77-a04dfc7e8951"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:07Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{observer}",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "1093",
+                "uid": "87e189fb-1786-4f2c-8978-c8def059edf6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:07Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:07Z",
+                "name": "observer.18eeb778229e698a",
+                "namespace": "myproject",
+                "resourceVersion": "1099",
+                "uid": "1bd0e015-089a-4130-8e94-2f778352cfaf"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:37:08Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{observer}",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "1093",
+                "uid": "87e189fb-1786-4f2c-8978-c8def059edf6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:37:08Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:37:08Z",
+                "name": "observer.18eeb7782c6043ac",
+                "namespace": "myproject",
+                "resourceVersion": "1101",
+                "uid": "b3653569-b816-41d2-971a-6954b88a2b8f"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:34:49Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r",
+                "namespace": "myproject",
+                "resourceVersion": "702",
+                "uid": "57681435-24d4-48bd-8d8b-f3f9ad3950ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:34:49Z",
+            "message": "0/3 nodes are available: 3 node(s) had untolerated taint(s). preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:34:49Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r.18eeb757d6ffa776",
+                "namespace": "myproject",
+                "resourceVersion": "703",
+                "uid": "c1969d84-5dc6-457e-ae56-246d85030c38"
+            },
+            "reason": "FailedScheduling",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:34:50Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r",
+                "namespace": "myproject",
+                "resourceVersion": "706",
+                "uid": "57681435-24d4-48bd-8d8b-f3f9ad3950ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:34:50Z",
+            "message": "Successfully assigned myproject/strimzi-cluster-operator-df6c4d86b-kqz2r to sj-k8s-2ce3eaa7-worker",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:34:50Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r.18eeb75812f3622e",
+                "namespace": "myproject",
+                "resourceVersion": "720",
+                "uid": "d296394d-8f65-47cb-8ec0-175616bd54bc"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:34:51Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r",
+                "namespace": "myproject",
+                "resourceVersion": "717",
+                "uid": "57681435-24d4-48bd-8d8b-f3f9ad3950ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:34:51Z",
+            "message": "Pulling image \"quay.io/strimzi/operator:1.3.1@sha256:55460ee268f7c7108badb50421fcb215cadd2182406c288c4a939744107a7926\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:34:51Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r.18eeb75841b1fc68",
+                "namespace": "myproject",
+                "resourceVersion": "723",
+                "uid": "b2db9bf7-7f21-4bf9-beb3-5a80e7bc8410"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:35:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r",
+                "namespace": "myproject",
+                "resourceVersion": "717",
+                "uid": "57681435-24d4-48bd-8d8b-f3f9ad3950ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:35:30Z",
+            "message": "Successfully pulled image \"quay.io/strimzi/operator:1.3.1@sha256:55460ee268f7c7108badb50421fcb215cadd2182406c288c4a939744107a7926\" in 39.18s (39.18s including waiting). Image size: 217486266 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:35:30Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r.18eeb761608e08a8",
+                "namespace": "myproject",
+                "resourceVersion": "787",
+                "uid": "e644ee4c-5ed7-4bf6-81cc-55ccc21fdd33"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:35:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r",
+                "namespace": "myproject",
+                "resourceVersion": "717",
+                "uid": "57681435-24d4-48bd-8d8b-f3f9ad3950ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:35:30Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:35:30Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r.18eeb761675e2576",
+                "namespace": "myproject",
+                "resourceVersion": "789",
+                "uid": "5e72a193-212a-4e46-9d0b-ff23f47c863b"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:35:30Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r",
+                "namespace": "myproject",
+                "resourceVersion": "717",
+                "uid": "57681435-24d4-48bd-8d8b-f3f9ad3950ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:35:30Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:35:30Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r.18eeb7617a3ecc38",
+                "namespace": "myproject",
+                "resourceVersion": "790",
+                "uid": "aa186064-e1a2-4e4a-8faf-d28e6e7bdcb9"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:35:50Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r",
+                "namespace": "myproject",
+                "resourceVersion": "717",
+                "uid": "57681435-24d4-48bd-8d8b-f3f9ad3950ff"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:35:50Z",
+            "message": "Liveness probe failed: Get \"http://10.244.1.2:8080/healthy\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:35:50Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-kqz2r.18eeb76630b8ef50",
+                "namespace": "myproject",
+                "resourceVersion": "861",
+                "uid": "81365020-e208-4583-a1be-ce25d89118f6"
+            },
+            "reason": "Unhealthy",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:35:59Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "study-combined-0",
+                "namespace": "myproject",
+                "resourceVersion": "907",
+                "uid": "357b70b1-2bc7-4f90-8940-685f9189fc17"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:35:59Z",
+            "message": "Successfully assigned myproject/study-combined-0 to sj-k8s-2ce3eaa7-worker2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:35:59Z",
+                "name": "study-combined-0.18eeb7684c2f2b35",
+                "namespace": "myproject",
+                "resourceVersion": "910",
+                "uid": "0623f8ab-b9f0-4963-8e3e-eac5b56ac6fb"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:00Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{kafka}",
+                "kind": "Pod",
+                "name": "study-combined-0",
+                "namespace": "myproject",
+                "resourceVersion": "908",
+                "uid": "357b70b1-2bc7-4f90-8940-685f9189fc17"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:00Z",
+            "message": "Pulling image \"quay.io/strimzi/kafka:1.3.1-kafka-4.3.2@sha256:bc23e15a057a5e26e19b10eaa5be4d727b2483a1fe63f9645dcbeca4116d1013\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:00Z",
+                "name": "study-combined-0.18eeb76874fe9b43",
+                "namespace": "myproject",
+                "resourceVersion": "914",
+                "uid": "77324622-9252-417c-9ccc-6f3362048470"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:41Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{kafka}",
+                "kind": "Pod",
+                "name": "study-combined-0",
+                "namespace": "myproject",
+                "resourceVersion": "908",
+                "uid": "357b70b1-2bc7-4f90-8940-685f9189fc17"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:41Z",
+            "message": "Successfully pulled image \"quay.io/strimzi/kafka:1.3.1-kafka-4.3.2@sha256:bc23e15a057a5e26e19b10eaa5be4d727b2483a1fe63f9645dcbeca4116d1013\" in 37.269s (40.553s including waiting). Image size: 404820061 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:41Z",
+                "name": "study-combined-0.18eeb771e5e34300",
+                "namespace": "myproject",
+                "resourceVersion": "1023",
+                "uid": "4d26ba1c-e88d-41b5-8943-0e532cba1501"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:41Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{kafka}",
+                "kind": "Pod",
+                "name": "study-combined-0",
+                "namespace": "myproject",
+                "resourceVersion": "908",
+                "uid": "357b70b1-2bc7-4f90-8940-685f9189fc17"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:41Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:41Z",
+                "name": "study-combined-0.18eeb771eb9f1da2",
+                "namespace": "myproject",
+                "resourceVersion": "1024",
+                "uid": "a8afaf46-4f64-45f1-b3e8-927acc026daa"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:36:41Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{kafka}",
+                "kind": "Pod",
+                "name": "study-combined-0",
+                "namespace": "myproject",
+                "resourceVersion": "908",
+                "uid": "357b70b1-2bc7-4f90-8940-685f9189fc17"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:36:41Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:36:41Z",
+                "name": "study-combined-0.18eeb771f94fe14d",
+                "namespace": "myproject",
+                "resourceVersion": "1025",
+                "uid": "7452efb3-35b9-4b81-9cd5-61978cf1c06a"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-2ce3eaa7-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-2ce3eaa7-worker2"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

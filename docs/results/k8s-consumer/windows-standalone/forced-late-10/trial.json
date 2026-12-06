@@ -1,0 +1,379 @@
+{
+  "case" : "FORCED_LATE",
+  "repeat" : 10,
+  "trial" : "forced_late_10",
+  "evidence" : "forced-late-10/",
+  "expectedBarrier" : {
+    "starts" : 1,
+    "finishes" : 0,
+    "effects" : 1,
+    "next" : 1
+  },
+  "expectedExit" : {
+    "starts" : 1,
+    "finishes" : 0,
+    "effects" : 1,
+    "next" : 1
+  },
+  "expectedRecovery" : {
+    "starts" : 2,
+    "finishes" : 1,
+    "effects" : 2,
+    "next" : 3
+  },
+  "verdict" : "PASS",
+  "producerAcknowledgements" : [ {
+    "key" : "primer",
+    "value" : "primer",
+    "offset" : 0
+  }, {
+    "key" : "target",
+    "value" : "target",
+    "offset" : 1
+  }, {
+    "key" : "tail",
+    "value" : "tail",
+    "offset" : 2
+  } ],
+  "original" : {
+    "uid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+    "container" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+  },
+  "targetBarrier" : {
+    "starts" : 1,
+    "finishes" : 0,
+    "effects" : 1,
+    "next" : 1
+  },
+  "snapshotBarrier" : {
+    "rows" : [ {
+      "stage" : "start",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "effect",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "finish",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "start",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "186e62f9-6d67-4317-86d1-2672f5805c1d",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "effect",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "186e62f9-6d67-4317-86d1-2672f5805c1d",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    } ],
+    "next" : 1,
+    "groupState" : "Stable",
+    "members" : [ {
+      "clientId" : "original-70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "memberId" : "original-70b656c8-7e9e-406f-bd2d-e7116a3169ee-e069d75c-bdc9-4acc-8336-dda129ddc467",
+      "partitions" : "[forced_late_10-0]",
+      "host" : "/10.244.1.61"
+    } ]
+  },
+  "triggerUtc" : "2026-12-06T17:07:00.536733100Z",
+  "exitObservedMsAfterTrigger" : 2783,
+  "exitCode" : 137,
+  "targetExit" : {
+    "starts" : 1,
+    "finishes" : 0,
+    "effects" : 1,
+    "next" : 1
+  },
+  "snapshotExit" : {
+    "rows" : [ {
+      "stage" : "start",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "effect",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "finish",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "start",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "186e62f9-6d67-4317-86d1-2672f5805c1d",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "effect",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "186e62f9-6d67-4317-86d1-2672f5805c1d",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    } ],
+    "next" : 1,
+    "groupState" : "Stable",
+    "members" : [ {
+      "clientId" : "original-70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "memberId" : "original-70b656c8-7e9e-406f-bd2d-e7116a3169ee-e069d75c-bdc9-4acc-8336-dda129ddc467",
+      "partitions" : "[forced_late_10-0]",
+      "host" : "/10.244.1.61"
+    } ]
+  },
+  "runtimeTerminationEvidence" : [ {
+    "_BOOT_ID" : "c18f9103bb664acc9e6fea1b5a92ac43",
+    "PRIORITY" : "6",
+    "_STREAM_ID" : "249ef1032af34eb29cc2ac526542cc0f",
+    "__CURSOR" : "s=213be9f841644c22b3e8b620290cd69b;i=275e;b=c18f9103bb664acc9e6fea1b5a92ac43;m=8eed7e1e6;t=661fa23375e23;x=cf4414b0e592b30",
+    "_SYSTEMD_UNIT" : "containerd.service",
+    "SYSLOG_FACILITY" : "3",
+    "_HOSTNAME" : "sj-k8s-2ce3eaa7-worker",
+    "_SELINUX_CONTEXT" : "kernel",
+    "_UID" : "0",
+    "_RUNTIME_SCOPE" : "system",
+    "_PID" : "219",
+    "__SEQNUM_ID" : "213be9f841644c22b3e8b620290cd69b",
+    "SYSLOG_IDENTIFIER" : "containerd",
+    "_MACHINE_ID" : "8036ca915abb44b3b8ce27b32135c76c",
+    "_COMM" : "containerd",
+    "__MONOTONIC_TIMESTAMP" : "38366863846",
+    "_SYSTEMD_INVOCATION_ID" : "9ceeb72a0cec41f0b4798efa8ed052c4",
+    "_GID" : "0",
+    "_TRANSPORT" : "stdout",
+    "_EXE" : "/usr/local/bin/containerd",
+    "__SEQNUM" : "10078",
+    "_SYSTEMD_SLICE" : "system.slice",
+    "_CAP_EFFECTIVE" : "1ffffffffff",
+    "_CMDLINE" : "/usr/local/bin/containerd",
+    "_SYSTEMD_CGROUP" : "/system.slice/containerd.service",
+    "__REALTIME_TIMESTAMP" : "1796576820813347",
+    "MESSAGE" : "time=\"2026-12-06T17:07:00.813296337Z\" level=info msg=\"Stop container \\\"e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506\\\" with signal terminated\""
+  }, {
+    "SYSLOG_FACILITY" : "3",
+    "PRIORITY" : "6",
+    "_BOOT_ID" : "c18f9103bb664acc9e6fea1b5a92ac43",
+    "__REALTIME_TIMESTAMP" : "1796576822831159",
+    "_RUNTIME_SCOPE" : "system",
+    "_SYSTEMD_UNIT" : "containerd.service",
+    "_PID" : "219",
+    "_CMDLINE" : "/usr/local/bin/containerd",
+    "_COMM" : "containerd",
+    "_GID" : "0",
+    "_SYSTEMD_INVOCATION_ID" : "9ceeb72a0cec41f0b4798efa8ed052c4",
+    "_STREAM_ID" : "249ef1032af34eb29cc2ac526542cc0f",
+    "_SYSTEMD_CGROUP" : "/system.slice/containerd.service",
+    "MESSAGE" : "time=\"2026-12-06T17:07:02.830989970Z\" level=debug msg=\"Stop container \\\"e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506\\\" with signal terminated timed out\"",
+    "_CAP_EFFECTIVE" : "1ffffffffff",
+    "SYSLOG_IDENTIFIER" : "containerd",
+    "__MONOTONIC_TIMESTAMP" : "38368881659",
+    "_UID" : "0",
+    "__SEQNUM_ID" : "213be9f841644c22b3e8b620290cd69b",
+    "_EXE" : "/usr/local/bin/containerd",
+    "__SEQNUM" : "10125",
+    "_HOSTNAME" : "sj-k8s-2ce3eaa7-worker",
+    "__CURSOR" : "s=213be9f841644c22b3e8b620290cd69b;i=278d;b=c18f9103bb664acc9e6fea1b5a92ac43;m=8eef6abfb;t=661fa23562837;x=10a24434f87c8990",
+    "_TRANSPORT" : "stdout",
+    "_MACHINE_ID" : "8036ca915abb44b3b8ce27b32135c76c",
+    "_SELINUX_CONTEXT" : "kernel",
+    "_SYSTEMD_SLICE" : "system.slice"
+  }, {
+    "SYSLOG_IDENTIFIER" : "containerd",
+    "PRIORITY" : "6",
+    "_TRANSPORT" : "stdout",
+    "__SEQNUM_ID" : "213be9f841644c22b3e8b620290cd69b",
+    "__MONOTONIC_TIMESTAMP" : "38368881659",
+    "_CMDLINE" : "/usr/local/bin/containerd",
+    "_EXE" : "/usr/local/bin/containerd",
+    "__SEQNUM" : "10126",
+    "MESSAGE" : "time=\"2026-12-06T17:07:02.831103579Z\" level=info msg=\"Kill container \\\"e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506\\\"\"",
+    "_SYSTEMD_CGROUP" : "/system.slice/containerd.service",
+    "__CURSOR" : "s=213be9f841644c22b3e8b620290cd69b;i=278e;b=c18f9103bb664acc9e6fea1b5a92ac43;m=8eef6abfb;t=661fa23562837;x=3b200d423033db54",
+    "_STREAM_ID" : "249ef1032af34eb29cc2ac526542cc0f",
+    "_RUNTIME_SCOPE" : "system",
+    "_BOOT_ID" : "c18f9103bb664acc9e6fea1b5a92ac43",
+    "__REALTIME_TIMESTAMP" : "1796576822831159",
+    "_SYSTEMD_SLICE" : "system.slice",
+    "_COMM" : "containerd",
+    "_HOSTNAME" : "sj-k8s-2ce3eaa7-worker",
+    "_MACHINE_ID" : "8036ca915abb44b3b8ce27b32135c76c",
+    "_SYSTEMD_INVOCATION_ID" : "9ceeb72a0cec41f0b4798efa8ed052c4",
+    "_UID" : "0",
+    "_PID" : "219",
+    "_SYSTEMD_UNIT" : "containerd.service",
+    "SYSLOG_FACILITY" : "3",
+    "_GID" : "0",
+    "_SELINUX_CONTEXT" : "kernel",
+    "_CAP_EFFECTIVE" : "1ffffffffff"
+  } ],
+  "requiredTerminationMarkersSeen" : true,
+  "replacement" : {
+    "uid" : "4f15ae1c-406c-45ae-930a-2f3208e48996",
+    "container" : "3846839598558dcc09e0c1c1dcde482a3dcebb6c1951678c475c8dce975043e9"
+  },
+  "gateReleaseUtc" : "2026-12-06T17:07:04.069940Z",
+  "gateReleaseAckMs" : 20,
+  "triggerToNewAssignmentMs" : 10371,
+  "releaseToNewAssignmentMs" : 6838,
+  "triggerToFirstRecoveryStartMs" : 10436,
+  "releaseToFirstRecoveryStartMs" : 6903,
+  "targetRecovery" : {
+    "starts" : 2,
+    "finishes" : 1,
+    "effects" : 2,
+    "next" : 3
+  },
+  "snapshotRecovery" : {
+    "rows" : [ {
+      "stage" : "start",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "effect",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "finish",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "7a8cc4de-58a8-480d-93f5-6e95a81c3e9e",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "start",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "186e62f9-6d67-4317-86d1-2672f5805c1d",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "effect",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "186e62f9-6d67-4317-86d1-2672f5805c1d",
+      "podUid" : "70b656c8-7e9e-406f-bd2d-e7116a3169ee",
+      "containerId" : "e50e5a61fee181bd492d2e66eff2749ff4ff62f21e5658dd372ee08ea2049506"
+    }, {
+      "stage" : "start",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "c86e3e16-be46-43eb-8458-567868e2c5cf",
+      "podUid" : "4f15ae1c-406c-45ae-930a-2f3208e48996",
+      "containerId" : "3846839598558dcc09e0c1c1dcde482a3dcebb6c1951678c475c8dce975043e9"
+    }, {
+      "stage" : "effect",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "c86e3e16-be46-43eb-8458-567868e2c5cf",
+      "podUid" : "4f15ae1c-406c-45ae-930a-2f3208e48996",
+      "containerId" : "3846839598558dcc09e0c1c1dcde482a3dcebb6c1951678c475c8dce975043e9"
+    }, {
+      "stage" : "finish",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "c86e3e16-be46-43eb-8458-567868e2c5cf",
+      "podUid" : "4f15ae1c-406c-45ae-930a-2f3208e48996",
+      "containerId" : "3846839598558dcc09e0c1c1dcde482a3dcebb6c1951678c475c8dce975043e9"
+    }, {
+      "stage" : "start",
+      "id" : "tail",
+      "offset" : 2,
+      "attempt" : "9b7bafc5-847b-4157-8ff1-1c6f5d6e9130",
+      "podUid" : "4f15ae1c-406c-45ae-930a-2f3208e48996",
+      "containerId" : "3846839598558dcc09e0c1c1dcde482a3dcebb6c1951678c475c8dce975043e9"
+    }, {
+      "stage" : "effect",
+      "id" : "tail",
+      "offset" : 2,
+      "attempt" : "9b7bafc5-847b-4157-8ff1-1c6f5d6e9130",
+      "podUid" : "4f15ae1c-406c-45ae-930a-2f3208e48996",
+      "containerId" : "3846839598558dcc09e0c1c1dcde482a3dcebb6c1951678c475c8dce975043e9"
+    }, {
+      "stage" : "finish",
+      "id" : "tail",
+      "offset" : 2,
+      "attempt" : "9b7bafc5-847b-4157-8ff1-1c6f5d6e9130",
+      "podUid" : "4f15ae1c-406c-45ae-930a-2f3208e48996",
+      "containerId" : "3846839598558dcc09e0c1c1dcde482a3dcebb6c1951678c475c8dce975043e9"
+    } ],
+    "next" : 3,
+    "groupState" : "Stable",
+    "members" : [ {
+      "clientId" : "replacement-4f15ae1c-406c-45ae-930a-2f3208e48996",
+      "memberId" : "replacement-4f15ae1c-406c-45ae-930a-2f3208e48996-b3b73e2b-d79f-4488-983f-c080f34c8323",
+      "partitions" : "[forced_late_10-0]",
+      "host" : "/10.244.1.62"
+    } ]
+  },
+  "independentSource" : {
+    "begin" : 0,
+    "end" : 3,
+    "records" : [ {
+      "key" : "primer",
+      "value" : "primer",
+      "offset" : 0
+    }, {
+      "key" : "target",
+      "value" : "target",
+      "offset" : 1
+    }, {
+      "key" : "tail",
+      "value" : "tail",
+      "offset" : 2
+    } ]
+  },
+  "classification" : [ {
+    "id" : "primer",
+    "offset" : 0,
+    "processed" : true,
+    "redelivered" : false,
+    "duplicated" : false,
+    "lostToGroup" : false
+  }, {
+    "id" : "target",
+    "offset" : 1,
+    "processed" : true,
+    "redelivered" : true,
+    "duplicated" : true,
+    "lostToGroup" : false
+  }, {
+    "id" : "tail",
+    "offset" : 2,
+    "processed" : true,
+    "redelivered" : false,
+    "duplicated" : false,
+    "lostToGroup" : false
+  } ],
+  "differences" : [ ]
+}

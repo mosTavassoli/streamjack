@@ -1,0 +1,552 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:53Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-4hxhf",
+                "namespace": "myproject",
+                "resourceVersion": "883",
+                "uid": "c24b81c0-a6aa-4c40-9129-05d54e05b468"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:53Z",
+            "message": "Successfully assigned myproject/ledger-57f9b6d5df-4hxhf to sj-k8s-3d0cb448-worker2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:53Z",
+                "name": "ledger-57f9b6d5df-4hxhf.18eeb6e8fb1e320d",
+                "namespace": "myproject",
+                "resourceVersion": "895",
+                "uid": "67cf66d9-d40c-4abd-8bb7-b9803709b5b3"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{postgres}",
+                "kind": "Pod",
+                "name": "ledger-57f9b6d5df-4hxhf",
+                "namespace": "myproject",
+                "resourceVersion": "891",
+                "uid": "c24b81c0-a6aa-4c40-9129-05d54e05b468"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:54Z",
+            "message": "Pulling image \"postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:54Z",
+                "name": "ledger-57f9b6d5df-4hxhf.18eeb6e930ed5431",
+                "namespace": "myproject",
+                "resourceVersion": "902",
+                "uid": "0c1ccdae-5ba6-4977-a145-894f2621d159"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:53Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "ledger-57f9b6d5df",
+                "namespace": "myproject",
+                "resourceVersion": "880",
+                "uid": "233030e8-cf8a-40be-93e7-d5a8e311bcfa"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:53Z",
+            "message": "Created pod: ledger-57f9b6d5df-4hxhf",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:53Z",
+                "name": "ledger-57f9b6d5df.18eeb6e8f6dfa80e",
+                "namespace": "myproject",
+                "resourceVersion": "887",
+                "uid": "08a9e75b-3aea-4186-b7a8-d7da2888f249"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:52Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "ledger",
+                "namespace": "myproject",
+                "resourceVersion": "879",
+                "uid": "1c8be0d4-b253-433b-95b9-139ae0b24a7f"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:52Z",
+            "message": "Scaled up replica set ledger-57f9b6d5df from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:52Z",
+                "name": "ledger.18eeb6e8f3274327",
+                "namespace": "myproject",
+                "resourceVersion": "881",
+                "uid": "c593dcc4-1b3a-40fb-a01b-e04acd0b8aff"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:53Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "884",
+                "uid": "0d57aadc-1450-4b9b-a592-03e1cfda8295"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:53Z",
+            "message": "Successfully assigned myproject/observer to sj-k8s-3d0cb448-worker2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:53Z",
+                "name": "observer.18eeb6e8fb16465b",
+                "namespace": "myproject",
+                "resourceVersion": "893",
+                "uid": "eb88e778-906a-4dea-aa16-4d19e92698bb"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{observer}",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "890",
+                "uid": "0d57aadc-1450-4b9b-a592-03e1cfda8295"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:54Z",
+            "message": "Container image \"streamjack-k8s-consumer:sj-k8s-3d0cb448\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:54Z",
+                "name": "observer.18eeb6e92fba7bec",
+                "namespace": "myproject",
+                "resourceVersion": "900",
+                "uid": "00120b6c-f0dd-4415-878c-e5588286bd0d"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{observer}",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "890",
+                "uid": "0d57aadc-1450-4b9b-a592-03e1cfda8295"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:54Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:54Z",
+                "name": "observer.18eeb6e9375a4771",
+                "namespace": "myproject",
+                "resourceVersion": "905",
+                "uid": "d2f1a569-c21f-4b8a-ae39-f3fcbaed66db"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:54Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{observer}",
+                "kind": "Pod",
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "890",
+                "uid": "0d57aadc-1450-4b9b-a592-03e1cfda8295"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:54Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:54Z",
+                "name": "observer.18eeb6e9409bb6bc",
+                "namespace": "myproject",
+                "resourceVersion": "906",
+                "uid": "d8401a47-7b2f-4629-9d9b-efb0cf60b195"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:25:22Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p",
+                "namespace": "myproject",
+                "resourceVersion": "690",
+                "uid": "c70a6f01-0f0e-474e-a3c1-2023148f5e59"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:25:22Z",
+            "message": "0/3 nodes are available: 3 node(s) had untolerated taint(s). preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:25:22Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p.18eeb6d3d2b392d4",
+                "namespace": "myproject",
+                "resourceVersion": "693",
+                "uid": "a539889b-3446-4931-8138-8e3db4a46622"
+            },
+            "reason": "FailedScheduling",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:25:23Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p",
+                "namespace": "myproject",
+                "resourceVersion": "694",
+                "uid": "c70a6f01-0f0e-474e-a3c1-2023148f5e59"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:25:23Z",
+            "message": "Successfully assigned myproject/strimzi-cluster-operator-df6c4d86b-jvn7p to sj-k8s-3d0cb448-worker2",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:25:23Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p.18eeb6d428fb3dd7",
+                "namespace": "myproject",
+                "resourceVersion": "706",
+                "uid": "4151e183-0777-443a-abef-20f2eced25d5"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "",
+            "source": {
+                "component": "default-scheduler"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:25:25Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p",
+                "namespace": "myproject",
+                "resourceVersion": "705",
+                "uid": "c70a6f01-0f0e-474e-a3c1-2023148f5e59"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:25:25Z",
+            "message": "Pulling image \"quay.io/strimzi/operator:1.3.1@sha256:55460ee268f7c7108badb50421fcb215cadd2182406c288c4a939744107a7926\"",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:25:25Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p.18eeb6d4a1558695",
+                "namespace": "myproject",
+                "resourceVersion": "712",
+                "uid": "81157ee3-3bd3-4e20-9aa4-f6fbda40e716"
+            },
+            "reason": "Pulling",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p",
+                "namespace": "myproject",
+                "resourceVersion": "705",
+                "uid": "c70a6f01-0f0e-474e-a3c1-2023148f5e59"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:29Z",
+            "message": "Successfully pulled image \"quay.io/strimzi/operator:1.3.1@sha256:55460ee268f7c7108badb50421fcb215cadd2182406c288c4a939744107a7926\" in 1m3.738s (1m3.738s including waiting). Image size: 217486266 bytes.",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:29Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p.18eeb6e377b2a391",
+                "namespace": "myproject",
+                "resourceVersion": "819",
+                "uid": "12a62cf9-fc34-4240-8692-d65f683238f6"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p",
+                "namespace": "myproject",
+                "resourceVersion": "705",
+                "uid": "c70a6f01-0f0e-474e-a3c1-2023148f5e59"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:29Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:29Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p.18eeb6e380f09d62",
+                "namespace": "myproject",
+                "resourceVersion": "820",
+                "uid": "d465d4bc-0e1e-4a73-8c9a-27395e116427"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:26:29Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{strimzi-cluster-operator}",
+                "kind": "Pod",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p",
+                "namespace": "myproject",
+                "resourceVersion": "705",
+                "uid": "c70a6f01-0f0e-474e-a3c1-2023148f5e59"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:26:29Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:26:29Z",
+                "name": "strimzi-cluster-operator-df6c4d86b-jvn7p.18eeb6e397cebc3d",
+                "namespace": "myproject",
+                "resourceVersion": "824",
+                "uid": "4b9e52c1-b044-47bc-bba1-58fa49e9e5d4"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "sj-k8s-3d0cb448-worker2",
+            "source": {
+                "component": "kubelet",
+                "host": "sj-k8s-3d0cb448-worker2"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 7,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:25:21Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "strimzi-cluster-operator-df6c4d86b",
+                "namespace": "myproject",
+                "resourceVersion": "645",
+                "uid": "a007dc94-8018-4f21-8fdd-519459d79942"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:25:21Z",
+            "message": "Error creating: pods \"strimzi-cluster-operator-df6c4d86b-\" is forbidden: error looking up service account myproject/strimzi-cluster-operator: serviceaccount \"strimzi-cluster-operator\" not found",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:25:21Z",
+                "name": "strimzi-cluster-operator-df6c4d86b.18eeb6d3a62ba16f",
+                "namespace": "myproject",
+                "resourceVersion": "678",
+                "uid": "2cec92fb-8f2a-4094-85d1-ad018c4b5bd6"
+            },
+            "reason": "FailedCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Warning"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:25:22Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "ReplicaSet",
+                "name": "strimzi-cluster-operator-df6c4d86b",
+                "namespace": "myproject",
+                "resourceVersion": "651",
+                "uid": "a007dc94-8018-4f21-8fdd-519459d79942"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:25:22Z",
+            "message": "Created pod: strimzi-cluster-operator-df6c4d86b-jvn7p",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:25:22Z",
+                "name": "strimzi-cluster-operator-df6c4d86b.18eeb6d3d263b591",
+                "namespace": "myproject",
+                "resourceVersion": "691",
+                "uid": "dc4dcf30-44d5-4615-a796-377b3ba6a048"
+            },
+            "reason": "SuccessfulCreate",
+            "reportingComponent": "replicaset-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "replicaset-controller"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-06T16:25:21Z",
+            "involvedObject": {
+                "apiVersion": "apps/v1",
+                "kind": "Deployment",
+                "name": "strimzi-cluster-operator",
+                "namespace": "myproject",
+                "resourceVersion": "643",
+                "uid": "eb932173-0032-4918-a3a3-b641d4621132"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-06T16:25:21Z",
+            "message": "Scaled up replica set strimzi-cluster-operator-df6c4d86b from 0 to 1",
+            "metadata": {
+                "creationTimestamp": "2026-12-06T16:25:21Z",
+                "name": "strimzi-cluster-operator.18eeb6d3a4c5621b",
+                "namespace": "myproject",
+                "resourceVersion": "648",
+                "uid": "e0f893da-85c7-4bca-97f4-dae641e5ada4"
+            },
+            "reason": "ScalingReplicaSet",
+            "reportingComponent": "deployment-controller",
+            "reportingInstance": "",
+            "source": {
+                "component": "deployment-controller"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

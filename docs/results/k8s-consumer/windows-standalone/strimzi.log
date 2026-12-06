@@ -1,0 +1,200 @@
+4.3.1=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1
+4.3.2=quay.io/strimzi/kafka:1.3.1-kafka-4.3.2
+
+	MALLOC_ARENA_MAX: 2
+	SHLVL: 0
+	STRIMZI_KAFKA_CONNECT_IMAGES: 4.2.0=quay.io/strimzi/kafka:1.3.1-kafka-4.2.0
+4.2.1=quay.io/strimzi/kafka:1.3.1-kafka-4.2.1
+4.2.2=quay.io/strimzi/kafka:1.3.1-kafka-4.2.2
+4.3.0=quay.io/strimzi/kafka:1.3.1-kafka-4.3.0
+4.3.1=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1
+4.3.2=quay.io/strimzi/kafka:1.3.1-kafka-4.3.2
+
+	JAVA_MAIN: io.strimzi.operator.cluster.Main
+	STRIMZI_FULL_RECONCILIATION_INTERVAL_MS: 120000
+	STRIMZI_FEATURE_GATES: 
+	STRIMZI_KAFKA_MIRROR_MAKER_2_IMAGES: 4.2.0=quay.io/strimzi/kafka:1.3.1-kafka-4.2.0
+4.2.1=quay.io/strimzi/kafka:1.3.1-kafka-4.2.1
+4.2.2=quay.io/strimzi/kafka:1.3.1-kafka-4.2.2
+4.3.0=quay.io/strimzi/kafka:1.3.1-kafka-4.3.0
+4.3.1=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1
+4.3.2=quay.io/strimzi/kafka:1.3.1-kafka-4.3.2
+
+	KUBERNETES_SERVICE_PORT: 443
+	STRIMZI_LEADER_ELECTION_ENABLED: true
+	HOME: /home/strimzi
+	STRIMZI_HOME: /opt/strimzi
+	PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+	STRIMZI_DEFAULT_USER_OPERATOR_IMAGE: quay.io/strimzi/operator:1.3.1
+	STRIMZI_OPERATOR_NAME: strimzi-cluster-operator-df6c4d86b-kqz2r
+	KUBERNETES_PORT: tcp://10.96.0.1:443
+	STRIMZI_DEFAULT_KAFKA_EXPORTER_IMAGE: quay.io/strimzi/kafka:1.3.1-kafka-4.3.2
+	STRIMZI_DEFAULT_KAFKA_INIT_IMAGE: quay.io/strimzi/operator:1.3.1
+	JAVA_OPTS:  -Dlog4j2.configurationFile=file:/opt/strimzi/custom-config/log4j2.properties -Dvertx.cacheDirBase=/tmp/vertx-cache -Djava.security.egd=file:/dev/./urandom  -XX:+ExitOnOutOfMemoryError -XX:MinRAMPercentage=15 -XX:MaxRAMPercentage=20
+	KUBERNETES_PORT_443_TCP: tcp://10.96.0.1:443
+	STRIMZI_OPERATION_TIMEOUT_MS: 300000
+	STRIMZI_LEADER_ELECTION_LEASE_NAMESPACE: myproject
+	KUBERNETES_SERVICE_HOST: 10.96.0.1
+	STRIMZI_LEADER_ELECTION_LEASE_NAME: strimzi-cluster-operator
+	STRIMZI_LEADER_ELECTION_IDENTITY: strimzi-cluster-operator-df6c4d86b-kqz2r
+	JAVA_HOME: /usr/lib/jvm/jre-21
+	KUBERNETES_PORT_443_TCP_PROTO: tcp
+	STRIMZI_NAMESPACE: myproject
+	KUBERNETES_SERVICE_DNS_DOMAIN: cluster.local
+	STRIMZI_OPERATOR_NAMESPACE: myproject
+	container: oci
+	KUBERNETES_PORT_443_TCP_PORT: 443
+	STRIMZI_DEFAULT_BUILDAH_IMAGE: quay.io/strimzi/buildah:1.3.1
+	JAVA_CLASSPATH: :lib/io.strimzi.cluster-operator-1.3.1.jar:lib/io.strimzi.api-1.3.1.jar:lib/io.strimzi.config-model-1.3.1.jar:lib/io.strimzi.operator-common-1.3.1.jar:lib/io.strimzi.crd-annotations-1.3.1.jar:lib/io.fabric8.certmanager-model-7.9.0.jar:lib/org.quartz-scheduler.quartz-2.5.0.jar:lib/jakarta.xml.bind.jakarta.xml.bind-api-4.0.2.jar:lib/jakarta.activation.jakarta.activation-api-2.1.3.jar:lib/org.eclipse.jetty.jetty-server-12.0.39.jar:lib/org.eclipse.jetty.jetty-io-12.0.39.jar:lib/org.eclipse.jetty.jetty-util-12.0.39.jar:lib/org.eclipse.jetty.jetty-http-12.0.39.jar:lib/jakarta.servlet.jakarta.servlet-api-6.1.0.jar:lib/io.fabric8.openshift-client-7.9.0.jar:lib/io.fabric8.openshift-client-api-7.9.0.jar:lib/io.fabric8.openshift-model-autoscaling-7.9.0.jar:lib/io.fabric8.openshift-model-operator-7.9.0.jar:lib/io.fabric8.openshift-model-operatorhub-7.9.0.jar:lib/io.fabric8.openshift-model-machine-7.9.0.jar:lib/io.fabric8.openshift-model-whereabouts-7.9.0.jar:lib/io.fabric8.openshift-model-monitoring-7.9.0.jar:lib/io.fabric8.openshift-model-storageversionmigrator-7.9.0.jar:lib/io.fabric8.openshift-model-tuned-7.9.0.jar:lib/io.fabric8.openshift-model-console-7.9.0.jar:lib/io.fabric8.openshift-model-config-7.9.0.jar:lib/io.fabric8.openshift-model-machineconfiguration-7.9.0.jar:lib/io.fabric8.openshift-model-miscellaneous-7.9.0.jar:lib/io.fabric8.openshift-model-hive-7.9.0.jar:lib/io.fabric8.openshift-model-installer-7.9.0.jar:lib/io.fabric8.kubernetes-client-7.9.0.jar:lib/io.fabric8.kubernetes-httpclient-jdk-7.9.0.jar:lib/io.fabric8.kubernetes-client-api-7.9.0.jar:lib/io.fabric8.kubernetes-model-resource-7.9.0.jar:lib/io.fabric8.kubernetes-model-autoscaling-7.9.0.jar:lib/io.fabric8.kubernetes-model-apiextensions-7.9.0.jar:lib/io.fabric8.kubernetes-model-batch-7.9.0.jar:lib/io.fabric8.kubernetes-model-certificates-7.9.0.jar:lib/io.fabric8.kubernetes-model-discovery-7.9.0.jar:lib/io.fabric8.kubernetes-model-extensions-7.9.0.jar:lib/io.fabric8.kubernetes-model-flowcontrol-7.9.0.jar:lib/io.fabric8.kubernetes-model-metrics-7.9.0.jar:lib/io.fabric8.kubernetes-model-scheduling-7.9.0.jar:lib/io.fabric8.kubernetes-model-node-7.9.0.jar:lib/org.slf4j.slf4j-api-2.0.17.jar:lib/org.snakeyaml.snakeyaml-engine-3.0.1.jar:lib/com.fasterxml.jackson.datatype.jackson-datatype-jsr310-2.22.4.jar:lib/io.fabric8.kubernetes-model-core-7.9.0.jar:lib/io.fabric8.kubernetes-model-common-7.9.0.jar:lib/io.fabric8.kubernetes-model-events-7.9.0.jar:lib/io.fabric8.kubernetes-model-policy-7.9.0.jar:lib/io.fabric8.kubernetes-model-rbac-7.9.0.jar:lib/io.fabric8.kubernetes-model-apps-7.9.0.jar:lib/io.fabric8.kubernetes-model-storageclass-7.9.0.jar:lib/io.fabric8.kubernetes-model-networking-7.9.0.jar:lib/io.fabric8.kubernetes-model-coordination-7.9.0.jar:lib/io.fabric8.kubernetes-model-gatewayapi-7.9.0.jar:lib/io.fabric8.openshift-model-7.9.0.jar:lib/io.fabric8.kubernetes-model-admissionregistration-7.9.0.jar:lib/io.fabric8.zjsonpatch-7.9.0.jar:lib/com.fasterxml.jackson.core.jackson-core-2.22.4.jar:lib/com.fasterxml.jackson.core.jackson-databind-2.22.4.jar:lib/com.fasterxml.jackson.core.jackson-annotations-2.22.jar:lib/com.fasterxml.jackson.dataformat.jackson-dataformat-yaml-2.22.4.jar:lib/org.yaml.snakeyaml-2.5.jar:lib/io.vertx.vertx-core-5.2.2.jar:lib/io.vertx.vertx-core-logging-5.2.2.jar:lib/io.netty.netty-common-4.2.19.Final.jar:lib/io.netty.netty-buffer-4.2.19.Final.jar:lib/io.netty.netty-handler-4.2.19.Final.jar:lib/io.netty.netty-codec-base-4.2.19.Final.jar:lib/io.netty.netty-handler-proxy-4.2.19.Final.jar:lib/io.netty.netty-codec-socks-4.2.19.Final.jar:lib/io.netty.netty-codec-http-4.2.19.Final.jar:lib/io.netty.netty-codec-compression-4.2.19.Final.jar:lib/io.netty.netty-codec-http2-4.2.19.Final.jar:lib/io.netty.netty-codec-classes-quic-4.2.19.Final.jar:lib/io.netty.netty-codec-http3-4.2.19.Final.jar:lib/io.netty.netty-resolver-4.2.19.Final.jar:lib/io.netty.netty-resolver-dns-4.2.19.Final.jar:lib/io.netty.netty-codec-dns-4.2.19.Final.jar:lib/io.netty.netty-tcnative-classes-2.0.84.Final.jar:lib/tools.jackson.core.jackson-core-3.1.7.jar:lib/tools.jackson.core.jackson-databind-3.1.7.jar:lib/io.strimzi.certificate-issuer-1.3.1.jar:lib/org.apache.logging.log4j.log4j-core-2.25.5.jar:lib/org.apache.logging.log4j.log4j-api-2.25.5.jar:lib/org.apache.logging.log4j.log4j-slf4j2-impl-2.25.5.jar:lib/org.apache.logging.log4j.log4j-layout-template-json-2.25.5.jar:lib/org.jspecify.jspecify-1.0.0.jar:lib/org.apache.kafka.kafka-clients-4.3.2.jar:lib/com.github.luben.zstd-jni-1.5.6-10.jar:lib/at.yawk.lz4.lz4-java-1.11.4.jar:lib/org.xerial.snappy.snappy-java-1.1.10.11.jar:lib/org.apache.kafka.kafka-server-common-4.3.2.jar:lib/com.yammer.metrics.metrics-core-2.2.0.jar:lib/net.sf.jopt-simple.jopt-simple-5.0.4.jar:lib/org.pcollections.pcollections-4.0.2.jar:lib/io.netty.netty-transport-4.2.19.Final.jar:lib/io.netty.netty-transport-native-epoll-4.2.19.Final-linux-x86_64.jar:lib/io.netty.netty-transport-native-unix-common-4.2.19.Final.jar:lib/io.netty.netty-transport-classes-epoll-4.2.19.Final.jar:lib/io.netty.netty-transport-native-epoll-4.2.19.Final-linux-aarch_64.jar:lib/io.micrometer.micrometer-core-1.17.1.jar:lib/io.micrometer.micrometer-commons-1.17.1.jar:lib/io.micrometer.micrometer-observation-1.17.1.jar:lib/org.hdrhistogram.HdrHistogram-2.2.2.jar:lib/io.micrometer.micrometer-registry-prometheus-1.17.1.jar:lib/io.prometheus.prometheus-metrics-core-1.7.0.jar:lib/io.prometheus.prometheus-metrics-model-1.7.0.jar:lib/io.prometheus.prometheus-metrics-config-1.7.0.jar:lib/io.prometheus.prometheus-metrics-tracer-common-1.7.0.jar:lib/io.prometheus.prometheus-metrics-exposition-formats-1.7.0.jar:lib/io.prometheus.prometheus-metrics-exposition-textformats-1.7.0.jar:lib/io.vertx.vertx-micrometer-metrics-5.2.2.jar:lib/com.fathzer.javaluator-3.0.6.jar
+	KUBERNETES_PORT_443_TCP_ADDR: 10.96.0.1
+	STRIMZI_DEFAULT_CRUISE_CONTROL_IMAGE: quay.io/strimzi/kafka:1.3.1-kafka-4.3.2
+	KUBERNETES_SERVICE_PORT_HTTPS: 443
+	STRIMZI_DEFAULT_KAFKA_BRIDGE_IMAGE: quay.io/strimzi/kafka-bridge:1.2.1
+	STRIMZI_VERSION: 1.3.1
+	STRIMZI_DEFAULT_MAVEN_BUILDER: quay.io/strimzi/maven-builder:1.3.1
+	PWD: /opt/strimzi
+	STRIMZI_DEFAULT_TOPIC_OPERATOR_IMAGE: quay.io/strimzi/operator:1.3.1
+	HOSTNAME: strimzi-cluster-operator-df6c4d86b-kqz2r
+
+2026-12-06 16:35:33 INFO  Main:72 - Cluster Operator configuration is ClusterOperatorConfig{
+	namespaces='[myproject]'
+	reconciliationIntervalMs=120000
+	operationTimeoutMs=300000
+	connectBuildTimeoutMs=300000
+	networkPolicyGeneration=true
+	versions='versions{4.2.0={metadata: 4.2-IV1 kafka-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.0 connect-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.0 mirrormaker2-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.0}, 4.2.1={metadata: 4.2-IV1 kafka-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.1 connect-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.1 mirrormaker2-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.1}, 4.2.2={metadata: 4.2-IV1 kafka-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.2 connect-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.2 mirrormaker2-image: quay.io/strimzi/kafka:1.3.1-kafka-4.2.2}, 4.3.0={metadata: 4.3-IV0 kafka-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.0 connect-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.0 mirrormaker2-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.0}, 4.3.1={metadata: 4.3-IV0 kafka-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.1 connect-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.1 mirrormaker2-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.1}, 4.3.2={metadata: 4.3-IV0 kafka-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.2 connect-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.2 mirrormaker2-image: quay.io/strimzi/kafka:1.3.1-kafka-4.3.2}}'
+	imagePullPolicy='null'
+	imagePullSecrets='null'
+	operatorNamespace='myproject'
+	operatorNamespaceLabels='null'
+	customResourceSelector='null'
+	featureGates='FeatureGates(UseBackgroundPodDeletion=true)'
+	dnsCacheTtlSec=30
+	podSetReconciliationOnly=false
+	podSetControllerWorkQueueSize=1024
+	operatorName='strimzi-cluster-operator-df6c4d86b-kqz2r'
+	podSecurityProviderClass='io.strimzi.plugin.security.profiles.impl.BaselinePodSecurityProvider'
+	leaderElectionConfig='LeaderElectionConfig{leaseName='strimzi-cluster-operator', namespace='myproject', identity='strimzi-cluster-operator-df6c4d86b-kqz2r', leaseDuration=PT15S, renewDeadline=PT10S, retryPeriod=PT2S}'
+	podDisruptionBudgetGeneration=true'
+	isPkcs12KeystoreGeneration='true
+	isEntityOperatorWatchedNamespaceEnabled='false
+	gatekeeperCustomPlugins='null'
+	gatekeeperDefaultPlugins='null'
+	gatekeeperPlugins='[]'}
+2026-12-06 16:35:40 INFO  Main:308 - Health and metrics server is ready on port 8080
+2026-12-06 16:35:42 INFO  Main:125 - Environment facts gathered: PlatformFeaturesAvailability(KubernetesVersion=1.37,OpenShiftRoutes=false,OpenShiftBuilds=false,OpenShiftImageStreams=false,TLSRoutes=false,OidcDiscovery=OidcDiscovery[issuer=https://kubernetes.default.svc.cluster.local, jwksUri=https://172.20.0.3:6443/openid/v1/jwks])
+2026-12-06 16:35:42 INFO  Main:270 - Waiting to become a leader
+2026-12-06 16:35:42 INFO  LeaderElectionManager:69 - Starting the Leader Elector
+2026-12-06 16:35:42 INFO  LeaderElectionManager:121 - The new leader is strimzi-cluster-operator-df6c4d86b-kqz2r
+2026-12-06 16:35:42 INFO  LeaderElectionManager:103 - Started being a leader
+2026-12-06 16:35:42 INFO  Main:252 - I'm the new leader
+2026-12-06 16:35:42 INFO  PodSecurityProviderFactory:45 - Found PodSecurityProvider io.strimzi.plugin.security.profiles.impl.BaselinePodSecurityProvider
+2026-12-06 16:35:42 INFO  PodSecurityProviderFactory:64 - Initializing PodSecurityProvider io.strimzi.plugin.security.profiles.impl.BaselinePodSecurityProvider
+2026-12-06 16:35:42 INFO  ClusterOperator:76 - Creating ClusterOperator for namespace myproject
+2026-12-06 16:35:42 INFO  ClusterOperator:89 - Starting ClusterOperator for namespace myproject
+2026-12-06 16:35:43 INFO  StrimziPodSetController:580 - Starting the StrimziPodSet controller
+2026-12-06 16:35:43 INFO  StrimziPodSetController:549 - Starting StrimziPodSet controller for namespace myproject
+2026-12-06 16:35:43 INFO  StrimziPodSetController:552 - Waiting for informers to sync
+2026-12-06 16:35:43 INFO  ClusterOperator:100 - Opened watch for Kafka operator
+2026-12-06 16:35:43 INFO  ClusterOperator:100 - Opened watch for KafkaConnect operator
+2026-12-06 16:35:43 INFO  ClusterOperator:100 - Opened watch for KafkaBridge operator
+2026-12-06 16:35:44 INFO  ClusterOperator:100 - Opened watch for KafkaMirrorMaker2 operator
+2026-12-06 16:35:44 INFO  ClusterOperator:100 - Opened watch for KafkaRebalance operator
+2026-12-06 16:35:44 INFO  ClusterOperator:108 - Opened watch for KafkaNodePool operator
+2026-12-06 16:35:44 INFO  ClusterOperator:115 - Opened watch for KafkaConnector operator
+2026-12-06 16:35:44 INFO  ClusterOperator:123 - Setting up periodic reconciliation for namespace myproject
+2026-12-06 16:35:44 INFO  Main:220 - Cluster Operator verticle started in namespace myproject without label selector
+2026-12-06 16:35:49 INFO  StrimziPodSetController:557 - Informers are in-sync
+2026-12-06 16:35:49 INFO  AbstractOperator:498 - Reconciliation #1(watch) Kafka(myproject/study): Kafka study in namespace myproject was ADDED
+2026-12-06 16:35:49 INFO  KafkaAssemblyOperator:812 - Reconciliation #2(watch) Kafka(myproject/study): KafkaNodePool combined in namespace myproject was ADDED
+2026-12-06 16:35:49 INFO  AbstractOperator:242 - Reconciliation #1(watch) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:35:50 INFO  CrdOperator:147 - Reconciliation #1(watch) Kafka(myproject/study): Status of Kafka study in namespace myproject has been updated
+2026-12-06 16:35:50 INFO  AbstractOperator:498 - Reconciliation #3(watch) Kafka(myproject/study): Kafka study in namespace myproject was MODIFIED
+2026-12-06 16:35:51 INFO  InternalCa:658 - Reconciliation #1(watch) Kafka(myproject/study): Generating CA with subject=Subject(organizationName='io.strimzi', commonName='cluster-ca v0', dnsNames=[], ipAddresses=[])
+2026-12-06 16:35:53 INFO  InternalCa:658 - Reconciliation #1(watch) Kafka(myproject/study): Generating CA with subject=Subject(organizationName='io.strimzi', commonName='clients-ca v0', dnsNames=[], ipAddresses=[])
+2026-12-06 16:35:55 INFO  InternalCa:222 - Reconciliation #1(watch) Kafka(myproject/study): Certificate for component study-cluster-operator-certs needs to be regenerated because: certificate doesn't exist yet
+2026-12-06 16:35:55 INFO  InternalCa:308 - Reconciliation #1(watch) Kafka(myproject/study): Generating certificate Subject(organizationName='io.strimzi', commonName='cluster-operator', dnsNames=[], ipAddresses=[]), signed by CA cluster-ca
+2026-12-06 16:35:57 INFO  CrdOperator:147 - Reconciliation #1(watch) Kafka(myproject/study): Status of KafkaNodePool combined in namespace myproject has been updated
+2026-12-06 16:35:57 INFO  KafkaAssemblyOperator:812 - Reconciliation #4(watch) Kafka(myproject/study): KafkaNodePool combined in namespace myproject was MODIFIED
+2026-12-06 16:35:58 INFO  InternalCa:134 - Reconciliation #1(watch) Kafka(myproject/study): Certificate for study-combined-0 needs to be regenerated because: certificate doesn't exist yet for pod
+2026-12-06 16:35:58 INFO  InternalCa:308 - Reconciliation #1(watch) Kafka(myproject/study): Generating certificate Subject(organizationName='io.strimzi', commonName='study-kafka', dnsNames=[study-kafka-bootstrap.myproject.svc, study-combined-0.study-kafka-brokers.myproject.svc, study-kafka-brokers.myproject.svc, study-combined-0.study-kafka-brokers.myproject.svc.cluster.local, study-kafka-brokers.myproject.svc.cluster.local, study-kafka-bootstrap.myproject, study-kafka-brokers.myproject, study-kafka-brokers, study-kafka-bootstrap, study-kafka-bootstrap.myproject.svc.cluster.local], ipAddresses=[]), signed by CA cluster-ca
+2026-12-06 16:35:59 INFO  StrimziPodSetController:350 - Reconciliation #5(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:35:59 INFO  StrimziPodSetController:388 - Reconciliation #5(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:36:00 INFO  StrimziPodSetController:350 - Reconciliation #6(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:36:00 INFO  StrimziPodSetController:388 - Reconciliation #6(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:36:00 INFO  StrimziPodSetController:350 - Reconciliation #7(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:36:00 INFO  StrimziPodSetController:388 - Reconciliation #7(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:36:00 INFO  StrimziPodSetController:350 - Reconciliation #8(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:36:00 INFO  StrimziPodSetController:388 - Reconciliation #8(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:36:01 WARN  MeterRegistry:172 - This Gauge has been already registered (MeterId{name='vertx.http.server.active.connections', tags=[]}), the registration will be ignored. Note that subsequent logs will be logged at debug level.
+2026-12-06 16:36:41 INFO  StrimziPodSetController:350 - Reconciliation #9(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:36:41 INFO  StrimziPodSetController:388 - Reconciliation #9(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:36:49 INFO  AbstractOperator:379 - Reconciliation #1(watch) Kafka(myproject/study): Reconciliation is in progress
+2026-12-06 16:37:03 INFO  StrimziPodSetController:350 - Reconciliation #10(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:37:03 INFO  StrimziPodSetController:388 - Reconciliation #10(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:37:03 INFO  StrimziPodSetController:350 - Reconciliation #11(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:37:03 INFO  StrimziPodSetController:388 - Reconciliation #11(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:37:06 INFO  CrdOperator:147 - Reconciliation #1(watch) Kafka(myproject/study): Status of Kafka study in namespace myproject has been updated
+2026-12-06 16:37:06 INFO  AbstractOperator:521 - Reconciliation #1(watch) Kafka(myproject/study): reconciled
+2026-12-06 16:37:06 INFO  AbstractOperator:498 - Reconciliation #12(watch) Kafka(myproject/study): Kafka study in namespace myproject was MODIFIED
+2026-12-06 16:37:06 INFO  AbstractOperator:242 - Reconciliation #12(watch) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:37:10 INFO  AbstractOperator:521 - Reconciliation #12(watch) Kafka(myproject/study): reconciled
+2026-12-06 16:37:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:37:44 INFO  AbstractOperator:242 - Reconciliation #13(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:37:46 INFO  AbstractOperator:521 - Reconciliation #13(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:39:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:39:44 INFO  AbstractOperator:242 - Reconciliation #14(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:39:46 INFO  AbstractOperator:521 - Reconciliation #14(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:40:43 INFO  StrimziPodSetController:350 - Reconciliation #15(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:40:43 INFO  StrimziPodSetController:388 - Reconciliation #15(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:41:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:41:44 INFO  AbstractOperator:242 - Reconciliation #16(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:41:45 INFO  AbstractOperator:521 - Reconciliation #16(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:43:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:43:44 INFO  AbstractOperator:242 - Reconciliation #17(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:43:45 INFO  AbstractOperator:521 - Reconciliation #17(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:45:42 INFO  StrimziPodSetController:350 - Reconciliation #18(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:45:42 INFO  StrimziPodSetController:388 - Reconciliation #18(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:45:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:45:44 INFO  AbstractOperator:242 - Reconciliation #19(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:45:46 INFO  AbstractOperator:521 - Reconciliation #19(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:47:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:47:44 INFO  AbstractOperator:242 - Reconciliation #20(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:47:45 INFO  AbstractOperator:521 - Reconciliation #20(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:49:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:49:44 INFO  AbstractOperator:242 - Reconciliation #21(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:49:45 INFO  AbstractOperator:521 - Reconciliation #21(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:50:42 INFO  StrimziPodSetController:350 - Reconciliation #22(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:50:42 INFO  StrimziPodSetController:388 - Reconciliation #22(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:51:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:51:44 INFO  AbstractOperator:242 - Reconciliation #23(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:51:45 INFO  AbstractOperator:521 - Reconciliation #23(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:53:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:53:44 INFO  AbstractOperator:242 - Reconciliation #24(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:53:45 INFO  AbstractOperator:521 - Reconciliation #24(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:55:42 INFO  StrimziPodSetController:350 - Reconciliation #25(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 16:55:42 INFO  StrimziPodSetController:388 - Reconciliation #25(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 16:55:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:55:44 INFO  AbstractOperator:242 - Reconciliation #26(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:55:46 INFO  AbstractOperator:521 - Reconciliation #26(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:57:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:57:44 INFO  AbstractOperator:242 - Reconciliation #27(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:57:45 INFO  AbstractOperator:521 - Reconciliation #27(timer) Kafka(myproject/study): reconciled
+2026-12-06 16:59:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 16:59:44 INFO  AbstractOperator:242 - Reconciliation #28(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 16:59:47 INFO  AbstractOperator:521 - Reconciliation #28(timer) Kafka(myproject/study): reconciled
+2026-12-06 17:00:42 INFO  StrimziPodSetController:350 - Reconciliation #29(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 17:00:42 INFO  StrimziPodSetController:388 - Reconciliation #29(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 17:01:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 17:01:44 INFO  AbstractOperator:242 - Reconciliation #30(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 17:01:45 INFO  AbstractOperator:521 - Reconciliation #30(timer) Kafka(myproject/study): reconciled
+2026-12-06 17:03:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 17:03:44 INFO  AbstractOperator:242 - Reconciliation #31(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 17:03:45 INFO  AbstractOperator:521 - Reconciliation #31(timer) Kafka(myproject/study): reconciled
+2026-12-06 17:05:42 INFO  StrimziPodSetController:350 - Reconciliation #32(watch) StrimziPodSet(myproject/study-combined): StrimziPodSet will be reconciled
+2026-12-06 17:05:42 INFO  StrimziPodSetController:388 - Reconciliation #32(watch) StrimziPodSet(myproject/study-combined): reconciled
+2026-12-06 17:05:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 17:05:44 INFO  AbstractOperator:242 - Reconciliation #33(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification
+2026-12-06 17:05:45 INFO  AbstractOperator:521 - Reconciliation #33(timer) Kafka(myproject/study): reconciled
+2026-12-06 17:07:44 INFO  ClusterOperator:126 - Triggering periodic reconciliation for namespace myproject
+2026-12-06 17:07:44 INFO  AbstractOperator:242 - Reconciliation #34(timer) Kafka(myproject/study): Kafka study will be checked for creation or modification

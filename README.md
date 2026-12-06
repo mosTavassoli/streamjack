@@ -67,7 +67,8 @@ available data.
 
 - **Kafka delivery:** [Crash after a PostgreSQL commit](docs/follow-up-crash-results.md),
   [share-group redelivery](docs/share-group-redelivery.md), [one row, wrong decision](docs/stale-decision.md),
-  and [ordered-by-key crash recovery](docs/ordered-key-crash-results.md).
+  [ordered-by-key crash recovery](docs/ordered-key-crash-results.md), and
+  [Kubernetes consumer shutdown](docs/k8s-consumer-results.md).
 - **Dual writes:** [Transactional outbox crash study](docs/outbox-results.md) (Windows host and Linux CI results).
 - **AI agent safety:** [Defense levels (v2)](docs/benchmark-v2-results.md),
   [poisoned order notes (v3)](docs/benchmark-v3-results.md), and the
@@ -88,6 +89,7 @@ streamjack-kafka/   Kafka runner and executable CLI
 sample-agent/       Quarkus + LangChain4j ticket agent
 crash-fixture/      test-only build of the agent for the two-JVM crash tests (not published)
 outbox-fixture/     plain Java dual-write and transactional outbox crash trials (not published)
+k8s-consumer-fixture/ opt-in kind rollout and Kafka redelivery study (not published)
 streamjack-bench/   benchmark harness for the paid model studies
 ordered-key-fixture/ SmallRye ordered=key crash fixture on its own pinned stack (not published)
 docs/               design, findings, plans, and architecture decisions

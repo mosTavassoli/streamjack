@@ -1,0 +1,204 @@
+{
+  "apiVersion" : "v1",
+  "kind" : "Pod",
+  "metadata" : {
+    "creationTimestamp" : "2026-12-06T16:41:47Z",
+    "deletionGracePeriodSeconds" : 45,
+    "deletionTimestamp" : "2026-12-06T16:42:50Z",
+    "finalizers" : [ "streamjack.dev/capture-exit" ],
+    "generateName" : "graceful-early-06-7d67965f-",
+    "generation" : 2,
+    "labels" : {
+      "app" : "graceful-early-06",
+      "pod-template-hash" : "7d67965f",
+      "study-generation" : "original"
+    },
+    "name" : "graceful-early-06-7d67965f-4j87g",
+    "namespace" : "myproject",
+    "ownerReferences" : [ {
+      "apiVersion" : "apps/v1",
+      "blockOwnerDeletion" : true,
+      "controller" : true,
+      "kind" : "ReplicaSet",
+      "name" : "graceful-early-06-7d67965f",
+      "uid" : "e08a12a9-211d-4e35-bf17-b2b3acf178a9"
+    } ],
+    "resourceVersion" : "2140",
+    "uid" : "121b718b-8407-451b-93df-242ca7c4b2ce"
+  },
+  "spec" : {
+    "containers" : [ {
+      "args" : [ "consumer" ],
+      "env" : [ {
+        "name" : "ROLE",
+        "valueFrom" : {
+          "fieldRef" : {
+            "apiVersion" : "v1",
+            "fieldPath" : "metadata.labels['study-generation']"
+          }
+        }
+      }, {
+        "name" : "POD_UID",
+        "valueFrom" : {
+          "fieldRef" : {
+            "apiVersion" : "v1",
+            "fieldPath" : "metadata.uid"
+          }
+        }
+      }, {
+        "name" : "TRIAL",
+        "value" : "graceful_early_06"
+      } ],
+      "image" : "streamjack-k8s-consumer:sj-k8s-2ce3eaa7",
+      "imagePullPolicy" : "Never",
+      "name" : "consumer",
+      "resources" : { },
+      "terminationMessagePath" : "/dev/termination-log",
+      "terminationMessagePolicy" : "File",
+      "volumeMounts" : [ {
+        "mountPath" : "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name" : "kube-api-access-pb8q7",
+        "readOnly" : true
+      } ]
+    } ],
+    "dnsPolicy" : "ClusterFirst",
+    "enableServiceLinks" : true,
+    "nodeName" : "sj-k8s-2ce3eaa7-worker",
+    "nodeSelector" : {
+      "study-role" : "consumer"
+    },
+    "preemptionPolicy" : "PreemptLowerPriority",
+    "priority" : 0,
+    "restartPolicy" : "Always",
+    "schedulerName" : "default-scheduler",
+    "securityContext" : { },
+    "serviceAccount" : "default",
+    "serviceAccountName" : "default",
+    "terminationGracePeriodSeconds" : 45,
+    "tolerations" : [ {
+      "effect" : "NoExecute",
+      "key" : "node.kubernetes.io/not-ready",
+      "operator" : "Exists",
+      "tolerationSeconds" : 300
+    }, {
+      "effect" : "NoExecute",
+      "key" : "node.kubernetes.io/unreachable",
+      "operator" : "Exists",
+      "tolerationSeconds" : 300
+    } ],
+    "volumes" : [ {
+      "name" : "kube-api-access-pb8q7",
+      "projected" : {
+        "defaultMode" : 420,
+        "sources" : [ {
+          "serviceAccountToken" : {
+            "expirationSeconds" : 3607,
+            "path" : "token"
+          }
+        }, {
+          "configMap" : {
+            "items" : [ {
+              "key" : "ca.crt",
+              "path" : "ca.crt"
+            } ],
+            "name" : "kube-root-ca.crt"
+          }
+        }, {
+          "downwardAPI" : {
+            "items" : [ {
+              "fieldRef" : {
+                "apiVersion" : "v1",
+                "fieldPath" : "metadata.namespace"
+              },
+              "path" : "namespace"
+            } ]
+          }
+        } ]
+      }
+    } ]
+  },
+  "status" : {
+    "conditions" : [ {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-06T16:42:20Z",
+      "message" : "pod sandbox is not ready",
+      "observedGeneration" : 2,
+      "reason" : "PodSandboxNotReady",
+      "status" : "False",
+      "type" : "PodReadyToStartContainers"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-06T16:41:47Z",
+      "observedGeneration" : 2,
+      "reason" : "PodCompleted",
+      "status" : "True",
+      "type" : "Initialized"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-06T16:42:20Z",
+      "observedGeneration" : 2,
+      "reason" : "PodCompleted",
+      "status" : "False",
+      "type" : "Ready"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-06T16:42:20Z",
+      "observedGeneration" : 2,
+      "reason" : "PodCompleted",
+      "status" : "False",
+      "type" : "ContainersReady"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-06T16:41:47Z",
+      "observedGeneration" : 2,
+      "status" : "True",
+      "type" : "PodScheduled"
+    } ],
+    "containerStatuses" : [ {
+      "containerID" : "containerd://890c2b5894130fa80fc870a0f1b9b75cd3d2d554f96cc2e8001c13c0cd166739",
+      "image" : "docker.io/library/streamjack-k8s-consumer:sj-k8s-2ce3eaa7",
+      "imageID" : "docker.io/library/import-2026-12-06@sha256:bb7d1b8f9dc186af89169347341c730e55eedeeeb05de971d0b99552dfbc3c3c",
+      "lastState" : { },
+      "name" : "consumer",
+      "ready" : false,
+      "resources" : { },
+      "restartCount" : 0,
+      "started" : false,
+      "state" : {
+        "terminated" : {
+          "containerID" : "containerd://890c2b5894130fa80fc870a0f1b9b75cd3d2d554f96cc2e8001c13c0cd166739",
+          "exitCode" : 0,
+          "finishedAt" : "2026-12-06T16:42:20Z",
+          "reason" : "Completed",
+          "startedAt" : "2026-12-06T16:41:48Z"
+        }
+      },
+      "user" : {
+        "linux" : {
+          "gid" : 0,
+          "supplementalGroups" : [ 0 ],
+          "uid" : 0
+        }
+      },
+      "volumeMounts" : [ {
+        "mountPath" : "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name" : "kube-api-access-pb8q7",
+        "readOnly" : true,
+        "recursiveReadOnly" : "Disabled"
+      } ]
+    } ],
+    "hostIP" : "172.20.0.2",
+    "hostIPs" : [ {
+      "ip" : "172.20.0.2"
+    } ],
+    "observedGeneration" : 2,
+    "phase" : "Succeeded",
+    "podIP" : "10.244.1.13",
+    "podIPs" : [ {
+      "ip" : "10.244.1.13"
+    } ],
+    "qosClass" : "BestEffort",
+    "resources" : { },
+    "startTime" : "2026-12-06T16:41:47Z"
+  }
+}
