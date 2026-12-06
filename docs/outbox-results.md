@@ -31,6 +31,11 @@ Linux containers, Temurin `21.0.13+9-LTS`, Maven `3.9.11`, and Testcontainers `2
 Image digests and per-trial evidence are in the raw [JSON](results/outbox/windows-standalone/report.json) and
 [Markdown](results/outbox/windows-standalone/report.md) reports.
 
+The subsequent full Windows `mvn -B -ntp verify` passed all nine reactor entries in 20m 44s. Its outbox run
+(`78e6ce1`, unchanged fixture code) matched every standalone tuple and verdict in another 50 trials, with no
+failures or inconclusive trials. See the reactor [JSON](results/outbox/windows-reactor/report.json) and
+[Markdown](results/outbox/windows-reactor/report.md) reports. This was a Windows repeat, not the Linux run.
+
 ## What was measured
 
 The parent waited on a loopback barrier, read PostgreSQL and Kafka while the child was paused, forcibly killed the
