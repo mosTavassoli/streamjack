@@ -9,10 +9,21 @@ spec:
   roles: [controller, broker]
   storage:
     type: ephemeral
+  resources:
+    requests:
+      memory: 512Mi
+    limits:
+      memory: 1Gi
   template:
     pod:
-      nodeSelector:
-        study-role: data
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: study-role
+                    operator: In
+                    values: [data]
 ---
 apiVersion: kafka.strimzi.io/v1
 kind: Kafka
@@ -35,11 +46,6 @@ spec:
       min.insync.replicas: 1
       auto.create.topics.enable: false
       group.initial.rebalance.delay.ms: 0
-    resources:
-      requests:
-        memory: 512Mi
-      limits:
-        memory: 1Gi
     jvmOptions:
       -Xms: 256m
       -Xmx: 384m
