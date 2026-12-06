@@ -225,9 +225,17 @@ class ConsumerShutdownIT {
         if (!has(before, "ASSIGNED [" + id + "-0]")) {
             throw new IllegalStateException("Original partition assignment callback missing");
         }
-        try (var journal = new Stream(evidence.resolve("kubelet-containerd.jsonl"), "docker", "exec", worker,
+        // The pod finalizer preserves API status, not the CRI log file. Start following the open descriptor
+        // before rollout, so an unlink by kubelet/containerd after exit cannot erase the shutdown markers.
+        String oldLog = "/var/log/pods/" + NS + "_" + original.name() + "_" + original.identity().uid()
+                + "/consumer/0.log";
+        try (var app = new Stream(evidence.resolve("original-live.log"), "docker", "exec", worker,
+                "tail", "-n", "+1", "--follow=descriptor", "--sleep-interval=0.1", oldLog);
+             var journal = new Stream(evidence.resolve("kubelet-containerd.jsonl"), "docker", "exec", worker,
                 "journalctl", "--no-pager", "--output=json", "--follow", "-n", "1",
                 "-u", "kubelet.service", "-u", "containerd.service")) {
+            until(deadline(15), "original container log stream at checkpoint", () ->
+                    app.alive() ? find(app, "BARRIER " + scenario.checkpoint) : null);
             until(deadline(15), "old worker journal stream", () -> journal.alive() && !journal.lines().isEmpty() ? true : null);
             var patch = evidence.resolve("rollout.json");
             Files.writeString(patch, """
@@ -252,14 +260,20 @@ class ConsumerShutdownIT {
             result.put("exitCode", exitCode);
             Snapshot exit = snapshot(id);
             phase("Exit", exit, result);
-            String stopped = kube("logs", original.name());
-            Files.writeString(evidence.resolve("original-shutdown.log"), stopped);
+            boolean appTermination;
+            try {
+                appTermination = until(deadline(3), "live shutdown markers", () -> {
+                    boolean term = find(app, "SIGTERM") != null && find(app, "BARRIER_OPEN " + scenario.checkpoint) != null;
+                    boolean graceful = find(app, "COMMIT_ACK 2") != null && find(app, "CLOSE_RETURNED") != null;
+                    return term && (scenario.grace == 2 || graceful) ? true : null;
+                });
+            } catch (IllegalStateException missing) {
+                appTermination = false;
+            }
             List<JsonNode> forced = scenario.grace == 2 ? forcedEvidence(journal.lines().stream()
                     .map(Stream.Line::text).toList(), original.identity().container()) : List.of();
             result.put("runtimeTerminationEvidence", forced);
-            boolean term = has(stopped, "SIGTERM") && has(stopped, "BARRIER_OPEN " + scenario.checkpoint);
-            boolean graceful = has(stopped, "COMMIT_ACK 2") && has(stopped, "CLOSE_RETURNED");
-            boolean terminationEvidence = term && (scenario.grace == 45 ? graceful : !forced.isEmpty());
+            boolean terminationEvidence = appTermination && (scenario.grace == 45 || !forced.isEmpty());
             result.put("requiredTerminationMarkersSeen", terminationEvidence);
             kube("patch", "pod/" + original.name(), "--type=merge", "--patch-file", removeFinalizer());
             Pod replacement = waitForPod(deployment, "replacement", deadline(70));
