@@ -1,0 +1,14 @@
+-------------------------------------------------------------------------------
+Test set: io.github.mostavassoli.streamjack.outbox.OutboxCrashIT
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 27.69 s <<< FAILURE! -- in io.github.mostavassoli.streamjack.outbox.OutboxCrashIT
+io.github.mostavassoli.streamjack.outbox.OutboxCrashIT.dualWritesAndOutboxAcrossForcedCrashes -- Time elapsed: 27.63 s <<< ERROR!
+java.util.IllegalFormatConversionException: d != io.github.mostavassoli.streamjack.outbox.OutboxCrashIT$StudyCase
+	at java.base/java.util.Formatter$FormatSpecifier.failConversion(Formatter.java:4515)
+	at java.base/java.util.Formatter$FormatSpecifier.printInteger(Formatter.java:3066)
+	at java.base/java.util.Formatter$FormatSpecifier.print(Formatter.java:3021)
+	at java.base/java.util.Formatter.format(Formatter.java:2791)
+	at java.base/java.util.Formatter.format(Formatter.java:2728)
+	at java.base/java.lang.String.formatted(String.java:4441)
+	at io.github.mostavassoli.streamjack.outbox.OutboxCrashIT.trial(OutboxCrashIT.java:170)
+	at io.github.mostavassoli.streamjack.outbox.OutboxCrashIT.dualWritesAndOutboxAcrossForcedCrashes(OutboxCrashIT.java:155)

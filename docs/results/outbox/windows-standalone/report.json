@@ -1,0 +1,4684 @@
+{
+  "settings" : {
+    "startedUtc" : "2026-12-06T06:56:00.679813100Z",
+    "testRevision" : "3a98c72f4e55670e702a93ca3fa91fd178bcd3da",
+    "host" : "Windows 11 10.0 amd64",
+    "java" : "21.0.13+9-LTS (Eclipse Adoptium)",
+    "maven" : "3.9.11",
+    "kafkaClient" : "4.2.1",
+    "postgresqlJdbc" : "42.7.13",
+    "testcontainers" : "2.0.5",
+    "acks" : "all",
+    "enable.idempotence" : true,
+    "partitions" : 1,
+    "replicationFactor" : 1,
+    "cleanup.policy" : "delete",
+    "retention.ms" : -1,
+    "checkpointEvidenceRecoveryTimeoutSeconds" : 90,
+    "killTimeoutSeconds" : 30,
+    "trialsPerCase" : 10,
+    "dockerServer" : "29.5.2",
+    "dockerServerOs" : "linux",
+    "kafkaImage" : {
+      "tag" : "apache/kafka:4.2.1",
+      "imageId" : "sha256:9916d60eca5d599550e2c320230808fda342124ba550bb4ac4ea8591803262a0",
+      "repositoryDigests" : [ "apache/kafka@sha256:9916d60eca5d599550e2c320230808fda342124ba550bb4ac4ea8591803262a0" ]
+    },
+    "postgresImage" : {
+      "tag" : "postgres:17.11-alpine",
+      "imageId" : "sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0",
+      "repositoryDigests" : [ "postgres@sha256:e5d2edd28b1f8d40a0a6c0c9cdc545b19b56a0d5d88f94bc11a97d970d4700d0" ]
+    }
+  },
+  "trials" : [ {
+    "case" : "A",
+    "repetition" : 1,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_01",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_01",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-01-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 12604,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-01-01",
+      "pid" : 12604,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-01-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 12604,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-01-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 2,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_02",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_02",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-02-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 9316,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-02-01",
+      "pid" : 9316,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-02-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 9316,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-02-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 3,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_03",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_03",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-03-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 13000,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-03-01",
+      "pid" : 13000,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-03-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 13000,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-03-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 4,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_04",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_04",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-04-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 22972,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-04-01",
+      "pid" : 22972,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-04-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 22972,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-04-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 5,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_05",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_05",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-05-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 6752,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-05-01",
+      "pid" : 6752,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-05-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 6752,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-05-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 6,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_06",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_06",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-06-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 1232,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-06-01",
+      "pid" : 1232,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-06-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 1232,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-06-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 7,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_07",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_07",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-07-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 8248,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-07-01",
+      "pid" : 8248,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-07-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 8248,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-07-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 8,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_08",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_08",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-08-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 14264,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-08-01",
+      "pid" : 14264,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-08-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 14264,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-08-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 9,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_09",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_09",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-09-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 14724,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-09-01",
+      "pid" : 14724,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-09-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 14724,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-09-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "A",
+    "repetition" : 10,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_10",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_a_10",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "A-10-01" : {
+        "rowPresent" : true,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 8856,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "A-10-01",
+      "pid" : 8856,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "A-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-10-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 8856,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "A-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "A-10-01" ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 1,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_01",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_01",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-01-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 24184,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-01-01",
+      "pid" : 24184,
+      "ack" : {
+        "id" : "B-01-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_01",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-01-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-01-01",
+        "payloadId" : "B-01-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 24184,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-01-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-01-01",
+        "payloadId" : "B-01-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 2,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_02",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_02",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-02-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 2436,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-02-01",
+      "pid" : 2436,
+      "ack" : {
+        "id" : "B-02-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_02",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-02-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-02-01",
+        "payloadId" : "B-02-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 2436,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-02-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-02-01",
+        "payloadId" : "B-02-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 3,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_03",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_03",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-03-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 15772,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-03-01",
+      "pid" : 15772,
+      "ack" : {
+        "id" : "B-03-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_03",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-03-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-03-01",
+        "payloadId" : "B-03-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 15772,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-03-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-03-01",
+        "payloadId" : "B-03-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 4,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_04",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_04",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-04-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 23276,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-04-01",
+      "pid" : 23276,
+      "ack" : {
+        "id" : "B-04-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_04",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-04-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-04-01",
+        "payloadId" : "B-04-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 23276,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-04-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-04-01",
+        "payloadId" : "B-04-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 5,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_05",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_05",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-05-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 14688,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-05-01",
+      "pid" : 14688,
+      "ack" : {
+        "id" : "B-05-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_05",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-05-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-05-01",
+        "payloadId" : "B-05-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 14688,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-05-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-05-01",
+        "payloadId" : "B-05-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 6,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_06",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_06",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-06-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 8520,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-06-01",
+      "pid" : 8520,
+      "ack" : {
+        "id" : "B-06-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_06",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-06-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-06-01",
+        "payloadId" : "B-06-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 8520,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-06-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-06-01",
+        "payloadId" : "B-06-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 7,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_07",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_07",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-07-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 22920,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-07-01",
+      "pid" : 22920,
+      "ack" : {
+        "id" : "B-07-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_07",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-07-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-07-01",
+        "payloadId" : "B-07-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 22920,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-07-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-07-01",
+        "payloadId" : "B-07-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 8,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_08",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_08",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-08-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 17876,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-08-01",
+      "pid" : 17876,
+      "ack" : {
+        "id" : "B-08-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_08",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-08-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-08-01",
+        "payloadId" : "B-08-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 17876,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-08-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-08-01",
+        "payloadId" : "B-08-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 9,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_09",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_09",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-09-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 2740,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-09-01",
+      "pid" : 2740,
+      "ack" : {
+        "id" : "B-09-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_09",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-09-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-09-01",
+        "payloadId" : "B-09-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 2740,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-09-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-09-01",
+        "payloadId" : "B-09-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "B",
+    "repetition" : 10,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_10",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_10",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "B-10-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 1
+      }
+    },
+    "mismatches" : [ ],
+    "crashPid" : 10960,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "B-10-01",
+      "pid" : 10960,
+      "ack" : {
+        "id" : "B-10-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_b_10",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "B-10-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-10-01",
+        "payloadId" : "B-10-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 10960,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "B-10-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "B-10-01",
+        "payloadId" : "B-10-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 1,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_01",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_01",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-01-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-01-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 13904,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-01-01",
+      "pid" : 13904,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-01-01" ],
+      "outboxStates" : {
+        "C-01-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 13904,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-01-01" ],
+      "outboxStates" : {
+        "C-01-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 19424,
+    "recoveryExit" : {
+      "pid" : 19424,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-01-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_01",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-01-01" ],
+      "outboxStates" : {
+        "C-01-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-01-01",
+        "payloadId" : "C-01-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 2,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_02",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_02",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-02-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-02-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 20236,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-02-01",
+      "pid" : 20236,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-02-01" ],
+      "outboxStates" : {
+        "C-02-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 20236,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-02-01" ],
+      "outboxStates" : {
+        "C-02-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 9652,
+    "recoveryExit" : {
+      "pid" : 9652,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-02-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_02",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-02-01" ],
+      "outboxStates" : {
+        "C-02-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-02-01",
+        "payloadId" : "C-02-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 3,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_03",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_03",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-03-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-03-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 6376,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-03-01",
+      "pid" : 6376,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-03-01" ],
+      "outboxStates" : {
+        "C-03-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 6376,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-03-01" ],
+      "outboxStates" : {
+        "C-03-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 10196,
+    "recoveryExit" : {
+      "pid" : 10196,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-03-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_03",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-03-01" ],
+      "outboxStates" : {
+        "C-03-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-03-01",
+        "payloadId" : "C-03-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 4,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_04",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_04",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-04-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-04-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 3084,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-04-01",
+      "pid" : 3084,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-04-01" ],
+      "outboxStates" : {
+        "C-04-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 3084,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-04-01" ],
+      "outboxStates" : {
+        "C-04-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 1160,
+    "recoveryExit" : {
+      "pid" : 1160,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-04-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_04",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-04-01" ],
+      "outboxStates" : {
+        "C-04-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-04-01",
+        "payloadId" : "C-04-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 5,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_05",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_05",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-05-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-05-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 21312,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-05-01",
+      "pid" : 21312,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-05-01" ],
+      "outboxStates" : {
+        "C-05-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 21312,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-05-01" ],
+      "outboxStates" : {
+        "C-05-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 23048,
+    "recoveryExit" : {
+      "pid" : 23048,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-05-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_05",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-05-01" ],
+      "outboxStates" : {
+        "C-05-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-05-01",
+        "payloadId" : "C-05-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 6,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_06",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_06",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-06-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-06-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 24224,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-06-01",
+      "pid" : 24224,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-06-01" ],
+      "outboxStates" : {
+        "C-06-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 24224,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-06-01" ],
+      "outboxStates" : {
+        "C-06-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 416,
+    "recoveryExit" : {
+      "pid" : 416,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-06-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_06",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-06-01" ],
+      "outboxStates" : {
+        "C-06-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-06-01",
+        "payloadId" : "C-06-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 7,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_07",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_07",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-07-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-07-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 9876,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-07-01",
+      "pid" : 9876,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-07-01" ],
+      "outboxStates" : {
+        "C-07-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 9876,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-07-01" ],
+      "outboxStates" : {
+        "C-07-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 12704,
+    "recoveryExit" : {
+      "pid" : 12704,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-07-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_07",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-07-01" ],
+      "outboxStates" : {
+        "C-07-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-07-01",
+        "payloadId" : "C-07-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 8,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_08",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_08",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-08-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-08-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 23420,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-08-01",
+      "pid" : 23420,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-08-01" ],
+      "outboxStates" : {
+        "C-08-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 23420,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-08-01" ],
+      "outboxStates" : {
+        "C-08-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 8268,
+    "recoveryExit" : {
+      "pid" : 8268,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-08-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_08",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-08-01" ],
+      "outboxStates" : {
+        "C-08-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-08-01",
+        "payloadId" : "C-08-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 9,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_09",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_09",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-09-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-09-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 20216,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-09-01",
+      "pid" : 20216,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-09-01" ],
+      "outboxStates" : {
+        "C-09-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 20216,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-09-01" ],
+      "outboxStates" : {
+        "C-09-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 21760,
+    "recoveryExit" : {
+      "pid" : 21760,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-09-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_09",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-09-01" ],
+      "outboxStates" : {
+        "C-09-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-09-01",
+        "payloadId" : "C-09-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "C",
+    "repetition" : 10,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_10",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_10",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "C-10-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "C-10-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "crashPid" : 2660,
+    "checkpoint" : {
+      "point" : "AFTER_COMMIT",
+      "id" : "C-10-01",
+      "pid" : 2660,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "C-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-10-01" ],
+      "outboxStates" : {
+        "C-10-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 2660,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "C-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "C-10-01" ],
+      "outboxStates" : {
+        "C-10-01" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 23192,
+    "recoveryExit" : {
+      "pid" : 23192,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "C-10-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_c_10",
+      "partition" : 0,
+      "offset" : 0
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "C-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "C-10-01" ],
+      "outboxStates" : {
+        "C-10-01" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "C-10-01",
+        "payloadId" : "C-10-01"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 1,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_01",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_01",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-01-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-01-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-01-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-01-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 16920,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 25312,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 19180,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-01-01",
+      "pid" : 19180,
+      "ack" : {
+        "id" : "D-01-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_01",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-01-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-01-01", "D-01-02" ],
+      "outboxStates" : {
+        "D-01-01" : "unsent",
+        "D-01-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-01-01",
+        "payloadId" : "D-01-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 19180,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-01-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-01-01", "D-01-02" ],
+      "outboxStates" : {
+        "D-01-01" : "unsent",
+        "D-01-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-01-01",
+        "payloadId" : "D-01-01"
+      } ]
+    },
+    "recoveryPid" : 11768,
+    "recoveryExit" : {
+      "pid" : 11768,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-01-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_01",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-01-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_01",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-01-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-01-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-01-01", "D-01-02" ],
+      "outboxStates" : {
+        "D-01-01" : "sent",
+        "D-01-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-01-01",
+        "payloadId" : "D-01-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-01-01",
+        "payloadId" : "D-01-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-01-02",
+        "payloadId" : "D-01-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 2,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_02",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_02",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-02-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-02-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-02-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-02-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 1828,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 1928,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 16516,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-02-01",
+      "pid" : 16516,
+      "ack" : {
+        "id" : "D-02-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_02",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-02-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-02-01", "D-02-02" ],
+      "outboxStates" : {
+        "D-02-01" : "unsent",
+        "D-02-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-02-01",
+        "payloadId" : "D-02-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 16516,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-02-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-02-01", "D-02-02" ],
+      "outboxStates" : {
+        "D-02-01" : "unsent",
+        "D-02-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-02-01",
+        "payloadId" : "D-02-01"
+      } ]
+    },
+    "recoveryPid" : 11008,
+    "recoveryExit" : {
+      "pid" : 11008,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-02-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_02",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-02-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_02",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-02-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-02-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-02-01", "D-02-02" ],
+      "outboxStates" : {
+        "D-02-01" : "sent",
+        "D-02-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-02-01",
+        "payloadId" : "D-02-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-02-01",
+        "payloadId" : "D-02-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-02-02",
+        "payloadId" : "D-02-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 3,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_03",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_03",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-03-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-03-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-03-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-03-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 13288,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 13632,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 14332,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-03-01",
+      "pid" : 14332,
+      "ack" : {
+        "id" : "D-03-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_03",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-03-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-03-01", "D-03-02" ],
+      "outboxStates" : {
+        "D-03-01" : "unsent",
+        "D-03-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-03-01",
+        "payloadId" : "D-03-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 14332,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-03-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-03-01", "D-03-02" ],
+      "outboxStates" : {
+        "D-03-01" : "unsent",
+        "D-03-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-03-01",
+        "payloadId" : "D-03-01"
+      } ]
+    },
+    "recoveryPid" : 13016,
+    "recoveryExit" : {
+      "pid" : 13016,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-03-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_03",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-03-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_03",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-03-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-03-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-03-01", "D-03-02" ],
+      "outboxStates" : {
+        "D-03-01" : "sent",
+        "D-03-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-03-01",
+        "payloadId" : "D-03-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-03-01",
+        "payloadId" : "D-03-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-03-02",
+        "payloadId" : "D-03-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 4,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_04",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_04",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-04-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-04-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-04-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-04-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 10224,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 22556,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 12448,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-04-01",
+      "pid" : 12448,
+      "ack" : {
+        "id" : "D-04-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_04",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-04-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-04-01", "D-04-02" ],
+      "outboxStates" : {
+        "D-04-01" : "unsent",
+        "D-04-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-04-01",
+        "payloadId" : "D-04-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 12448,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-04-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-04-01", "D-04-02" ],
+      "outboxStates" : {
+        "D-04-01" : "unsent",
+        "D-04-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-04-01",
+        "payloadId" : "D-04-01"
+      } ]
+    },
+    "recoveryPid" : 19388,
+    "recoveryExit" : {
+      "pid" : 19388,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-04-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_04",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-04-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_04",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-04-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-04-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-04-01", "D-04-02" ],
+      "outboxStates" : {
+        "D-04-01" : "sent",
+        "D-04-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-04-01",
+        "payloadId" : "D-04-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-04-01",
+        "payloadId" : "D-04-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-04-02",
+        "payloadId" : "D-04-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 5,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_05",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_05",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-05-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-05-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-05-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-05-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 12604,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 5408,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 11408,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-05-01",
+      "pid" : 11408,
+      "ack" : {
+        "id" : "D-05-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_05",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-05-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-05-01", "D-05-02" ],
+      "outboxStates" : {
+        "D-05-01" : "unsent",
+        "D-05-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-05-01",
+        "payloadId" : "D-05-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 11408,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-05-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-05-01", "D-05-02" ],
+      "outboxStates" : {
+        "D-05-01" : "unsent",
+        "D-05-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-05-01",
+        "payloadId" : "D-05-01"
+      } ]
+    },
+    "recoveryPid" : 10372,
+    "recoveryExit" : {
+      "pid" : 10372,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-05-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_05",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-05-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_05",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-05-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-05-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-05-01", "D-05-02" ],
+      "outboxStates" : {
+        "D-05-01" : "sent",
+        "D-05-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-05-01",
+        "payloadId" : "D-05-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-05-01",
+        "payloadId" : "D-05-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-05-02",
+        "payloadId" : "D-05-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 6,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_06",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_06",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-06-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-06-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-06-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-06-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 25004,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 2008,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 16016,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-06-01",
+      "pid" : 16016,
+      "ack" : {
+        "id" : "D-06-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_06",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-06-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-06-01", "D-06-02" ],
+      "outboxStates" : {
+        "D-06-01" : "unsent",
+        "D-06-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-06-01",
+        "payloadId" : "D-06-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 16016,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-06-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-06-01", "D-06-02" ],
+      "outboxStates" : {
+        "D-06-01" : "unsent",
+        "D-06-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-06-01",
+        "payloadId" : "D-06-01"
+      } ]
+    },
+    "recoveryPid" : 21100,
+    "recoveryExit" : {
+      "pid" : 21100,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-06-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_06",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-06-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_06",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-06-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-06-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-06-01", "D-06-02" ],
+      "outboxStates" : {
+        "D-06-01" : "sent",
+        "D-06-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-06-01",
+        "payloadId" : "D-06-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-06-01",
+        "payloadId" : "D-06-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-06-02",
+        "payloadId" : "D-06-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 7,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_07",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_07",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-07-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-07-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-07-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-07-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 11768,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 10300,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 16376,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-07-01",
+      "pid" : 16376,
+      "ack" : {
+        "id" : "D-07-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_07",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-07-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-07-01", "D-07-02" ],
+      "outboxStates" : {
+        "D-07-01" : "unsent",
+        "D-07-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-07-01",
+        "payloadId" : "D-07-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 16376,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-07-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-07-01", "D-07-02" ],
+      "outboxStates" : {
+        "D-07-01" : "unsent",
+        "D-07-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-07-01",
+        "payloadId" : "D-07-01"
+      } ]
+    },
+    "recoveryPid" : 25056,
+    "recoveryExit" : {
+      "pid" : 25056,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-07-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_07",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-07-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_07",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-07-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-07-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-07-01", "D-07-02" ],
+      "outboxStates" : {
+        "D-07-01" : "sent",
+        "D-07-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-07-01",
+        "payloadId" : "D-07-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-07-01",
+        "payloadId" : "D-07-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-07-02",
+        "payloadId" : "D-07-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 8,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_08",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_08",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-08-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-08-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-08-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-08-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 20536,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 10352,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 9360,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-08-01",
+      "pid" : 9360,
+      "ack" : {
+        "id" : "D-08-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_08",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-08-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-08-01", "D-08-02" ],
+      "outboxStates" : {
+        "D-08-01" : "unsent",
+        "D-08-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-08-01",
+        "payloadId" : "D-08-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 9360,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-08-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-08-01", "D-08-02" ],
+      "outboxStates" : {
+        "D-08-01" : "unsent",
+        "D-08-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-08-01",
+        "payloadId" : "D-08-01"
+      } ]
+    },
+    "recoveryPid" : 6528,
+    "recoveryExit" : {
+      "pid" : 6528,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-08-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_08",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-08-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_08",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-08-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-08-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-08-01", "D-08-02" ],
+      "outboxStates" : {
+        "D-08-01" : "sent",
+        "D-08-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-08-01",
+        "payloadId" : "D-08-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-08-01",
+        "payloadId" : "D-08-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-08-02",
+        "payloadId" : "D-08-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 9,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_09",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_09",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-09-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-09-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-09-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-09-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 24256,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 11356,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 15236,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-09-01",
+      "pid" : 15236,
+      "ack" : {
+        "id" : "D-09-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_09",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-09-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-09-01", "D-09-02" ],
+      "outboxStates" : {
+        "D-09-01" : "unsent",
+        "D-09-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-09-01",
+        "payloadId" : "D-09-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 15236,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-09-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-09-01", "D-09-02" ],
+      "outboxStates" : {
+        "D-09-01" : "unsent",
+        "D-09-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-09-01",
+        "payloadId" : "D-09-01"
+      } ]
+    },
+    "recoveryPid" : 21448,
+    "recoveryExit" : {
+      "pid" : 21448,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-09-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_09",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-09-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_09",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-09-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-09-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-09-01", "D-09-02" ],
+      "outboxStates" : {
+        "D-09-01" : "sent",
+        "D-09-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-09-01",
+        "payloadId" : "D-09-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-09-01",
+        "payloadId" : "D-09-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-09-02",
+        "payloadId" : "D-09-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "D",
+    "repetition" : 10,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_10",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_10",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "D-10-01" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 1
+      },
+      "D-10-02" : {
+        "rowPresent" : true,
+        "outboxState" : "unsent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "D-10-01" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 2
+      },
+      "D-10-02" : {
+        "rowPresent" : true,
+        "outboxState" : "sent",
+        "kafkaCount" : 1
+      }
+    },
+    "setupWorkers" : [ {
+      "pid" : 11420,
+      "alive" : false,
+      "exitCode" : 0
+    }, {
+      "pid" : 11856,
+      "alive" : false,
+      "exitCode" : 0
+    } ],
+    "crashPid" : 16776,
+    "checkpoint" : {
+      "point" : "AFTER_ACK",
+      "id" : "D-10-01",
+      "pid" : 16776,
+      "ack" : {
+        "id" : "D-10-01",
+        "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_10",
+        "partition" : 0,
+        "offset" : 0
+      }
+    },
+    "atPause" : {
+      "events" : {
+        "D-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-10-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-10-01", "D-10-02" ],
+      "outboxStates" : {
+        "D-10-01" : "unsent",
+        "D-10-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-10-01",
+        "payloadId" : "D-10-01"
+      } ]
+    },
+    "killed" : {
+      "pid" : 16776,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "D-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 1
+        },
+        "D-10-02" : {
+          "rowPresent" : true,
+          "outboxState" : "unsent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ "D-10-01", "D-10-02" ],
+      "outboxStates" : {
+        "D-10-01" : "unsent",
+        "D-10-02" : "unsent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 1,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-10-01",
+        "payloadId" : "D-10-01"
+      } ]
+    },
+    "recoveryPid" : 3788,
+    "recoveryExit" : {
+      "pid" : 3788,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ {
+      "id" : "D-10-01",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_10",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "id" : "D-10-02",
+      "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_d_10",
+      "partition" : 0,
+      "offset" : 2
+    } ],
+    "afterRecovery" : {
+      "events" : {
+        "D-10-01" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 2
+        },
+        "D-10-02" : {
+          "rowPresent" : true,
+          "outboxState" : "sent",
+          "kafkaCount" : 1
+        }
+      },
+      "businessIds" : [ "D-10-01", "D-10-02" ],
+      "outboxStates" : {
+        "D-10-01" : "sent",
+        "D-10-02" : "sent"
+      },
+      "earliestOffset" : 0,
+      "endOffset" : 3,
+      "records" : [ {
+        "offset" : 0,
+        "key" : "D-10-01",
+        "payloadId" : "D-10-01"
+      }, {
+        "offset" : 1,
+        "key" : "D-10-01",
+        "payloadId" : "D-10-01"
+      }, {
+        "offset" : 2,
+        "key" : "D-10-02",
+        "payloadId" : "D-10-02"
+      } ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 1,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_01",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_01",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-01-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-01-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 10772,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-01-01",
+      "pid" : 10772,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-01-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 10772,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-01-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 16312,
+    "recoveryExit" : {
+      "pid" : 16312,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-01-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 2,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_02",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_02",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-02-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-02-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 24028,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-02-01",
+      "pid" : 24028,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-02-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 24028,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-02-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 4248,
+    "recoveryExit" : {
+      "pid" : 4248,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-02-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 3,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_03",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_03",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-03-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-03-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 13968,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-03-01",
+      "pid" : 13968,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-03-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 13968,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-03-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 17684,
+    "recoveryExit" : {
+      "pid" : 17684,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-03-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 4,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_04",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_04",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-04-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-04-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 11768,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-04-01",
+      "pid" : 11768,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-04-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 11768,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-04-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 19060,
+    "recoveryExit" : {
+      "pid" : 19060,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-04-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 5,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_05",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_05",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-05-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-05-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 7320,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-05-01",
+      "pid" : 7320,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-05-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 7320,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-05-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 21740,
+    "recoveryExit" : {
+      "pid" : 21740,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-05-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 6,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_06",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_06",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-06-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-06-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 17988,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-06-01",
+      "pid" : 17988,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-06-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 17988,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-06-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 21260,
+    "recoveryExit" : {
+      "pid" : 21260,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-06-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 7,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_07",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_07",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-07-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-07-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 10856,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-07-01",
+      "pid" : 10856,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-07-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 10856,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-07-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 17452,
+    "recoveryExit" : {
+      "pid" : 17452,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-07-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 8,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_08",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_08",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-08-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-08-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 2820,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-08-01",
+      "pid" : 2820,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-08-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 2820,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-08-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 988,
+    "recoveryExit" : {
+      "pid" : 988,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-08-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 9,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_09",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_09",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-09-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-09-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 11844,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-09-01",
+      "pid" : 11844,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-09-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 11844,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-09-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 20080,
+    "recoveryExit" : {
+      "pid" : 20080,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-09-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  }, {
+    "case" : "E",
+    "repetition" : 10,
+    "schema" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_10",
+    "topic" : "outbox_c9c6afe97c5d42c583d5e3b13533c30f_e_10",
+    "partition" : 0,
+    "expectedAtPauseAndAfterKill" : {
+      "E-10-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "mismatches" : [ ],
+    "expectedAfterRecovery" : {
+      "E-10-01" : {
+        "rowPresent" : false,
+        "outboxState" : "absent",
+        "kafkaCount" : 0
+      }
+    },
+    "crashPid" : 22360,
+    "checkpoint" : {
+      "point" : "AFTER_INSERTS",
+      "id" : "E-10-01",
+      "pid" : 22360,
+      "ack" : null
+    },
+    "atPause" : {
+      "events" : {
+        "E-10-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "killed" : {
+      "pid" : 22360,
+      "alive" : false,
+      "exitCode" : 1
+    },
+    "afterKill" : {
+      "events" : {
+        "E-10-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "recoveryPid" : 3640,
+    "recoveryExit" : {
+      "pid" : 3640,
+      "alive" : false,
+      "exitCode" : 0
+    },
+    "recoveryAcks" : [ ],
+    "afterRecovery" : {
+      "events" : {
+        "E-10-01" : {
+          "rowPresent" : false,
+          "outboxState" : "absent",
+          "kafkaCount" : 0
+        }
+      },
+      "businessIds" : [ ],
+      "outboxStates" : { },
+      "earliestOffset" : 0,
+      "endOffset" : 0,
+      "records" : [ ]
+    },
+    "verdict" : "PASS"
+  } ]
+}
