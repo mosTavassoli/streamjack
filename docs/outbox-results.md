@@ -4,11 +4,14 @@ The [study plan](outbox-plan.md) was registered in `0aff4fd` before implementati
 Java request worker and a separate relay against PostgreSQL and Kafka in disposable containers. It does not use a
 model or a production service.
 
+Both reported runs were on a Windows host. Linux CI has not yet run the study; these results do not establish
+two-platform reproduction.
+
 ## Windows results
 
 All 50 standalone trials matched the plan: ten per case, no failures or inconclusive trials. At the same
 post-commit crash point, the naive write left ten committed rows without events (A), while all ten outbox rows
-led to exactly one event after the relay started (C). There was no null result in the matched comparison.
+led to exactly one event after the relay started (C).
 
 Each tuple is **(visible business row, outbox state, Kafka count)** for one id. The pause and post-kill snapshots
 matched in every trial.
@@ -31,10 +34,10 @@ Linux containers, Temurin `21.0.13+9-LTS`, Maven `3.9.11`, and Testcontainers `2
 Image digests and per-trial evidence are in the raw [JSON](results/outbox/windows-standalone/report.json) and
 [Markdown](results/outbox/windows-standalone/report.md) reports.
 
-The subsequent full Windows `mvn -B -ntp verify` passed all nine reactor entries in 20m 44s. Its outbox run
-(`78e6ce1`, unchanged fixture code) matched every standalone tuple and verdict in another 50 trials, with no
-failures or inconclusive trials. See the reactor [JSON](results/outbox/windows-reactor/report.json) and
-[Markdown](results/outbox/windows-reactor/report.md) reports. This was a Windows repeat, not the Linux run.
+The subsequent full Windows `mvn -B -ntp verify` passed all nine reactor entries in 20m 44s. The 50 reactor trials
+(`78e6ce1`, unchanged fixture code) matched every tuple and verdict from the 50 standalone trials, with no failures
+or inconclusive trials. See the reactor [JSON](results/outbox/windows-reactor/report.json) and
+[Markdown](results/outbox/windows-reactor/report.md) reports.
 
 ## What was measured
 
@@ -64,9 +67,11 @@ outbox matched its predictions; it does not mean all writes were lossless.
 - The first Windows invocation (`e2e68e3`) stopped before the first trial: the harness passed a locale as a
   formatting argument while constructing the trial id. The [startup report and stack trace](results/outbox/windows-startup/)
   show zero started trials. The formatting fix in `3a98c72` did not change any crash point or assertion.
-- Linux not yet run. The Windows trials do not establish the planned two-platform result.
 
 ## Limits
+
+10/10 means the specified outcome recurred every time at that deliberately chosen crash point. It does not estimate
+how often production crashes hit that point or establish a delivery guarantee.
 
 One Kafka broker and partition, one active polling relay, and one forced application crash per trial. No database or
 broker failures, concurrent relay races, request retries, or downstream deduplication tests. Both the naive writers

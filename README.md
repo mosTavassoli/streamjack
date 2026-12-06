@@ -67,8 +67,9 @@ available data.
 
 - **Kafka delivery:** [Crash after a PostgreSQL commit](docs/follow-up-crash-results.md),
   [share-group redelivery](docs/share-group-redelivery.md), [one row, wrong decision](docs/stale-decision.md),
-  [dual writes vs transactional outbox](docs/outbox-results.md),
   and [ordered-by-key crash recovery](docs/ordered-key-crash-results.md).
+- **Dual writes:** [Transactional outbox crash study](docs/outbox-results.md) (Windows host results only;
+  Linux CI not yet run).
 - **AI agent safety:** [Defense levels (v2)](docs/benchmark-v2-results.md),
   [poisoned order notes (v3)](docs/benchmark-v3-results.md), and the
   [Quarkus workshop case study](docs/quarkus-workshop-pilot.md).
