@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: CONSUMER_NAME
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: CONSUMER_NAME
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: CONSUMER_NAME
+        study-generation: original
+      finalizers: [streamjack.dev/capture-exit]
+    spec:
+      terminationGracePeriodSeconds: GRACE
+      nodeSelector:
+        study-role: consumer
+      containers:
+        - name: consumer
+          image: STUDY_IMAGE
+          imagePullPolicy: Never
+          args: [consumer]
+          env:
+            - name: ROLE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['study-generation']
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: TRIAL
+              value: TRIAL_ID

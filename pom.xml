@@ -28,6 +28,8 @@
         <module>loss-fuzzer</module>
         <!-- Test-only plain Java fixture with study pins (docs/outbox-plan.md). -->
         <module>outbox-fixture</module>
+        <!-- Opt-in cluster integration study (docs/k8s-consumer-plan.md). -->
+        <module>k8s-consumer-fixture</module>
     </modules>
 
     <properties>
