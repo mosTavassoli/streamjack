@@ -31,7 +31,7 @@ what happened, including deviations and limitations.
 | Topic | Plan | Results | Data |
 |---|---|---|---|
 | Crash-tested follow-ups | [plan](follow-up-crash-plan.md) | [results](follow-up-crash-results.md) | [traces](results/follow-up-crash/) |
-| Dual writes vs transactional outbox under a forced crash | [plan](outbox-plan.md) | [Windows results](outbox-results.md) | [raw reports](results/outbox/) |
+| Dual writes vs transactional outbox under a forced crash | [plan](outbox-plan.md) | [Windows and Linux CI results](outbox-results.md) | [raw Windows reports](results/outbox/) |
 | Ordered-by-key processing across a crash (SmallRye) | [plan](ordered-key-crash-plan.md) | [results](ordered-key-crash-results.md) | [attempts](results/ordered-key-crash/) |
 | Poisoned order notes (v3) | [plan](benchmark-v3-plan.md) | [results](benchmark-v3-results.md) | [run summaries](../experiments/realistic-attacks-v3/) |
 | Defense levels with OpenAI models (v2) | [plan](benchmark-v2-plan.md) | [results](benchmark-v2-results.md) | [run summaries](../experiments/defense-levels-v2/) |

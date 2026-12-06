@@ -4,8 +4,8 @@ The [study plan](outbox-plan.md) was registered in `0aff4fd` before implementati
 Java request worker and a separate relay against PostgreSQL and Kafka in disposable containers. It does not use a
 model or a production service.
 
-Both reported runs were on a Windows host. Linux CI has not yet run the study; these results do not establish
-two-platform reproduction.
+The standalone and full reactor runs below were on a Windows host. The separate Linux CI run checked the same
+five crash cases.
 
 ## Windows results
 
@@ -38,6 +38,11 @@ The subsequent full Windows `mvn -B -ntp verify` passed all nine reactor entries
 (`78e6ce1`, unchanged fixture code) matched every tuple and verdict from the 50 standalone trials, with no failures
 or inconclusive trials. See the reactor [JSON](results/outbox/windows-reactor/report.json) and
 [Markdown](results/outbox/windows-reactor/report.md) reports.
+
+## Linux CI
+
+[GitHub Actions](https://github.com/mosTavassoli/streamjack/actions/runs/47625796878) passed for `6c0c667`.
+The Ubuntu build log confirms `OutboxCrashIT` passed all 50 trials (10 per case, no failures or inconclusive trials).
 
 ## What was measured
 
