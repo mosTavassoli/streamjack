@@ -148,7 +148,7 @@ class ConsumerShutdownIT {
         saved("kind-load.log", run(Duration.ofMinutes(4), kind, "load", "docker-image", image, "--name", cluster,
                 "--nodes", worker + "," + data));
         var manifests = report.resolve("services.yaml");
-        Files.writeString(manifests, resource("services.yaml").replace("STUDY_IMAGE", image));
+        Files.writeString(manifests, resource("services.yaml"));
         saved("services-apply.log", run(Duration.ofMinutes(2), kargs("apply", "-f", manifests.toString())));
         saved("operator-ready.log", run(Duration.ofMinutes(6), kargs("rollout", "status",
                 "deployment/strimzi-cluster-operator", "--timeout=5m")));
@@ -156,6 +156,10 @@ class ConsumerShutdownIT {
                 "deployment/ledger", "--timeout=5m")));
         saved("kafka-ready.log", run(Duration.ofMinutes(7), kargs("wait", "kafka/study", "--for=condition=Ready",
                 "--timeout=6m")));
+        // KafkaAdminClient resolves bootstrap DNS synchronously when the observer starts.
+        var observerManifest = report.resolve("observer.yaml");
+        Files.writeString(observerManifest, resource("observer.yaml").replace("STUDY_IMAGE", image));
+        saved("observer-apply.log", run(kargs("apply", "-f", observerManifest.toString())));
         saved("observer-ready.log", run(Duration.ofSeconds(70), kargs("wait", "pod/observer",
                 "--for=condition=Ready", "--timeout=60s")));
         Files.writeString(report.resolve("cluster-nodes.json"), kube("get", "nodes", "-o", "json"));

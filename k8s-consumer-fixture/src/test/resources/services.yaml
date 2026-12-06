@@ -123,19 +123,3 @@ spec:
         - name: ledger
           persistentVolumeClaim:
             claimName: ledger
----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: observer
-spec:
-  nodeSelector:
-    study-role: data
-  restartPolicy: Never
-  containers:
-    - name: observer
-      image: STUDY_IMAGE
-      imagePullPolicy: Never
-      args: [observer]
-      ports:
-        - containerPort: 8080
