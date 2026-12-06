@@ -17,6 +17,7 @@
          font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 48px; }
   h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.2; margin: 0 0 8px; }
+  .focus-note { color: var(--muted); font-size: 0.85rem; margin: 0 0 16px; }
   .lede { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
   .tab { border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
@@ -93,6 +94,8 @@
 </head>
 <body>
 <main>
+  <p class="focus-note">This demo shows streamjack's earlier AI-agent safety work.
+    <a href="https://mostafatavassoli.com/projects/streamjack">Current focus: Kafka consumer crash testing →</a></p>
   <h1>Can your AI agent be hijacked through a Kafka message?</h1>
   <p class="lede">
     A recorded <a href="https://github.com/mosTavassoli/streamjack">streamjack</a> run. The same Kafka events
