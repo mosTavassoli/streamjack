@@ -167,7 +167,7 @@ class OutboxCrashIT {
 
     private Map<String, Object> trial(PostgreSQLContainer postgres, KafkaContainer kafka, Admin admin, String prefix,
             StudyCase studyCase, int repetition) {
-        String trial = "%s-%02d".formatted(Locale.ROOT, studyCase, repetition);
+        String trial = String.format(Locale.ROOT, "%s-%02d", studyCase, repetition);
         String namespace = prefix + "_" + trial.toLowerCase(Locale.ROOT).replace('-', '_');
         List<String> ids = studyCase == StudyCase.D ? List.of(trial + "-01", trial + "-02") : List.of(trial + "-01");
         String target = ids.getFirst();
