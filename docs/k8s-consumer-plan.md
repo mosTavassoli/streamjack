@@ -38,7 +38,7 @@ verifies the barrier and uses Kafka Admin `listConsumerGroupOffsets` to read the
 starting the rollout (expected **1** at either checkpoint). At the barrier, expect one start, zero finishes
 and zero effects at early or one effect at late.
 
-In both cases, the observed SIGTERM opens the old process's barrier so it can resume work. At each forced
+In all three cases, the observed SIGTERM opens the old process's barrier so it can resume work. At each forced
 checkpoint, the grace period is shorter than the work left before the next write. Gate the new process's
 Kafka subscription until the observer verifies the old container exit and takes a SQL and Admin snapshot.
 The new process runs without fault hooks and uses the same group, with no offset reset or seek.
@@ -51,14 +51,23 @@ Target tuples are **(starts, finishes, effect rows, committed next offset)**.
 | B: forced rollout, early | Same rollout with 2 s grace on the old pod. Witness SIGTERM and grace expiry ending in SIGKILL before the effect. | `(1, 0, 0, 1)` | `(2, 1, 1, 3)` |
 | B: forced rollout, late | Same short-grace rollout, but after the effect. Witness SIGTERM and grace expiry ending in SIGKILL before the handler finishes. | `(1, 0, 1, 1)` | `(2, 1, 2, 3)` |
 
+Compare graceful-early with forced-early to test shutdown mode at the same checkpoint: expect redelivery only
+after the forced stop, with one effect either way. Compare forced-early with forced-late to test where the kill
+lands relative to the durable effect: expect redelivery in both, but a duplicate effect only after the late
+kill. Do not use graceful-early versus forced-late to infer a shutdown-mode effect; both factors change.
+
 ## Evidence and verdict
 
-Watch the target pod UID and container ID before triggering the fault. Save barrier and shutdown markers, pod
-events/status, and kubelet/runtime termination records (exit 137 alone does not prove cause or timing).
-Cross-check the checkpoint and exit against the independent SQL and offset snapshots. Save original and new
-consumer assignment callbacks and Admin group state. On the observer clock, report trigger-to-new-assignment
-and subscription-release-to-assignment separately, plus time to first recovery start. These are handoff timings
-under the enforced gate, not predictions about production latency.
+Before each rollout, record the old pod UID and container ID and start streaming its worker's kubelet and
+container-runtime logs to a CI artifact (save the same logs locally). A forced trial counts only if a log
+record tied to the **old container ID** shows a kill after grace-period expiry. Otherwise it is inconclusive,
+even with exit code 137. Save barrier and shutdown markers and pod events/status. Cross-check the checkpoint
+and exit against the independent SQL and offset snapshots.
+
+Save original and new consumer assignment callbacks and Admin group state. On the observer clock, report
+trigger-to-new-assignment and subscription-release-to-assignment separately, plus time to first recovery start.
+Release-to-assignment depends on how much of the old member's session timeout elapsed while the gate was
+closed. Neither assignment interval measures ungated rebalance latency.
 
 Read the source partition independently up to its captured end offset to confirm exactly the three input ids
 and offsets. Classify each id as processed if it has a finish, redelivered if the same offset starts again,
@@ -70,8 +79,8 @@ original process, and a tail untouched before recovery and processed once by the
 finish and effect each). Any second target start must belong to the replacement at the original offset.
 No extra rows, attempts or Kafka records. A well-observed mismatch fails. Missing checkpoint, termination
 or snapshot evidence, or inability to assess final recovery within 120 s of opening the subscription gate,
-is inconclusive, not loss. If complete trials show no predicted contrast between graceful and forced
-shutdown, report that as a null result, not a pass.
+is inconclusive, not loss. If complete trials show no predicted difference in redelivery for the early pair
+or in duplicate effects for the forced pair, report a null result for that contrast, not a pass.
 
 ## Runs and limits
 
@@ -83,12 +92,6 @@ hosted CI only, no paid services or models. Record revision, host/architecture, 
 settings and image digests. This is a standalone study, not a runner change.
 
 One partition and one owning consumer; the barriers widen specific windows and do not estimate how often
-those windows occur. No managed cloud, node loss, broker or database failure (including multi-broker failures),
-framework comparisons, `preStop`, cooperative-sticky, or exactly-once claims. Use only synthetic records and
-throwaway local credentials.
-
-### Later, not in this study
-
-- Pod eviction via node drain.
-- Liveness-probe kill during a long handler.
-- Container OOMKill during a handler.
+those windows occur. No managed cloud, node loss, drain eviction, liveness kills, OOMKills, broker or database
+failure (including multi-broker failures), framework comparisons, `preStop`, cooperative-sticky, or
+exactly-once claims. Use only synthetic records and throwaway local credentials.
