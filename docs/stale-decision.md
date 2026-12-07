@@ -44,7 +44,9 @@ Each case also checks that the redelivery happened: the same offset, delivery co
 workers, and no further delivery in the 4 s after both attempts finished.
 
 Of the three policies tested, only the epoch-checked write preserved `REVIEW` in both write orders, with the second
-delivery holding the newer database claim (epoch 2 against 1; the test checks this). That fence is the database
+delivery holding the newer database claim (epoch 2 against 1; the test checks this). The test also records every
+write: in both orders, the stale attempt's write with epoch 1 updated no row and the newer write with epoch 2 updated
+one, so the stale attempt was fenced out rather than merely losing the timing race. That fence is the database
 claim, not Kafka ownership: an attempt that paused *before* claiming and claimed after the other one would hold the
 newer epoch. Claiming as the first step after receiving the record keeps that window small, not closed.
 
