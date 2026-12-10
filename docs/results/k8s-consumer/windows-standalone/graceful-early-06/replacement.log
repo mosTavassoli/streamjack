@@ -1,0 +1,8 @@
+2026-12-06T16:42:06.823377043Z STUDY GATE_WAIT replacement
+2026-12-06T16:42:21.640586831Z STUDY SUBSCRIBE replacement fc4ec8ab-cdaa-4b49-9f67-4aad9b45f222 f5599d2757821246909f6c1a3107ab5affb2f6b11da0af16b3d040434f85c522
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+2026-12-06T16:42:22.269850824Z STUDY ASSIGNED [graceful_early_06-0]
+2026-12-06T16:42:22.320207958Z STUDY START tail 2 f451e1d0-f370-47e5-b18a-89dbe34bdfd7
+2026-12-06T16:42:37.333416935Z STUDY COMMIT_ACK 3

@@ -1,0 +1,60 @@
+{
+    "apiVersion": "v1",
+    "kind": "PersistentVolume",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"PersistentVolume\",\"metadata\":{\"annotations\":{},\"name\":\"study-ledger\"},\"spec\":{\"accessModes\":[\"ReadWriteOnce\"],\"capacity\":{\"storage\":\"1Gi\"},\"hostPath\":{\"path\":\"/var/local/study-ledger\",\"type\":\"DirectoryOrCreate\"},\"nodeAffinity\":{\"required\":{\"nodeSelectorTerms\":[{\"matchExpressions\":[{\"key\":\"study-role\",\"operator\":\"In\",\"values\":[\"data\"]}]}]}},\"persistentVolumeReclaimPolicy\":\"Retain\",\"storageClassName\":\"\"}}\n",
+            "pv.kubernetes.io/bound-by-controller": "yes"
+        },
+        "creationTimestamp": "2026-12-06T16:35:44Z",
+        "finalizers": [
+            "kubernetes.io/pv-protection"
+        ],
+        "name": "study-ledger",
+        "resourceVersion": "827",
+        "uid": "715b2000-4b2a-41d9-a493-97d0ff40042e"
+    },
+    "spec": {
+        "accessModes": [
+            "ReadWriteOnce"
+        ],
+        "capacity": {
+            "storage": "1Gi"
+        },
+        "claimRef": {
+            "apiVersion": "v1",
+            "kind": "PersistentVolumeClaim",
+            "name": "ledger",
+            "namespace": "myproject",
+            "resourceVersion": "822",
+            "uid": "fff2584c-9931-451b-addf-a1a7b6247401"
+        },
+        "hostPath": {
+            "path": "/var/local/study-ledger",
+            "type": "DirectoryOrCreate"
+        },
+        "nodeAffinity": {
+            "required": {
+                "nodeSelectorTerms": [
+                    {
+                        "matchExpressions": [
+                            {
+                                "key": "study-role",
+                                "operator": "In",
+                                "values": [
+                                    "data"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        "persistentVolumeReclaimPolicy": "Retain",
+        "volumeMode": "Filesystem"
+    },
+    "status": {
+        "lastPhaseTransitionTime": "2026-12-06T16:35:45Z",
+        "phase": "Bound"
+    }
+}

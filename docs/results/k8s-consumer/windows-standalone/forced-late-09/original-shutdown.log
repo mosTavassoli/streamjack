@@ -1,0 +1,1 @@
+failed to try resolving symlinks in path "/var/log/pods/myproject_forced-late-09-5c47f6c664-cjgkv_1787ff07-977e-400e-967a-9b201212f86f/consumer/0.log": lstat /var/log/pods/myproject_forced-late-09-5c47f6c664-cjgkv_1787ff07-977e-400e-967a-9b201212f86f/consumer/0.log: no such file or directory

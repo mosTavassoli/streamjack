@@ -1,0 +1,2 @@
+# Keep the emitted evidence byte-for-byte, including Windows line endings and log spacing.
+windows-*/** -text whitespace=cr-at-eol,-blank-at-eol

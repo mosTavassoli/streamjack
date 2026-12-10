@@ -1,0 +1,2 @@
+[F:\streamjack\k8s-consumer-fixture\target\tools\kubectl.exe, --kubeconfig, F:\streamjack\k8s-consumer-fixture\target\sj-k8s-24d51253.kubeconfig, -n, myproject, --request-timeout=25s, wait, pod/observer, --for=condition=Ready, --timeout=60s] (exit 1)
+error: timed out waiting for the condition on pods/observer

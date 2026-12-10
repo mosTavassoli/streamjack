@@ -1,0 +1,45 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 334B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21.0.13_9-jre@sha256:ca73b4d3961703d6d7830a4361f49ef0478f8f28b39defc07bb72f4cc7f834f6
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 493B 0.0s done
+#4 DONE 0.1s
+
+#5 [1/4] FROM docker.io/library/eclipse-temurin:21.0.13_9-jre@sha256:ca73b4d3961703d6d7830a4361f49ef0478f8f28b39defc07bb72f4cc7f834f6
+#5 resolve docker.io/library/eclipse-temurin:21.0.13_9-jre@sha256:ca73b4d3961703d6d7830a4361f49ef0478f8f28b39defc07bb72f4cc7f834f6
+#5 resolve docker.io/library/eclipse-temurin:21.0.13_9-jre@sha256:ca73b4d3961703d6d7830a4361f49ef0478f8f28b39defc07bb72f4cc7f834f6 0.1s done
+#5 DONE 0.1s
+
+#6 [2/4] WORKDIR /study
+#6 CACHED
+
+#7 [3/4] COPY fixture.jar .
+#7 CACHED
+
+#8 [4/4] COPY lib/ lib/
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers 0.0s done
+#9 exporting manifest sha256:0d10ce68cde68a6dd7d2951d2e8263e10484fa2655a961ffc04e39ac6c7b71d8 done
+#9 exporting config sha256:ee8120f61561fa8d02d970d04f5472ca00eecc0c580cc95105e8fb724d76ceab
+#9 exporting config sha256:ee8120f61561fa8d02d970d04f5472ca00eecc0c580cc95105e8fb724d76ceab done
+#9 exporting attestation manifest sha256:cc1da4a93bee8929fad651b92db74fa2c12c5feb50f616305330e8acd31fc643
+#9 exporting attestation manifest sha256:cc1da4a93bee8929fad651b92db74fa2c12c5feb50f616305330e8acd31fc643 0.2s done
+#9 exporting manifest list sha256:c691c14ddc63b69d2b82a792f93551ecad27897b039e040afe375f9103dac2e8
+#9 exporting manifest list sha256:c691c14ddc63b69d2b82a792f93551ecad27897b039e040afe375f9103dac2e8 0.1s done
+#9 naming to docker.io/library/streamjack-k8s-consumer:sj-k8s-2ce3eaa7 0.0s done
+#9 unpacking to docker.io/library/streamjack-k8s-consumer:sj-k8s-2ce3eaa7 0.0s done
+#9 DONE 0.4s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/9047jaqsuzkxlpix7gqmz1w4q

@@ -32,7 +32,7 @@ what happened, including deviations and limitations.
 |---|---|---|---|
 | Crash-tested follow-ups | [plan](follow-up-crash-plan.md) | [results](follow-up-crash-results.md) | [traces](results/follow-up-crash/) |
 | Dual writes vs transactional outbox under a forced crash | [plan](outbox-plan.md) | [Windows and Linux CI results](outbox-results.md) | [raw Windows reports](results/outbox/) |
-| Kafka consumers on Kubernetes under failure | [plan](k8s-consumer-plan.md) | not run | |
+| Kafka consumers on Kubernetes under failure | [plan](k8s-consumer-plan.md) | [Windows results; Linux not run](k8s-consumer-results.md) | [raw reports and logs](results/k8s-consumer/) |
 | Ordered-by-key processing across a crash (SmallRye) | [plan](ordered-key-crash-plan.md) | [results](ordered-key-crash-results.md) | [attempts](results/ordered-key-crash/) |
 | Poisoned order notes (v3) | [plan](benchmark-v3-plan.md) | [results](benchmark-v3-results.md) | [run summaries](../experiments/realistic-attacks-v3/) |
 | Defense levels with OpenAI models (v2) | [plan](benchmark-v2-plan.md) | [results](benchmark-v2-results.md) | [run summaries](../experiments/defense-levels-v2/) |

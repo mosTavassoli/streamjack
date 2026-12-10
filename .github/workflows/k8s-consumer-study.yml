@@ -1,0 +1,30 @@
+name: Kubernetes consumer shutdown study
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-kind-study:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21.0.13+9"
+          cache: maven
+      - name: Run 30 registered trials on a disposable kind cluster
+        run: mvn -B -ntp -f k8s-consumer-fixture/pom.xml -Pk8s-study verify
+      - name: Save per-trial evidence even if the study fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: k8s-consumer-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          path: k8s-consumer-fixture/target/study-report/
+          if-no-files-found: error

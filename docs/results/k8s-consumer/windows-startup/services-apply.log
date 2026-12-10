@@ -1,0 +1,8 @@
+[F:\streamjack\k8s-consumer-fixture\target\tools\kubectl.exe, --kubeconfig, F:\streamjack\k8s-consumer-fixture\target\sj-k8s-3d0cb448.kubeconfig, -n, myproject, --request-timeout=25s, apply, -f, F:\streamjack\k8s-consumer-fixture\target\study-report\sj-k8s-3d0cb448\services.yaml] (exit 1)
+persistentvolume/study-ledger created
+persistentvolumeclaim/ledger created
+service/ledger created
+deployment.apps/ledger created
+pod/observer created
+Error from server (BadRequest): error when creating "F:\\streamjack\\k8s-consumer-fixture\\target\\study-report\\sj-k8s-3d0cb448\\services.yaml": KafkaNodePool in version "v1" cannot be handled as a KafkaNodePool: strict decoding error: unknown field "spec.template.pod.nodeSelector"
+Error from server (BadRequest): error when creating "F:\\streamjack\\k8s-consumer-fixture\\target\\study-report\\sj-k8s-3d0cb448\\services.yaml": Kafka in version "v1" cannot be handled as a Kafka: strict decoding error: unknown field "spec.kafka.resources"
