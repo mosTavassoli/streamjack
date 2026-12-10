@@ -60,8 +60,9 @@ the saved app log contains SIGTERM and barrier-open markers, and pod status show
 consistent with a harness check-timing deviation: the stream may have delivered the last records after
 the check. The saved files do not establish when the live poll saw them. Run 1 was **not rescored**.
 The prospective fix (`9453d7d`) waits up to three seconds for the same runtime evidence without changing
-the verdict rules. Linux run 2 will be reported separately as a follow-up outside the registered 60 trials,
-without replacing run 1 or pooling the results.
+the verdict rules. [Linux run 2](k8s-consumer-plan.md#linux-follow-up-registration) will be
+reported separately as a follow-up outside the original 60 registered trials, without replacing run 1
+or pooling the results.
 
 The workflow used Ubuntu 24.04 amd64 (kernel `7.0.0-1018-aws`), Docker Engine `28.0.4`, and Temurin
 `21.0.13+9-LTS`. The fixture used kind `v0.33.0`, Kubernetes/kubectl `v1.37.0`, worker containerd `v2.3.4`,

@@ -95,3 +95,15 @@ One partition and one owning consumer; the barriers widen specific windows and d
 those windows occur. No managed cloud, node loss, drain eviction, liveness kills, OOMKills, broker or database
 failure (including multi-broker failures), framework comparisons, `preStop`, cooperative-sticky, or
 exactly-once claims. Use only synthetic records and throwaway local credentials.
+
+## Linux follow-up registration
+
+Added on 2026-12-10, after [Linux run 1](k8s-consumer-results.md#linux-ci) and before run 2. Run 1 had a harness
+check-timing deviation: its live journal check could miss required runtime markers that arrived later.
+Run 2 will use fixture revision `33253f5`, which includes the bounded-wait fix (`9453d7d`) and its
+compiler-warning fix. The results will record the exact pushed commit SHA used by the workflow.
+
+Run ten trials per case on Ubuntu with kind via the [same GitHub Actions workflow](../.github/workflows/k8s-consumer-study.yml).
+Keep the same cases, predictions, verdict rules and 10/10 confirmation threshold per row. Publish
+every attempt separately from run 1, with no replacements and no pooling with the original 60
+registered trials. Run 1 will not be rescored.
