@@ -40,7 +40,7 @@ for builds, digests, pod status and events, worker journals, and consumer logs.
 ## Linux CI
 
 Not run. The [manual GitHub Actions workflow](../.github/workflows/k8s-consumer-study.yml) is ready to run
-ten trials per case on Ubuntu with kind and upload all evidence. It has not been pushed or dispatched.
+ten trials per case on Ubuntu with kind and upload all evidence. It has not been dispatched yet.
 
 ## What was measured
 
