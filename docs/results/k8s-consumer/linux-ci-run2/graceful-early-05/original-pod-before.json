@@ -1,0 +1,193 @@
+{
+  "apiVersion" : "v1",
+  "kind" : "Pod",
+  "metadata" : {
+    "creationTimestamp" : "2026-12-10T17:36:53Z",
+    "finalizers" : [ "streamjack.dev/capture-exit" ],
+    "generateName" : "graceful-early-05-7fcc8b6b5f-",
+    "generation" : 1,
+    "labels" : {
+      "app" : "graceful-early-05",
+      "pod-template-hash" : "7fcc8b6b5f",
+      "study-generation" : "original"
+    },
+    "name" : "graceful-early-05-7fcc8b6b5f-46nw9",
+    "namespace" : "myproject",
+    "ownerReferences" : [ {
+      "apiVersion" : "apps/v1",
+      "blockOwnerDeletion" : true,
+      "controller" : true,
+      "kind" : "ReplicaSet",
+      "name" : "graceful-early-05-7fcc8b6b5f",
+      "uid" : "387dde0c-7ff0-4d49-aa5b-8923d5fb8f08"
+    } ],
+    "resourceVersion" : "1613",
+    "uid" : "d9a4a62f-b847-47c3-8e1a-3c8d099d5600"
+  },
+  "spec" : {
+    "containers" : [ {
+      "args" : [ "consumer" ],
+      "env" : [ {
+        "name" : "ROLE",
+        "valueFrom" : {
+          "fieldRef" : {
+            "apiVersion" : "v1",
+            "fieldPath" : "metadata.labels['study-generation']"
+          }
+        }
+      }, {
+        "name" : "POD_UID",
+        "valueFrom" : {
+          "fieldRef" : {
+            "apiVersion" : "v1",
+            "fieldPath" : "metadata.uid"
+          }
+        }
+      }, {
+        "name" : "TRIAL",
+        "value" : "graceful_early_05"
+      } ],
+      "image" : "streamjack-k8s-consumer:sj-k8s-3132d31f",
+      "imagePullPolicy" : "Never",
+      "name" : "consumer",
+      "resources" : { },
+      "terminationMessagePath" : "/dev/termination-log",
+      "terminationMessagePolicy" : "File",
+      "volumeMounts" : [ {
+        "mountPath" : "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name" : "kube-api-access-g67fm",
+        "readOnly" : true
+      } ]
+    } ],
+    "dnsPolicy" : "ClusterFirst",
+    "enableServiceLinks" : true,
+    "nodeName" : "sj-k8s-3132d31f-worker",
+    "nodeSelector" : {
+      "study-role" : "consumer"
+    },
+    "preemptionPolicy" : "PreemptLowerPriority",
+    "priority" : 0,
+    "restartPolicy" : "Always",
+    "schedulerName" : "default-scheduler",
+    "securityContext" : { },
+    "serviceAccount" : "default",
+    "serviceAccountName" : "default",
+    "terminationGracePeriodSeconds" : 45,
+    "tolerations" : [ {
+      "effect" : "NoExecute",
+      "key" : "node.kubernetes.io/not-ready",
+      "operator" : "Exists",
+      "tolerationSeconds" : 300
+    }, {
+      "effect" : "NoExecute",
+      "key" : "node.kubernetes.io/unreachable",
+      "operator" : "Exists",
+      "tolerationSeconds" : 300
+    } ],
+    "volumes" : [ {
+      "name" : "kube-api-access-g67fm",
+      "projected" : {
+        "defaultMode" : 420,
+        "sources" : [ {
+          "serviceAccountToken" : {
+            "expirationSeconds" : 3607,
+            "path" : "token"
+          }
+        }, {
+          "configMap" : {
+            "items" : [ {
+              "key" : "ca.crt",
+              "path" : "ca.crt"
+            } ],
+            "name" : "kube-root-ca.crt"
+          }
+        }, {
+          "downwardAPI" : {
+            "items" : [ {
+              "fieldRef" : {
+                "apiVersion" : "v1",
+                "fieldPath" : "metadata.namespace"
+              },
+              "path" : "namespace"
+            } ]
+          }
+        } ]
+      }
+    } ]
+  },
+  "status" : {
+    "conditions" : [ {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T17:36:53Z",
+      "observedGeneration" : 1,
+      "status" : "True",
+      "type" : "PodReadyToStartContainers"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T17:36:53Z",
+      "observedGeneration" : 1,
+      "status" : "True",
+      "type" : "Initialized"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T17:36:53Z",
+      "observedGeneration" : 1,
+      "status" : "True",
+      "type" : "Ready"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T17:36:53Z",
+      "observedGeneration" : 1,
+      "status" : "True",
+      "type" : "ContainersReady"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T17:36:53Z",
+      "observedGeneration" : 1,
+      "status" : "True",
+      "type" : "PodScheduled"
+    } ],
+    "containerStatuses" : [ {
+      "containerID" : "containerd://c68361ed7d839c9457ff8db0ac8e1f7675655bf6a509165e656faabc2f1a1174",
+      "image" : "docker.io/library/streamjack-k8s-consumer:sj-k8s-3132d31f",
+      "imageID" : "docker.io/library/import-2026-12-10@sha256:6a8781ded967b52ec967d2c6508b5bc33e0e0f1e1d792421267407103c35c296",
+      "lastState" : { },
+      "name" : "consumer",
+      "ready" : true,
+      "resources" : { },
+      "restartCount" : 0,
+      "started" : true,
+      "state" : {
+        "running" : {
+          "startedAt" : "2026-12-10T17:36:53Z"
+        }
+      },
+      "user" : {
+        "linux" : {
+          "gid" : 0,
+          "supplementalGroups" : [ 0 ],
+          "uid" : 0
+        }
+      },
+      "volumeMounts" : [ {
+        "mountPath" : "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name" : "kube-api-access-g67fm",
+        "readOnly" : true,
+        "recursiveReadOnly" : "Disabled"
+      } ]
+    } ],
+    "hostIP" : "172.18.0.4",
+    "hostIPs" : [ {
+      "ip" : "172.18.0.4"
+    } ],
+    "observedGeneration" : 1,
+    "phase" : "Running",
+    "podIP" : "10.244.2.10",
+    "podIPs" : [ {
+      "ip" : "10.244.2.10"
+    } ],
+    "qosClass" : "BestEffort",
+    "resources" : { },
+    "startTime" : "2026-12-10T17:36:53Z"
+  }
+}

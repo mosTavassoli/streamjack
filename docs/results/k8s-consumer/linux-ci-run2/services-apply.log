@@ -1,0 +1,6 @@
+kafkanodepool.kafka.strimzi.io/combined created
+kafka.kafka.strimzi.io/study created
+persistentvolume/study-ledger created
+persistentvolumeclaim/ledger created
+service/ledger created
+deployment.apps/ledger created

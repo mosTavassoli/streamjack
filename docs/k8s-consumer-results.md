@@ -39,6 +39,8 @@ for builds, digests, pod status and events, worker journals, and consumer logs.
 
 ## Linux CI
 
+### Linux run 1
+
 [Run 1](https://github.com/mosTavassoli/streamjack/actions/runs/48592207063) ran all 30 registered Linux trials
 on 10 December 2026 at revision `1605bc5`, ten per case with no replacements. All 30 sets of SQL and Kafka
 snapshots matched the predictions. The workflow was non-green as designed because not every trial passed.
@@ -69,6 +71,45 @@ The workflow used Ubuntu 24.04 amd64 (kernel `7.0.0-1018-aws`), Docker Engine `2
 Strimzi `1.3.1`, broker and Kafka client `4.3.2`, PostgreSQL `17.12-alpine`, and JDBC `42.7.13`.
 See the raw [Markdown](results/k8s-consumer/linux-ci-run1/report.md),
 [JSON](results/k8s-consumer/linux-ci-run1/report.json), and [per-trial artifacts](results/k8s-consumer/linux-ci-run1/)
+for the recorded builds, pins, and evidence.
+
+### Linux run 2
+
+[Run 2](https://github.com/mosTavassoli/streamjack/actions/runs/48605130660) completed successfully on
+10 December 2026 at revision `53a779e45dfdfb55694ce453fa381183f8f3add7`. It ran all 30 trials in the
+[registered follow-up](k8s-consumer-plan.md#linux-follow-up-registration), ten per case with no replacements.
+These results are separate from the original 60 trials; run 1 was not rescored.
+
+| Case | Expected barrier → exit → recovery | Observed tuples | Pass | Fail | Inconclusive |
+|---|---|---|---:|---:|---:|
+| A: graceful rollout, early | `(1, 0, 0, 1)` → `(1, 1, 1, 2)` → `(1, 1, 1, 3)` | Exact in 10/10 | 10 | 0 | 0 |
+| B: forced rollout, early | `(1, 0, 0, 1)` → `(1, 0, 0, 1)` → `(2, 1, 1, 3)` | Exact in 10/10 | 10 | 0 | 0 |
+| B: forced rollout, late | `(1, 0, 1, 1)` → `(1, 0, 1, 1)` → `(2, 1, 2, 3)` | Exact in 10/10 | 10 | 0 | 0 |
+
+All trials had the required application markers; all 20 forced trials recorded the runtime stop, timeout,
+and kill for the exact old container ID. The early comparison observed target redelivery in **0/10 graceful**
+versus **10/10 forced** trials. The forced comparison observed duplicate target effects in **0/10 early**
+versus **10/10 late** trials. Every independent source read found exactly three records. No record met the
+definition of lost to the group, and no primer or tail was redelivered or duplicated.
+
+All three rows met the follow-up's 10/10 confirmation rule, supporting both predicted contrasts at the chosen
+checkpoints in this kind setup with one broker, one partition, and one owning consumer. This does not estimate
+how often production failures hit those checkpoints or establish a delivery guarantee. The [limits](#limits)
+still apply.
+
+Observer-clock ranges in seconds:
+
+| Case | Trigger → replacement assignment | Gate release → assignment | Gate release → first recovery start |
+|---|---:|---:|---:|
+| Graceful early | 16.410–16.632 | 0.650–0.725 | 0.696–0.780 |
+| Forced early | 9.577–9.731 | 6.759–7.005 | 6.803–7.052 |
+| Forced late | 10.556–10.739 | 7.771–8.001 | 7.818–8.056 |
+
+The workflow used Ubuntu 24.04 amd64 (kernel `7.0.0-1020-azure`, different from run 1), Docker Engine `28.0.4`,
+and Temurin `21.0.13+9-LTS`. The fixture used kind `v0.33.0`, Kubernetes/kubectl `v1.37.0`, worker containerd
+`v2.3.4`, Strimzi `1.3.1`, broker and Kafka client `4.3.2`, PostgreSQL `17.12-alpine`, and JDBC `42.7.13`.
+See the raw [Markdown](results/k8s-consumer/linux-ci-run2/report.md),
+[JSON](results/k8s-consumer/linux-ci-run2/report.json), and [per-trial artifacts](results/k8s-consumer/linux-ci-run2/)
 for the recorded builds, pins, and evidence.
 
 ## What was measured

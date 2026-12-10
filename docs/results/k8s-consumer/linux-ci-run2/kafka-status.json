@@ -1,0 +1,95 @@
+{
+    "apiVersion": "kafka.strimzi.io/v1",
+    "kind": "Kafka",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"kafka.strimzi.io/v1\",\"kind\":\"Kafka\",\"metadata\":{\"annotations\":{},\"name\":\"study\",\"namespace\":\"myproject\"},\"spec\":{\"kafka\":{\"config\":{\"auto.create.topics.enable\":false,\"default.replication.factor\":1,\"group.initial.rebalance.delay.ms\":0,\"min.insync.replicas\":1,\"offsets.topic.replication.factor\":1,\"transaction.state.log.min.isr\":1,\"transaction.state.log.replication.factor\":1},\"image\":\"quay.io/strimzi/kafka:1.3.1-kafka-4.3.2@sha256:bc23e15a057a5e26e19b10eaa5be4d727b2483a1fe63f9645dcbeca4116d1013\",\"jvmOptions\":{\"-Xms\":\"256m\",\"-Xmx\":\"384m\"},\"listeners\":[{\"name\":\"plain\",\"port\":9092,\"tls\":false,\"type\":\"internal\"}],\"version\":\"4.3.2\"}}}\n"
+        },
+        "creationTimestamp": "2026-12-10T17:32:41Z",
+        "generation": 1,
+        "name": "study",
+        "namespace": "myproject",
+        "resourceVersion": "879",
+        "uid": "ac144675-2987-480a-94fb-0f5fc9e69505"
+    },
+    "spec": {
+        "kafka": {
+            "config": {
+                "auto.create.topics.enable": false,
+                "default.replication.factor": 1,
+                "group.initial.rebalance.delay.ms": 0,
+                "min.insync.replicas": 1,
+                "offsets.topic.replication.factor": 1,
+                "transaction.state.log.min.isr": 1,
+                "transaction.state.log.replication.factor": 1
+            },
+            "image": "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2@sha256:bc23e15a057a5e26e19b10eaa5be4d727b2483a1fe63f9645dcbeca4116d1013",
+            "jvmOptions": {
+                "-Xms": "256m",
+                "-Xmx": "384m"
+            },
+            "listeners": [
+                {
+                    "name": "plain",
+                    "port": 9092,
+                    "tls": false,
+                    "type": "internal"
+                }
+            ],
+            "version": "4.3.2"
+        }
+    },
+    "status": {
+        "clusterId": "kSwp7OLVS5OrBoZ7A7FD4A",
+        "clusterSecurity": {
+            "authentication": {
+                "type": "strimzi-mtls"
+            },
+            "encryption": {
+                "type": "strimzi-tls"
+            }
+        },
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-10T17:32:52.637045108Z",
+                "message": "A Kafka cluster with a single broker node and ephemeral storage will lose topic messages after any restart or rolling update.",
+                "reason": "KafkaStorage",
+                "status": "True",
+                "type": "Warning"
+            },
+            {
+                "lastTransitionTime": "2026-12-10T17:32:52.686392616Z",
+                "message": "A Kafka cluster with a single controller node and ephemeral storage will lose data after any restart or rolling update.",
+                "reason": "KafkaStorage",
+                "status": "True",
+                "type": "Warning"
+            },
+            {
+                "lastTransitionTime": "2026-12-10T17:33:22.445650054Z",
+                "status": "True",
+                "type": "Ready"
+            }
+        ],
+        "kafkaMetadataVersion": "4.3-IV0",
+        "kafkaNodePools": [
+            {
+                "name": "combined"
+            }
+        ],
+        "kafkaVersion": "4.3.2",
+        "listeners": [
+            {
+                "addresses": [
+                    {
+                        "host": "study-kafka-bootstrap.myproject.svc",
+                        "port": 9092
+                    }
+                ],
+                "bootstrapServers": "study-kafka-bootstrap.myproject.svc:9092",
+                "name": "plain"
+            }
+        ],
+        "observedGeneration": 1,
+        "operatorLastSuccessfulVersion": "1.3.1"
+    }
+}

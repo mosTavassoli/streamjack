@@ -1,0 +1,11 @@
+2026-12-10T17:46:20.731707325Z STUDY GATE_WAIT replacement
+2026-12-10T17:46:22.268950301Z STUDY SUBSCRIBE replacement 2ebcbd1f-a81f-4e84-8ffe-5fd2387521e5 557d9f89949dcd53f37806012c0cf7a1ddfc412785857a2e8b02d49e1fb7be16
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+2026-12-10T17:46:29.030714457Z STUDY ASSIGNED [forced_early_05-0]
+2026-12-10T17:46:29.075214111Z STUDY START target 1 47309bfd-a12b-46c7-a544-856f3d90f1a7
+2026-12-10T17:46:44.082514461Z STUDY COMMIT_ACK 2
+2026-12-10T17:46:44.084298130Z STUDY START tail 2 cefcaa6c-5420-45cb-8d1b-55da67d43f85
+context deadline exceeded (Client.Timeout or context cancellation while reading body)
+error: context deadline exceeded (Client.Timeout or context cancellation while reading body)

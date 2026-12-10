@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: observer
+spec:
+  nodeSelector:
+    study-role: data
+  restartPolicy: Never
+  containers:
+    - name: observer
+      image: streamjack-k8s-consumer:sj-k8s-3132d31f
+      imagePullPolicy: Never
+      args: [observer]
+      ports:
+        - containerPort: 8080
