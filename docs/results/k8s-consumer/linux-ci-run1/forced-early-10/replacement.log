@@ -1,0 +1,11 @@
+2026-12-10T16:43:43.533118803Z STUDY GATE_WAIT replacement
+2026-12-10T16:43:45.258763119Z STUDY SUBSCRIBE replacement 66225431-6b82-494d-979d-33625471b7e0 3ce5a3b26cb27a9d02854219b1acb865f532fec62fc464d0f222b585c89592f7
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+2026-12-10T16:43:52.333768171Z STUDY ASSIGNED [forced_early_10-0]
+2026-12-10T16:43:52.362122939Z STUDY START target 1 959d6342-c26f-4906-b89b-0ff3165b2371
+2026-12-10T16:44:07.368722578Z STUDY COMMIT_ACK 2
+2026-12-10T16:44:07.370016141Z STUDY START tail 2 18dd4a34-bf05-480b-a876-2d8bab38d066
+net/http: request canceled (Client.Timeout or context cancellation while reading body)
+error: net/http: request canceled (Client.Timeout or context cancellation while reading body)

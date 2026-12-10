@@ -39,8 +39,36 @@ for builds, digests, pod status and events, worker journals, and consumer logs.
 
 ## Linux CI
 
-Not run. The [manual GitHub Actions workflow](../.github/workflows/k8s-consumer-study.yml) is ready to run
-ten trials per case on Ubuntu with kind and upload all evidence. It has not been dispatched yet.
+[Run 1](https://github.com/mosTavassoli/streamjack/actions/runs/48592207063) ran all 30 registered Linux trials
+on 10 December 2026 at revision `1605bc5`, ten per case with no replacements. All 30 sets of SQL and Kafka
+snapshots matched the predictions. The workflow was non-green as designed because not every trial passed.
+
+| Case | Expected barrier → exit → recovery | Observed tuples | Pass | Fail | Inconclusive |
+|---|---|---|---:|---:|---:|
+| A: graceful rollout, early | `(1, 0, 0, 1)` → `(1, 1, 1, 2)` → `(1, 1, 1, 3)` | Exact in 10/10 | 10 | 0 | 0 |
+| B: forced rollout, early | `(1, 0, 0, 1)` → `(1, 0, 0, 1)` → `(2, 1, 1, 3)` | Exact in 10/10 | 3 | 0 | 7 |
+| B: forced rollout, late | `(1, 0, 1, 1)` → `(1, 0, 1, 1)` → `(2, 1, 2, 3)` | Exact in 10/10 | 4 | 0 | 6 |
+
+Graceful early met the registered 10/10 Linux threshold: at this checkpoint, the old consumer finished and
+committed the target and the replacement did not redeliver it. This confirms only that row in this setup,
+not either forced row, the shutdown-mode or checkpoint contrasts, or a general delivery guarantee.
+
+All 13 inconclusive trials recorded missing shutdown evidence: the harness had no runtime termination
+records when it checked. It read the live journal once after observing exit and checking the app markers.
+In all 13, the saved journal contains the required stop, timeout and kill for the exact old container ID;
+the saved app log contains SIGTERM and barrier-open markers, and pod status shows exit 137. This is
+consistent with a harness check-timing deviation: the stream may have delivered the last records after
+the check. The saved files do not establish when the live poll saw them. Run 1 was **not rescored**.
+The prospective fix (`9453d7d`) waits up to three seconds for the same runtime evidence without changing
+the verdict rules. Linux run 2 will be reported separately as a follow-up outside the registered 60 trials,
+without replacing run 1 or pooling the results.
+
+The workflow used Ubuntu 24.04 amd64 (kernel `7.0.0-1018-aws`), Docker Engine `28.0.4`, and Temurin
+`21.0.13+9-LTS`. The fixture used kind `v0.33.0`, Kubernetes/kubectl `v1.37.0`, worker containerd `v2.3.4`,
+Strimzi `1.3.1`, broker and Kafka client `4.3.2`, PostgreSQL `17.12-alpine`, and JDBC `42.7.13`.
+See the raw [Markdown](results/k8s-consumer/linux-ci-run1/report.md),
+[JSON](results/k8s-consumer/linux-ci-run1/report.json), and [per-trial artifacts](results/k8s-consumer/linux-ci-run1/)
+for the recorded builds, pins, and evidence.
 
 ## What was measured
 
@@ -95,7 +123,7 @@ report locations.
   This is a harness capture gap, not an observed Kafka tuple mismatch. The prospective fix (`d804e03`) streams
   the original CRI log from an open file descriptor before rollout. A file-unlink smoke check in the pinned node
   image retained the final markers. The fix changes no verdict rule and was not used to rerun or rescore the
-  Windows trials; full Linux validation remains open.
+  Windows trials. Linux run 1 used this fix.
 
 ## Limits
 

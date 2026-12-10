@@ -1,0 +1,1272 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T16:25:29Z",
+                "generateName": "ledger-57f9b6d5df-",
+                "generation": 1,
+                "labels": {
+                    "app": "ledger",
+                    "pod-template-hash": "57f9b6d5df"
+                },
+                "name": "ledger-57f9b6d5df-mbgvj",
+                "namespace": "myproject",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "ledger-57f9b6d5df",
+                        "uid": "270b73eb-dbd3-4b42-93fb-b0e0deab6267"
+                    }
+                ],
+                "resourceVersion": "793",
+                "uid": "e7293fba-f7da-47fb-9969-631b450a83a0"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "POSTGRES_PASSWORD",
+                                "value": "synthetic-study-only"
+                            }
+                        ],
+                        "image": "postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+                        "imagePullPolicy": "IfNotPresent",
+                        "name": "postgres",
+                        "readinessProbe": {
+                            "exec": {
+                                "command": [
+                                    "pg_isready",
+                                    "-h",
+                                    "127.0.0.1"
+                                ]
+                            },
+                            "failureThreshold": 3,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/postgresql/data",
+                                "name": "ledger"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-lq6n9",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "sj-k8s-dc9f7f14-worker2",
+                "nodeSelector": {
+                    "study-role": "data"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "ledger",
+                        "persistentVolumeClaim": {
+                            "claimName": "ledger"
+                        }
+                    },
+                    {
+                        "name": "kube-api-access-lq6n9",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:29Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:29Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:43Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:43Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:29Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://a72f642faa6d795a8b8e3ae40065e4d86f76001e21015f32fe2e49f3aa1d2082",
+                        "image": "sha256:fa7e2700e906190f900a3c9d47e87f9032cfa38b60d9ac25129a357f85c2da8c",
+                        "imageID": "docker.io/library/postgres@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
+                        "lastState": {},
+                        "name": "postgres",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-12-10T16:25:32Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0,
+                                    1,
+                                    2,
+                                    3,
+                                    4,
+                                    6,
+                                    10,
+                                    11,
+                                    20,
+                                    26,
+                                    27
+                                ],
+                                "uid": 0
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/postgresql/data",
+                                "name": "ledger"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-lq6n9",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.18.0.3",
+                "hostIPs": [
+                    {
+                        "ip": "172.18.0.3"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.244.2.3",
+                "podIPs": [
+                    {
+                        "ip": "10.244.2.3"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "resources": {},
+                "startTime": "2026-12-10T16:25:29Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"name\":\"observer\",\"namespace\":\"myproject\"},\"spec\":{\"containers\":[{\"args\":[\"observer\"],\"image\":\"streamjack-k8s-consumer:sj-k8s-dc9f7f14\",\"imagePullPolicy\":\"Never\",\"name\":\"observer\",\"ports\":[{\"containerPort\":8080}]}],\"nodeSelector\":{\"study-role\":\"data\"},\"restartPolicy\":\"Never\"}}\n"
+                },
+                "creationTimestamp": "2026-12-10T16:26:10Z",
+                "generation": 1,
+                "name": "observer",
+                "namespace": "myproject",
+                "resourceVersion": "880",
+                "uid": "37b58968-9720-4e1b-8e3c-0ff0d9591c0f"
+            },
+            "spec": {
+                "containers": [
+                    {
+                        "args": [
+                            "observer"
+                        ],
+                        "image": "streamjack-k8s-consumer:sj-k8s-dc9f7f14",
+                        "imagePullPolicy": "Never",
+                        "name": "observer",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "resources": {},
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-clrlf",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "sj-k8s-dc9f7f14-worker2",
+                "nodeSelector": {
+                    "study-role": "data"
+                },
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Never",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "default",
+                "serviceAccountName": "default",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "kube-api-access-clrlf",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3607,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "status": {
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:10Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:10Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:10Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:10Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:10Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "containerID": "containerd://92515117e78c14c48a2659f7906b8ddd426123c40d3f002770a63232ea5948e5",
+                        "image": "docker.io/library/streamjack-k8s-consumer:sj-k8s-dc9f7f14",
+                        "imageID": "docker.io/library/import-2026-12-10@sha256:75a5f163aa424bbce5c4d78a251513e9fefc039a2f1462a3adb976bed37a5aae",
+                        "lastState": {},
+                        "name": "observer",
+                        "ready": true,
+                        "resources": {},
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-12-10T16:26:10Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0
+                                ],
+                                "uid": 0
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access-clrlf",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.18.0.3",
+                "hostIPs": [
+                    {
+                        "ip": "172.18.0.3"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.244.2.5",
+                "podIPs": [
+                    {
+                        "ip": "10.244.2.5"
+                    }
+                ],
+                "qosClass": "BestEffort",
+                "resources": {},
+                "startTime": "2026-12-10T16:26:10Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-10T16:25:17Z",
+                "generateName": "strimzi-cluster-operator-df6c4d86b-",
+                "generation": 1,
+                "labels": {
+                    "name": "strimzi-cluster-operator",
+                    "pod-template-hash": "df6c4d86b",
+                    "strimzi.io/kind": "cluster-operator"
+                },
+                "name": "strimzi-cluster-operator-df6c4d86b-h45g2",
+                "namespace": "myproject",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "apps/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "ReplicaSet",
+                        "name": "strimzi-cluster-operator-df6c4d86b",
+                        "uid": "e31a797f-00dd-4b31-a4b3-6669ebeec592"
+                    }
+                ],
+                "resourceVersion": "846",
+                "uid": "d5f5a0d1-4cff-4469-9645-85cb630012a2"
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "args": [
+                            "/opt/strimzi/bin/cluster_operator_run.sh"
+                        ],
+                        "env": [
+                            {
+                                "name": "STRIMZI_NAMESPACE",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "STRIMZI_FULL_RECONCILIATION_INTERVAL_MS",
+                                "value": "120000"
+                            },
+                            {
+                                "name": "STRIMZI_OPERATION_TIMEOUT_MS",
+                                "value": "300000"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_KAFKA_EXPORTER_IMAGE",
+                                "value": "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_CRUISE_CONTROL_IMAGE",
+                                "value": "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2"
+                            },
+                            {
+                                "name": "STRIMZI_KAFKA_IMAGES",
+                                "value": "4.2.0=quay.io/strimzi/kafka:1.3.1-kafka-4.2.0\n4.2.1=quay.io/strimzi/kafka:1.3.1-kafka-4.2.1\n4.2.2=quay.io/strimzi/kafka:1.3.1-kafka-4.2.2\n4.3.0=quay.io/strimzi/kafka:1.3.1-kafka-4.3.0\n4.3.1=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1\n4.3.2=quay.io/strimzi/kafka:1.3.1-kafka-4.3.2\n"
+                            },
+                            {
+                                "name": "STRIMZI_KAFKA_CONNECT_IMAGES",
+                                "value": "4.2.0=quay.io/strimzi/kafka:1.3.1-kafka-4.2.0\n4.2.1=quay.io/strimzi/kafka:1.3.1-kafka-4.2.1\n4.2.2=quay.io/strimzi/kafka:1.3.1-kafka-4.2.2\n4.3.0=quay.io/strimzi/kafka:1.3.1-kafka-4.3.0\n4.3.1=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1\n4.3.2=quay.io/strimzi/kafka:1.3.1-kafka-4.3.2\n"
+                            },
+                            {
+                                "name": "STRIMZI_KAFKA_MIRROR_MAKER_2_IMAGES",
+                                "value": "4.2.0=quay.io/strimzi/kafka:1.3.1-kafka-4.2.0\n4.2.1=quay.io/strimzi/kafka:1.3.1-kafka-4.2.1\n4.2.2=quay.io/strimzi/kafka:1.3.1-kafka-4.2.2\n4.3.0=quay.io/strimzi/kafka:1.3.1-kafka-4.3.0\n4.3.1=quay.io/strimzi/kafka:1.3.1-kafka-4.3.1\n4.3.2=quay.io/strimzi/kafka:1.3.1-kafka-4.3.2\n"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_TOPIC_OPERATOR_IMAGE",
+                                "value": "quay.io/strimzi/operator:1.3.1"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_USER_OPERATOR_IMAGE",
+                                "value": "quay.io/strimzi/operator:1.3.1"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_KAFKA_INIT_IMAGE",
+                                "value": "quay.io/strimzi/operator:1.3.1"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_KAFKA_BRIDGE_IMAGE",
+                                "value": "quay.io/strimzi/kafka-bridge:1.2.1"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_BUILDAH_IMAGE",
+                                "value": "quay.io/strimzi/buildah:1.3.1"
+                            },
+                            {
+                                "name": "STRIMZI_DEFAULT_MAVEN_BUILDER",
+                                "value": "quay.io/strimzi/maven-builder:1.3.1"
+                            },
+                            {
+                                "name": "STRIMZI_OPERATOR_NAMESPACE",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "STRIMZI_FEATURE_GATES"
+                            },
+                            {
+                                "name": "STRIMZI_LEADER_ELECTION_ENABLED",
+                                "value": "true"
+                            },
+                            {
+                                "name": "STRIMZI_LEADER_ELECTION_LEASE_NAME",
+                                "value": "strimzi-cluster-operator"
+                            },
+                            {
+                                "name": "STRIMZI_LEADER_ELECTION_LEASE_NAMESPACE",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.namespace"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "STRIMZI_LEADER_ELECTION_IDENTITY",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.name"
+                                    }
+                                }
+                            }
+                        ],
+                        "image": "quay.io/strimzi/operator:1.3.1@sha256:55460ee268f7c7108badb50421fcb215cadd2182406c288c4a939744107a7926",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/healthy",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 30,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "strimzi-cluster-operator",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "name": "http",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/ready",
+                                "port": "http",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 30,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "384Mi"
+                            },
+                            "requests": {
+                                "cpu": "200m",
+                                "memory": "384Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsNonRoot": true,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "strimzi-tmp"
+                            },
+                            {
+                                "mountPath": "/opt/strimzi/custom-config/",
+                                "name": "co-config-volume"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "nodeName": "sj-k8s-dc9f7f14-worker2",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "strimzi-cluster-operator",
+                "serviceAccountName": "strimzi-cluster-operator",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "name": "kube-api-access",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "emptyDir": {
+                            "medium": "Memory",
+                            "sizeLimit": "1Mi"
+                        },
+                        "name": "strimzi-tmp"
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "strimzi-cluster-operator"
+                        },
+                        "name": "co-config-volume"
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "cpu": "200m",
+                    "memory": "384Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:22Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:22Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:02Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:02Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:22Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "cpu": "200m",
+                            "memory": "384Mi"
+                        },
+                        "containerID": "containerd://6dca579d002ba960b5135c284090e3a9566e915125a610afad2fc1b2ffcb17e0",
+                        "image": "sha256:36c6bb114cb90b65fe6943d7e51b26a8d56922e4f14ffaf27f26455dccab7988",
+                        "imageID": "quay.io/strimzi/operator@sha256:55460ee268f7c7108badb50421fcb215cadd2182406c288c4a939744107a7926",
+                        "lastState": {},
+                        "name": "strimzi-cluster-operator",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "384Mi"
+                            },
+                            "requests": {
+                                "cpu": "200m",
+                                "memory": "384Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-12-10T16:25:29Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0
+                                ],
+                                "uid": 1001
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "strimzi-tmp"
+                            },
+                            {
+                                "mountPath": "/opt/strimzi/custom-config/",
+                                "name": "co-config-volume"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.18.0.3",
+                "hostIPs": [
+                    {
+                        "ip": "172.18.0.3"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.244.2.2",
+                "podIPs": [
+                    {
+                        "ip": "10.244.2.2"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "cpu": "1",
+                        "memory": "384Mi"
+                    },
+                    "requests": {
+                        "cpu": "181m",
+                        "memory": "384Mi"
+                    }
+                },
+                "startTime": "2026-12-10T16:25:22Z"
+            }
+        },
+        {
+            "apiVersion": "v1",
+            "kind": "Pod",
+            "metadata": {
+                "annotations": {
+                    "strimzi.io/clients-ca-cert-generation": "0",
+                    "strimzi.io/cluster-ca-cert-generation": "0",
+                    "strimzi.io/cluster-ca-key-generation": "0",
+                    "strimzi.io/configuration-hash": "0edb5c98",
+                    "strimzi.io/kafka-version": "4.3.2",
+                    "strimzi.io/resource-revision": "098e12ce",
+                    "strimzi.io/revision": "ed3003b5",
+                    "strimzi.io/server-cert-hash": "ab093fe09c46acf9e25ba6c39001c8a89240fbe4"
+                },
+                "creationTimestamp": "2026-12-10T16:25:39Z",
+                "generation": 1,
+                "labels": {
+                    "app.kubernetes.io/instance": "study",
+                    "app.kubernetes.io/managed-by": "strimzi-cluster-operator",
+                    "app.kubernetes.io/name": "kafka",
+                    "app.kubernetes.io/part-of": "strimzi-study",
+                    "strimzi.io/broker-role": "true",
+                    "strimzi.io/cluster": "study",
+                    "strimzi.io/component-type": "kafka",
+                    "strimzi.io/controller": "strimzipodset",
+                    "strimzi.io/controller-name": "study-combined",
+                    "strimzi.io/controller-role": "true",
+                    "strimzi.io/kind": "Kafka",
+                    "strimzi.io/name": "study-kafka",
+                    "strimzi.io/pod-name": "study-combined-0",
+                    "strimzi.io/pool-name": "combined"
+                },
+                "name": "study-combined-0",
+                "namespace": "myproject",
+                "ownerReferences": [
+                    {
+                        "apiVersion": "core.strimzi.io/v1",
+                        "blockOwnerDeletion": true,
+                        "controller": true,
+                        "kind": "StrimziPodSet",
+                        "name": "study-combined",
+                        "uid": "9c458476-6047-489b-98ab-fe82bca11d3f"
+                    }
+                ],
+                "resourceVersion": "857",
+                "uid": "bdef24d5-cc9c-4a02-ac4d-9aca8e5dfcdb"
+            },
+            "spec": {
+                "affinity": {
+                    "nodeAffinity": {
+                        "requiredDuringSchedulingIgnoredDuringExecution": {
+                            "nodeSelectorTerms": [
+                                {
+                                    "matchExpressions": [
+                                        {
+                                            "key": "study-role",
+                                            "operator": "In",
+                                            "values": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                },
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "args": [
+                            "/opt/kafka/kafka_run.sh"
+                        ],
+                        "env": [
+                            {
+                                "name": "KAFKA_JMX_EXPORTER_ENABLED",
+                                "value": "false"
+                            },
+                            {
+                                "name": "STRIMZI_KAFKA_GC_LOG_ENABLED",
+                                "value": "false"
+                            },
+                            {
+                                "name": "KAFKA_CLUSTER_NAME",
+                                "value": "study"
+                            },
+                            {
+                                "name": "KAFKA_HEAP_OPTS",
+                                "value": "-Xms256m -Xmx384m"
+                            }
+                        ],
+                        "image": "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2@sha256:bc23e15a057a5e26e19b10eaa5be4d727b2483a1fe63f9645dcbeca4116d1013",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "exec": {
+                                "command": [
+                                    "/opt/kafka/kafka_liveness.sh"
+                                ]
+                            },
+                            "failureThreshold": 3,
+                            "initialDelaySeconds": 15,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "name": "kafka",
+                        "ports": [
+                            {
+                                "containerPort": 8443,
+                                "name": "tcp-kafkaagent",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9090,
+                                "name": "tcp-ctrlplane",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9091,
+                                "name": "tcp-replication",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9092,
+                                "name": "tcp-clients",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "exec": {
+                                "command": [
+                                    "/opt/kafka/kafka_readiness.sh"
+                                ]
+                            },
+                            "failureThreshold": 3,
+                            "initialDelaySeconds": 15,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 5
+                        },
+                        "resources": {
+                            "limits": {
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "memory": "512Mi"
+                            }
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka/data",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "strimzi-tmp"
+                            },
+                            {
+                                "mountPath": "/opt/kafka/custom-config/",
+                                "name": "kafka-metrics-and-logging"
+                            },
+                            {
+                                "mountPath": "/var/opt/kafka",
+                                "name": "ready-files"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "enableServiceLinks": true,
+                "hostname": "study-combined-0",
+                "nodeName": "sj-k8s-dc9f7f14-worker2",
+                "preemptionPolicy": "PreemptLowerPriority",
+                "priority": 0,
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {},
+                "serviceAccount": "study-kafka",
+                "serviceAccountName": "study-kafka",
+                "subdomain": "study-kafka-brokers",
+                "terminationGracePeriodSeconds": 30,
+                "tolerations": [
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/not-ready",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    },
+                    {
+                        "effect": "NoExecute",
+                        "key": "node.kubernetes.io/unreachable",
+                        "operator": "Exists",
+                        "tolerationSeconds": 300
+                    }
+                ],
+                "volumes": [
+                    {
+                        "emptyDir": {},
+                        "name": "data"
+                    },
+                    {
+                        "name": "kube-api-access",
+                        "projected": {
+                            "defaultMode": 420,
+                            "sources": [
+                                {
+                                    "serviceAccountToken": {
+                                        "expirationSeconds": 3600,
+                                        "path": "token"
+                                    }
+                                },
+                                {
+                                    "configMap": {
+                                        "items": [
+                                            {
+                                                "key": "ca.crt",
+                                                "path": "ca.crt"
+                                            }
+                                        ],
+                                        "name": "kube-root-ca.crt"
+                                    }
+                                },
+                                {
+                                    "downwardAPI": {
+                                        "items": [
+                                            {
+                                                "fieldRef": {
+                                                    "apiVersion": "v1",
+                                                    "fieldPath": "metadata.namespace"
+                                                },
+                                                "path": "namespace"
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "emptyDir": {
+                            "medium": "Memory",
+                            "sizeLimit": "5Mi"
+                        },
+                        "name": "strimzi-tmp"
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "study-combined-0"
+                        },
+                        "name": "kafka-metrics-and-logging"
+                    },
+                    {
+                        "emptyDir": {
+                            "medium": "Memory",
+                            "sizeLimit": "1Ki"
+                        },
+                        "name": "ready-files"
+                    }
+                ]
+            },
+            "status": {
+                "allocatedResources": {
+                    "memory": "512Mi"
+                },
+                "conditions": [
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:40Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodReadyToStartContainers"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:39Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Initialized"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:07Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "Ready"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:26:07Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "ContainersReady"
+                    },
+                    {
+                        "lastProbeTime": null,
+                        "lastTransitionTime": "2026-12-10T16:25:39Z",
+                        "observedGeneration": 1,
+                        "status": "True",
+                        "type": "PodScheduled"
+                    }
+                ],
+                "containerStatuses": [
+                    {
+                        "allocatedResources": {
+                            "memory": "512Mi"
+                        },
+                        "containerID": "containerd://a8e8c70e85b65af9fe6c548cf2cbc9a6ec383f0e55c690f886fab6eb4d6d5e66",
+                        "image": "sha256:74107880c96f87542a4581e890abe8bf3c1ca699f1f7f6608822987bfad21c05",
+                        "imageID": "quay.io/strimzi/kafka@sha256:bc23e15a057a5e26e19b10eaa5be4d727b2483a1fe63f9645dcbeca4116d1013",
+                        "lastState": {},
+                        "name": "kafka",
+                        "ready": true,
+                        "resources": {
+                            "limits": {
+                                "memory": "1Gi"
+                            },
+                            "requests": {
+                                "memory": "512Mi"
+                            }
+                        },
+                        "restartCount": 0,
+                        "started": true,
+                        "state": {
+                            "running": {
+                                "startedAt": "2026-12-10T16:25:45Z"
+                            }
+                        },
+                        "user": {
+                            "linux": {
+                                "gid": 0,
+                                "supplementalGroups": [
+                                    0
+                                ],
+                                "uid": 1001
+                            }
+                        },
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/var/lib/kafka/data",
+                                "name": "data"
+                            },
+                            {
+                                "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                                "name": "kube-api-access",
+                                "readOnly": true,
+                                "recursiveReadOnly": "Disabled"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "strimzi-tmp"
+                            },
+                            {
+                                "mountPath": "/opt/kafka/custom-config/",
+                                "name": "kafka-metrics-and-logging"
+                            },
+                            {
+                                "mountPath": "/var/opt/kafka",
+                                "name": "ready-files"
+                            }
+                        ]
+                    }
+                ],
+                "hostIP": "172.18.0.3",
+                "hostIPs": [
+                    {
+                        "ip": "172.18.0.3"
+                    }
+                ],
+                "observedGeneration": 1,
+                "phase": "Running",
+                "podIP": "10.244.2.4",
+                "podIPs": [
+                    {
+                        "ip": "10.244.2.4"
+                    }
+                ],
+                "qosClass": "Burstable",
+                "resources": {
+                    "limits": {
+                        "memory": "1Gi"
+                    },
+                    "requests": {
+                        "memory": "512Mi"
+                    }
+                },
+                "startTime": "2026-12-10T16:25:39Z"
+            }
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

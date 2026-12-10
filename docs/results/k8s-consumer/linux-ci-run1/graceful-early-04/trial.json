@@ -1,0 +1,276 @@
+{
+  "case" : "GRACEFUL_EARLY",
+  "repeat" : 4,
+  "trial" : "graceful_early_04",
+  "evidence" : "graceful-early-04/",
+  "expectedBarrier" : {
+    "starts" : 1,
+    "finishes" : 0,
+    "effects" : 0,
+    "next" : 1
+  },
+  "expectedExit" : {
+    "starts" : 1,
+    "finishes" : 1,
+    "effects" : 1,
+    "next" : 2
+  },
+  "expectedRecovery" : {
+    "starts" : 1,
+    "finishes" : 1,
+    "effects" : 1,
+    "next" : 3
+  },
+  "verdict" : "PASS",
+  "producerAcknowledgements" : [ {
+    "key" : "primer",
+    "value" : "primer",
+    "offset" : 0
+  }, {
+    "key" : "target",
+    "value" : "target",
+    "offset" : 1
+  }, {
+    "key" : "tail",
+    "value" : "tail",
+    "offset" : 2
+  } ],
+  "original" : {
+    "uid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+    "container" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+  },
+  "targetBarrier" : {
+    "starts" : 1,
+    "finishes" : 0,
+    "effects" : 0,
+    "next" : 1
+  },
+  "snapshotBarrier" : {
+    "rows" : [ {
+      "stage" : "start",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "effect",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "finish",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "start",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "f9e00028-1ad4-4ff6-ae95-62ed32061048",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    } ],
+    "next" : 1,
+    "groupState" : "Stable",
+    "members" : [ {
+      "memberId" : "original-06796ba7-76b6-43c1-a8ed-568350231b13-2e4f1119-111e-452f-8f54-c9cf11d9d198",
+      "clientId" : "original-06796ba7-76b6-43c1-a8ed-568350231b13",
+      "host" : "/10.244.1.8",
+      "partitions" : "[graceful_early_04-0]"
+    } ]
+  },
+  "triggerUtc" : "2026-12-10T16:29:00.375649899Z",
+  "exitObservedMsAfterTrigger" : 15219,
+  "exitCode" : 0,
+  "targetExit" : {
+    "starts" : 1,
+    "finishes" : 1,
+    "effects" : 1,
+    "next" : 2
+  },
+  "snapshotExit" : {
+    "rows" : [ {
+      "stage" : "start",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "effect",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "finish",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "start",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "f9e00028-1ad4-4ff6-ae95-62ed32061048",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "effect",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "f9e00028-1ad4-4ff6-ae95-62ed32061048",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "finish",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "f9e00028-1ad4-4ff6-ae95-62ed32061048",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    } ],
+    "next" : 2,
+    "groupState" : "Empty",
+    "members" : [ ]
+  },
+  "runtimeTerminationEvidence" : [ ],
+  "requiredTerminationMarkersSeen" : true,
+  "replacement" : {
+    "uid" : "94d1d1ed-7190-4856-9931-e2b313657fec",
+    "container" : "361cfb0a9b366b4a549dc7f784c54f6913c6e60dbb7fa04a2f5f2baf08e9cd16"
+  },
+  "gateReleaseUtc" : "2026-12-10T16:29:15.950769544Z",
+  "gateReleaseAckMs" : 8,
+  "triggerToNewAssignmentMs" : 16017,
+  "releaseToNewAssignmentMs" : 442,
+  "triggerToFirstRecoveryStartMs" : 16041,
+  "releaseToFirstRecoveryStartMs" : 466,
+  "targetRecovery" : {
+    "starts" : 1,
+    "finishes" : 1,
+    "effects" : 1,
+    "next" : 3
+  },
+  "snapshotRecovery" : {
+    "rows" : [ {
+      "stage" : "start",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "effect",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "finish",
+      "id" : "primer",
+      "offset" : 0,
+      "attempt" : "932114cf-8a2e-443f-ba9b-8be1e5dade2c",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "start",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "f9e00028-1ad4-4ff6-ae95-62ed32061048",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "effect",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "f9e00028-1ad4-4ff6-ae95-62ed32061048",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "finish",
+      "id" : "target",
+      "offset" : 1,
+      "attempt" : "f9e00028-1ad4-4ff6-ae95-62ed32061048",
+      "podUid" : "06796ba7-76b6-43c1-a8ed-568350231b13",
+      "containerId" : "4046003da27ba13bd00b51a35eae0c5ec73539494cb75a2c6b16d3386678e9a5"
+    }, {
+      "stage" : "start",
+      "id" : "tail",
+      "offset" : 2,
+      "attempt" : "4634b281-c754-40a5-8040-b83e54253430",
+      "podUid" : "94d1d1ed-7190-4856-9931-e2b313657fec",
+      "containerId" : "361cfb0a9b366b4a549dc7f784c54f6913c6e60dbb7fa04a2f5f2baf08e9cd16"
+    }, {
+      "stage" : "effect",
+      "id" : "tail",
+      "offset" : 2,
+      "attempt" : "4634b281-c754-40a5-8040-b83e54253430",
+      "podUid" : "94d1d1ed-7190-4856-9931-e2b313657fec",
+      "containerId" : "361cfb0a9b366b4a549dc7f784c54f6913c6e60dbb7fa04a2f5f2baf08e9cd16"
+    }, {
+      "stage" : "finish",
+      "id" : "tail",
+      "offset" : 2,
+      "attempt" : "4634b281-c754-40a5-8040-b83e54253430",
+      "podUid" : "94d1d1ed-7190-4856-9931-e2b313657fec",
+      "containerId" : "361cfb0a9b366b4a549dc7f784c54f6913c6e60dbb7fa04a2f5f2baf08e9cd16"
+    } ],
+    "next" : 3,
+    "groupState" : "Stable",
+    "members" : [ {
+      "memberId" : "replacement-94d1d1ed-7190-4856-9931-e2b313657fec-a7c1143c-b098-4501-861f-08c04a75b8ec",
+      "clientId" : "replacement-94d1d1ed-7190-4856-9931-e2b313657fec",
+      "host" : "/10.244.1.9",
+      "partitions" : "[graceful_early_04-0]"
+    } ]
+  },
+  "independentSource" : {
+    "begin" : 0,
+    "end" : 3,
+    "records" : [ {
+      "key" : "primer",
+      "value" : "primer",
+      "offset" : 0
+    }, {
+      "key" : "target",
+      "value" : "target",
+      "offset" : 1
+    }, {
+      "key" : "tail",
+      "value" : "tail",
+      "offset" : 2
+    } ]
+  },
+  "classification" : [ {
+    "id" : "primer",
+    "offset" : 0,
+    "processed" : true,
+    "redelivered" : false,
+    "duplicated" : false,
+    "lostToGroup" : false
+  }, {
+    "id" : "target",
+    "offset" : 1,
+    "processed" : true,
+    "redelivered" : false,
+    "duplicated" : false,
+    "lostToGroup" : false
+  }, {
+    "id" : "tail",
+    "offset" : 2,
+    "processed" : true,
+    "redelivered" : false,
+    "duplicated" : false,
+    "lostToGroup" : false
+  } ],
+  "differences" : [ ]
+}

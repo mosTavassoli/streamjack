@@ -1,0 +1,203 @@
+{
+  "apiVersion" : "v1",
+  "kind" : "Pod",
+  "metadata" : {
+    "creationTimestamp" : "2026-12-10T16:35:33Z",
+    "deletionGracePeriodSeconds" : 2,
+    "deletionTimestamp" : "2026-12-10T16:35:51Z",
+    "finalizers" : [ "streamjack.dev/capture-exit" ],
+    "generateName" : "forced-early-02-76b667c99f-",
+    "generation" : 2,
+    "labels" : {
+      "app" : "forced-early-02",
+      "pod-template-hash" : "76b667c99f",
+      "study-generation" : "original"
+    },
+    "name" : "forced-early-02-76b667c99f-4ttfj",
+    "namespace" : "myproject",
+    "ownerReferences" : [ {
+      "apiVersion" : "apps/v1",
+      "blockOwnerDeletion" : true,
+      "controller" : true,
+      "kind" : "ReplicaSet",
+      "name" : "forced-early-02-76b667c99f",
+      "uid" : "000d7f7c-feee-47a5-815d-483d2f8f16dd"
+    } ],
+    "resourceVersion" : "2882",
+    "uid" : "13593982-2312-4864-9eb1-613f8e44a6a5"
+  },
+  "spec" : {
+    "containers" : [ {
+      "args" : [ "consumer" ],
+      "env" : [ {
+        "name" : "ROLE",
+        "valueFrom" : {
+          "fieldRef" : {
+            "apiVersion" : "v1",
+            "fieldPath" : "metadata.labels['study-generation']"
+          }
+        }
+      }, {
+        "name" : "POD_UID",
+        "valueFrom" : {
+          "fieldRef" : {
+            "apiVersion" : "v1",
+            "fieldPath" : "metadata.uid"
+          }
+        }
+      }, {
+        "name" : "TRIAL",
+        "value" : "forced_early_02"
+      } ],
+      "image" : "streamjack-k8s-consumer:sj-k8s-dc9f7f14",
+      "imagePullPolicy" : "Never",
+      "name" : "consumer",
+      "resources" : { },
+      "terminationMessagePath" : "/dev/termination-log",
+      "terminationMessagePolicy" : "File",
+      "volumeMounts" : [ {
+        "mountPath" : "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name" : "kube-api-access-2t8f7",
+        "readOnly" : true
+      } ]
+    } ],
+    "dnsPolicy" : "ClusterFirst",
+    "enableServiceLinks" : true,
+    "nodeName" : "sj-k8s-dc9f7f14-worker",
+    "nodeSelector" : {
+      "study-role" : "consumer"
+    },
+    "preemptionPolicy" : "PreemptLowerPriority",
+    "priority" : 0,
+    "restartPolicy" : "Always",
+    "schedulerName" : "default-scheduler",
+    "securityContext" : { },
+    "serviceAccount" : "default",
+    "serviceAccountName" : "default",
+    "terminationGracePeriodSeconds" : 2,
+    "tolerations" : [ {
+      "effect" : "NoExecute",
+      "key" : "node.kubernetes.io/not-ready",
+      "operator" : "Exists",
+      "tolerationSeconds" : 300
+    }, {
+      "effect" : "NoExecute",
+      "key" : "node.kubernetes.io/unreachable",
+      "operator" : "Exists",
+      "tolerationSeconds" : 300
+    } ],
+    "volumes" : [ {
+      "name" : "kube-api-access-2t8f7",
+      "projected" : {
+        "defaultMode" : 420,
+        "sources" : [ {
+          "serviceAccountToken" : {
+            "expirationSeconds" : 3607,
+            "path" : "token"
+          }
+        }, {
+          "configMap" : {
+            "items" : [ {
+              "key" : "ca.crt",
+              "path" : "ca.crt"
+            } ],
+            "name" : "kube-root-ca.crt"
+          }
+        }, {
+          "downwardAPI" : {
+            "items" : [ {
+              "fieldRef" : {
+                "apiVersion" : "v1",
+                "fieldPath" : "metadata.namespace"
+              },
+              "path" : "namespace"
+            } ]
+          }
+        } ]
+      }
+    } ]
+  },
+  "status" : {
+    "conditions" : [ {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T16:35:52Z",
+      "message" : "pod sandbox is not ready",
+      "observedGeneration" : 2,
+      "reason" : "PodSandboxNotReady",
+      "status" : "False",
+      "type" : "PodReadyToStartContainers"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T16:35:33Z",
+      "observedGeneration" : 2,
+      "status" : "True",
+      "type" : "Initialized"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T16:35:52Z",
+      "observedGeneration" : 2,
+      "reason" : "PodFailed",
+      "status" : "False",
+      "type" : "Ready"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T16:35:52Z",
+      "observedGeneration" : 2,
+      "reason" : "PodFailed",
+      "status" : "False",
+      "type" : "ContainersReady"
+    }, {
+      "lastProbeTime" : null,
+      "lastTransitionTime" : "2026-12-10T16:35:33Z",
+      "observedGeneration" : 2,
+      "status" : "True",
+      "type" : "PodScheduled"
+    } ],
+    "containerStatuses" : [ {
+      "containerID" : "containerd://b58072b66b240891206ecb22919af0f98597668a9723d6292aa95db1456d3fce",
+      "image" : "docker.io/library/streamjack-k8s-consumer:sj-k8s-dc9f7f14",
+      "imageID" : "docker.io/library/import-2026-12-10@sha256:75a5f163aa424bbce5c4d78a251513e9fefc039a2f1462a3adb976bed37a5aae",
+      "lastState" : { },
+      "name" : "consumer",
+      "ready" : false,
+      "resources" : { },
+      "restartCount" : 0,
+      "started" : false,
+      "state" : {
+        "terminated" : {
+          "containerID" : "containerd://b58072b66b240891206ecb22919af0f98597668a9723d6292aa95db1456d3fce",
+          "exitCode" : 137,
+          "finishedAt" : "2026-12-10T16:35:52Z",
+          "reason" : "Error",
+          "startedAt" : "2026-12-10T16:35:33Z"
+        }
+      },
+      "user" : {
+        "linux" : {
+          "gid" : 0,
+          "supplementalGroups" : [ 0 ],
+          "uid" : 0
+        }
+      },
+      "volumeMounts" : [ {
+        "mountPath" : "/var/run/secrets/kubernetes.io/serviceaccount",
+        "name" : "kube-api-access-2t8f7",
+        "readOnly" : true,
+        "recursiveReadOnly" : "Disabled"
+      } ]
+    } ],
+    "hostIP" : "172.18.0.4",
+    "hostIPs" : [ {
+      "ip" : "172.18.0.4"
+    } ],
+    "observedGeneration" : 2,
+    "phase" : "Failed",
+    "podIP" : "10.244.1.24",
+    "podIPs" : [ {
+      "ip" : "10.244.1.24"
+    } ],
+    "qosClass" : "BestEffort",
+    "resources" : { },
+    "startTime" : "2026-12-10T16:35:33Z"
+  }
+}

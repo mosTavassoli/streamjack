@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forced-early-04
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forced-early-04
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: forced-early-04
+        study-generation: original
+      finalizers: [streamjack.dev/capture-exit]
+    spec:
+      terminationGracePeriodSeconds: 2
+      nodeSelector:
+        study-role: consumer
+      containers:
+        - name: consumer
+          image: streamjack-k8s-consumer:sj-k8s-dc9f7f14
+          imagePullPolicy: Never
+          args: [consumer]
+          env:
+            - name: ROLE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['study-generation']
+            - name: POD_UID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+            - name: TRIAL
+              value: forced_early_04
