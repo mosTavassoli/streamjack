@@ -209,6 +209,12 @@ final class StudyHost {
                 : StudyData.JSON.readTree(version.output).at("/clientVersion/gitVersion").asText().equals(pin);
     }
 
+    static final class WaitTimeout extends IllegalStateException {
+        WaitTimeout(String waitingFor) {
+            super("Timed out waiting for " + waitingFor);
+        }
+    }
+
     static <T> T until(long deadline, String waitingFor, Supplier<T> probe) throws InterruptedException {
         while (System.nanoTime() < deadline) {
             T value = probe.get();
@@ -217,7 +223,7 @@ final class StudyHost {
             }
             Thread.sleep(150);
         }
-        throw new IllegalStateException("Timed out waiting for " + waitingFor);
+        throw new WaitTimeout(waitingFor);
     }
 
     static long deadline(int seconds) {

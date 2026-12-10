@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 import static io.github.mostavassoli.streamjack.k8s.StudyData.*;
@@ -270,8 +271,9 @@ class ConsumerShutdownIT {
             } catch (IllegalStateException missing) {
                 appTermination = false;
             }
-            List<JsonNode> forced = scenario.grace == 2 ? forcedEvidence(journal.lines().stream()
-                    .map(Stream.Line::text).toList(), original.identity().container()) : List.of();
+            List<JsonNode> forced = scenario.grace == 2 ? awaitForcedEvidence(deadline(3),
+                    () -> journal.lines().stream().map(Stream.Line::text).toList(),
+                    original.identity().container()) : List.of();
             result.put("runtimeTerminationEvidence", forced);
             boolean terminationEvidence = appTermination && (scenario.grace == 45 || !forced.isEmpty());
             result.put("requiredTerminationMarkersSeen", terminationEvidence);
@@ -281,6 +283,18 @@ class ConsumerShutdownIT {
             saveJson(evidence.resolve("replacement-pod-before-release.json"), replacement.json());
             recover(scenario, id, evidence, result, acks, original, replacement, barrier, exit, exitCode, trigger,
                     terminationEvidence);
+        }
+    }
+
+    static List<JsonNode> awaitForcedEvidence(long limit, Supplier<List<String>> journal, String oldContainer)
+            throws InterruptedException {
+        try {
+            return until(limit, "runtime stop timeout and kill for the old container", () -> {
+                var evidence = forcedEvidence(journal.get(), oldContainer);
+                return evidence.isEmpty() ? null : evidence;
+            });
+        } catch (WaitTimeout missing) {
+            return List.of();
         }
     }
 

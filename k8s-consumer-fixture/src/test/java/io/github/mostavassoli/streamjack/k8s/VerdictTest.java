@@ -6,7 +6,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static io.github.mostavassoli.streamjack.k8s.ConsumerShutdownIT.awaitForcedEvidence;
 import static io.github.mostavassoli.streamjack.k8s.StudyData.*;
+import static io.github.mostavassoli.streamjack.k8s.StudyHost.deadline;
 import static io.github.mostavassoli.streamjack.k8s.Verdict.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,6 +34,22 @@ class VerdictTest {
         assertTrue(forcedEvidence(List.of(term, kill, timeout), OLD).isEmpty());
         assertTrue(forcedEvidence(List.of(term, timeout, entry("Kill container \"" + OLD + "\"", 0)), OLD).isEmpty());
         assertTrue(forcedEvidence(List.of(term, timeout, entry("Kill container \"" + NEW + "\"", 3)), OLD).isEmpty());
+    }
+
+    @Test
+    void waitsForTheFullRuntimeSequenceAcrossJournalPolls() throws Exception {
+        var term = entry("Stop container \"" + OLD + "\" with signal terminated", 1);
+        var timeout = entry("Stop container \"" + OLD + "\" with signal terminated timed out", 2);
+        var kill = entry("Kill container \"" + OLD + "\"", 3);
+        var snapshots = List.of(List.of(term), List.of(term, timeout), List.of(term, timeout, kill)).iterator();
+
+        assertEquals(forcedEvidence(List.of(term, timeout, kill), OLD),
+                awaitForcedEvidence(deadline(5), snapshots::next, OLD));
+    }
+
+    @Test
+    void returnsNoRuntimeEvidenceWhenTheDeadlineHasExpired() throws Exception {
+        assertTrue(awaitForcedEvidence(deadline(0), () -> fail("probe after deadline"), OLD).isEmpty());
     }
 
     @Test
