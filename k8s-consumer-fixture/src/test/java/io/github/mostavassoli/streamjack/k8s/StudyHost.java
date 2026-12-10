@@ -210,6 +210,8 @@ final class StudyHost {
     }
 
     static final class WaitTimeout extends IllegalStateException {
+        private static final long serialVersionUID = 1L;
+
         WaitTimeout(String waitingFor) {
             super("Timed out waiting for " + waitingFor);
         }
