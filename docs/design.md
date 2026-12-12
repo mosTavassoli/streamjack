@@ -250,23 +250,29 @@ retries), and `source` (nonblank observation source, such as `kafka-observer` or
 | `PRODUCED`, `HANDLER_STARTED`, `EFFECT_RECORDED`, `DLQ_OBSERVED`, `STOPPED`, `RESTARTED`, `REDELIVERED` | No extra required fields. Stop/restart events refer to the record affected; a restart alone is not recovery. |
 | `HANDLER_FINISHED` | Requires `outcome`: `SUCCESS` or `FAILURE`. |
 | `OFFSET_COMMITTED` | Requires `group`, `topic`, `partition`, and `offset`. The offset is the committed **next** offset of that partition, including when it is a retry topic. It covers every known position strictly below it in scope; its required `recordId` is context and does not limit that range. No `retryCoordinates`. |
-| `SHARE_ACK` | Requires `ackType`: `ACCEPT`, `RELEASE`, `REJECT`, or `RENEW`. It applies to one record, not an offset range. |
+| `SHARE_ACK` | Requires `ackType`: `ACCEPT`, `RELEASE`, `REJECT`, or `RENEW`. It applies to one record, not an offset range. Only `ACCEPT` and `REJECT` settle the record. `RENEW` extends the lock; `RELEASE` hands the record back. |
 
 `outcome` and `ackType` are allowed only on their respective event types. Optional fields may be absent or null.
 
-The two checks examine settled or acknowledged records and return exact per-verdict record counts and the
+The two checks examine settled records and return exact per-verdict record counts and the
 event sequences used for each record:
 
 - `missingExpectedDestination` flags a record covered by an ordinary offset commit or by a share `ACCEPT` or
   `REJECT` if no effect, dead-letter record, or later redelivery was observed. An observed effect or dead-letter
-  record is enough to establish a destination without timing it. Redelivery alone must be ordered after
+  record is enough to establish a destination without timing it. Fixtures must emit `EFFECT_RECORDED` to show that
+  successful processing reached its expected destination: `HANDLER_FINISHED` with `SUCCESS` alone does not count
+  as reaching a destination. Redelivery alone must be ordered after
   settlement within the same source; otherwise it makes the result `INCONCLUSIVE`, as does partial evidence
   that could hide a destination or recovery.
-- `acknowledgedBeforeCompletion` compares each covering offset commit or share acknowledgement with the record's
+- `acknowledgedBeforeCompletion` compares each covering offset commit or share `ACCEPT` or `REJECT` with the record's
   handler finish (success or failure) or recorded effect, matching known group, attempt, and delivery position.
   It passes with a same-source completion before the acknowledgement. It fails if the evidence shows only later
   completions and no relevant completion might be missing or unordered. Missing completion and cross-source-only
   timing are `INCONCLUSIVE`; the check does not use wall clocks or topic arrival.
+
+Records with no observed covering commit or share `ACCEPT` or `REJECT` are not evaluated in M1. Both results list
+these observed record IDs and their count as data, without assigning them a verdict. Detecting records that never
+reached the handler is planned and is not covered yet.
 
 A record's failed comparison takes priority over an inconclusive one, and a failed record takes priority in
 the overall result. A complete history with no applicable records has zero findings; a partial history with

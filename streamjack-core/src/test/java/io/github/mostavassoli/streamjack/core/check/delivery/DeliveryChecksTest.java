@@ -28,7 +28,8 @@ class DeliveryChecksTest {
         "dlq-failed-requeued-redelivered, PASS, '1,3,4'",
         "retry-committed-process-stopped, FAIL, '2,3'",
         "retry-restart-finishes, PASS, '2,3,6,8'",
-        "incomplete-evidence, INCONCLUSIVE, '1,2'"
+        "incomplete-evidence, INCONCLUSIVE, '1,2'",
+        "renew-then-complete-then-accept, PASS, '4,5'"
     })
     void checksDestinations(String name, Verdict verdict, String sequences) {
         History history = fixture(name);
@@ -42,7 +43,8 @@ class DeliveryChecksTest {
         "ack-before-failed-future, FAIL, '2,3'",
         "completion-then-ack, PASS, '2,3,4'",
         "cross-source-timing, INCONCLUSIVE, '1,2'",
-        "incomplete-evidence, INCONCLUSIVE, '1,2'"
+        "incomplete-evidence, INCONCLUSIVE, '1,2'",
+        "renew-then-complete-then-accept, PASS, '3,4,5'"
     })
     void checksAcknowledgementOrder(String name, Verdict verdict, String sequences) {
         History history = fixture(name);
@@ -66,6 +68,8 @@ class DeliveryChecksTest {
         assertThat(result.records()).extracting(RecordResult::recordId).containsExactly("a", "b");
         assertThat(result.records()).extracting(RecordResult::eventSequences)
                 .containsExactly(List.of(1, 6), List.of(2, 6));
+        assertThat(result.unsettledCount()).isEqualTo(3);
+        assertThat(result.unsettledRecordIds()).containsExactly("c", "d", "e");
     }
 
     @Test
@@ -78,6 +82,39 @@ class DeliveryChecksTest {
                 """));
         assertThat(result.failed()).isEqualTo(2);
         assertThat(result.records()).extracting(RecordResult::recordId).containsExactly("a", "d");
+        assertThat(result.unsettledRecordIds()).containsExactly("b", "c");
+    }
+
+    @Test
+    void releaseAndRedeliveryWithoutSettlementAreOnlyReportedAsUnsettled() {
+        assertUnsettled(fixture("release-before-completion"), "r1");
+    }
+
+    @Test
+    void producedRecordWithNoHandlerOrSettlementIsOnlyReportedAsUnsettled() {
+        assertUnsettled(read("""
+                {"sequence":1,"type":"PRODUCED","recordId":"r","source":"fixture","topic":"in","partition":0,"offset":1}
+                """), "r");
+    }
+
+    @Test
+    void handlerSuccessAloneDoesNotEstablishDestination() {
+        assertResult(missingExpectedDestination(read("""
+                {"sequence":1,"type":"HANDLER_FINISHED","recordId":"r","source":"worker","outcome":"SUCCESS"},
+                {"sequence":2,"type":"SHARE_ACK","recordId":"r","source":"worker","ackType":"ACCEPT"}
+                """)), FAIL, "2");
+    }
+
+    private static void assertUnsettled(History history, String recordId) {
+        for (Result result : List.of(missingExpectedDestination(history), acknowledgedBeforeCompletion(history))) {
+            assertThat(result.verdict()).isEqualTo(PASS);
+            assertThat(result.passed()).isZero();
+            assertThat(result.failed()).isZero();
+            assertThat(result.inconclusive()).isZero();
+            assertThat(result.records()).isEmpty();
+            assertThat(result.unsettledCount()).isEqualTo(1);
+            assertThat(result.unsettledRecordIds()).containsExactly(recordId);
+        }
     }
 
     @Test

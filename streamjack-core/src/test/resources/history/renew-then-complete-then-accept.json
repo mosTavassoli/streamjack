@@ -1,0 +1,12 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "renew-then-complete-then-accept",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "HANDLER_STARTED", "recordId": "r1", "source": "fixture", "attempt": 1},
+    {"sequence": 2, "type": "SHARE_ACK", "recordId": "r1", "source": "fixture", "attempt": 1, "ackType": "RENEW"},
+    {"sequence": 3, "type": "HANDLER_FINISHED", "recordId": "r1", "source": "fixture", "attempt": 1, "outcome": "SUCCESS"},
+    {"sequence": 4, "type": "EFFECT_RECORDED", "recordId": "r1", "source": "fixture", "attempt": 1},
+    {"sequence": 5, "type": "SHARE_ACK", "recordId": "r1", "source": "fixture", "attempt": 1, "ackType": "ACCEPT"}
+  ]
+}

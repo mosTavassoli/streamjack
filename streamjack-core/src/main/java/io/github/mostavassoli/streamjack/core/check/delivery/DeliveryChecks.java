@@ -41,10 +41,12 @@ public final class DeliveryChecks {
         boolean partial = history.completeness().status() == History.Status.PARTIAL;
         Index index = new Index(history);
         List<RecordResult> records = new ArrayList<>();
+        List<String> unsettledRecordIds = new ArrayList<>();
         for (var entry : index.records.entrySet()) {
             List<HistoryEvent> events = entry.getValue();
-            Map<Integer, Coverage> covered = index.coverage(events, timing);
+            Map<Integer, Coverage> covered = index.coverage(events);
             if (covered.isEmpty()) {
+                unsettledRecordIds.add(entry.getKey());
                 continue;
             }
             TreeMap<Integer, HistoryEvent> evidence = new TreeMap<>();
@@ -65,7 +67,7 @@ public final class DeliveryChecks {
             };
             records.add(new RecordResult(entry.getKey(), verdict, List.copyOf(evidence.keySet()), message));
         }
-        return Result.of(records, history.completeness());
+        return Result.of(records, unsettledRecordIds, history.completeness());
     }
 
     private static Verdict destination(HistoryEvent ack, List<HistoryEvent> events, boolean partial,
@@ -183,13 +185,13 @@ public final class DeliveryChecks {
             }
         }
 
-        private Map<Integer, Coverage> coverage(List<HistoryEvent> events, boolean timing) {
+        private Map<Integer, Coverage> coverage(List<HistoryEvent> events) {
             Map<Integer, Coverage> covered = new TreeMap<>();
             for (HistoryEvent event : events) {
-                if (event.type() == SHARE_ACK && (timing || switch (event.ackType()) {
+                if (event.type() == SHARE_ACK && switch (event.ackType()) {
                     case ACCEPT, REJECT -> true;
                     case RELEASE, RENEW -> false;
-                })) {
+                }) {
                     covered.put(event.sequence(), new Coverage(event, List.of()));
                 }
                 Coordinates position = deliveryCoordinates(event);
@@ -217,13 +219,19 @@ public final class DeliveryChecks {
     }
 
     public record Result(Verdict verdict, int passed, int failed, int inconclusive, List<RecordResult> records,
-                         List<String> completenessReasons) {
+                         List<String> unsettledRecordIds, List<String> completenessReasons) {
         public Result {
             records = List.copyOf(records);
+            unsettledRecordIds = List.copyOf(unsettledRecordIds);
             completenessReasons = List.copyOf(completenessReasons);
         }
 
-        private static Result of(List<RecordResult> records, History.Completeness completeness) {
+        public int unsettledCount() {
+            return unsettledRecordIds.size();
+        }
+
+        private static Result of(List<RecordResult> records, List<String> unsettledRecordIds,
+                                 History.Completeness completeness) {
             Map<Verdict, Integer> counts = new EnumMap<>(Verdict.class);
             Verdict verdict = Verdict.PASS;
             for (RecordResult record : records) {
@@ -234,7 +242,7 @@ public final class DeliveryChecks {
                 verdict = Verdict.INCONCLUSIVE;
             }
             return new Result(verdict, counts.getOrDefault(Verdict.PASS, 0), counts.getOrDefault(Verdict.FAIL, 0),
-                    counts.getOrDefault(Verdict.INCONCLUSIVE, 0), records, completeness.reasons());
+                    counts.getOrDefault(Verdict.INCONCLUSIVE, 0), records, unsettledRecordIds, completeness.reasons());
         }
     }
 
