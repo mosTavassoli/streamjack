@@ -1,0 +1,11 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "input-committed-retry-unsettled",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "PRODUCED", "recordId": "r1", "source": "fixture", "topic": "input", "partition": 0, "offset": 100},
+    {"sequence": 2, "type": "OFFSET_COMMITTED", "source": "kafka-observer", "group": "input-workers", "topic": "input", "partition": 0, "offset": 101},
+    {"sequence": 3, "type": "HANDLER_STARTED", "recordId": "r1", "source": "worker", "group": "retry-workers", "attempt": 2, "topic": "input", "partition": 0, "offset": 100, "retryCoordinates": {"topic": "retry", "partition": 2, "offset": 7}},
+    {"sequence": 4, "type": "OFFSET_COMMITTED", "source": "kafka-observer", "group": "retry-workers", "topic": "retry", "partition": 2, "offset": 7}
+  ]
+}

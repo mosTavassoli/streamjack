@@ -1,0 +1,11 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "destination-in-other-group",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "SHARE_ACK", "recordId": "r1", "source": "fixture", "group": "a", "ackType": "ACCEPT"},
+    {"sequence": 2, "type": "EFFECT_RECORDED", "recordId": "r1", "source": "fixture", "group": "b"},
+    {"sequence": 3, "type": "DLQ_OBSERVED", "recordId": "r1", "source": "fixture", "group": "b"},
+    {"sequence": 4, "type": "REDELIVERED", "recordId": "r1", "source": "fixture", "group": "b"}
+  ]
+}

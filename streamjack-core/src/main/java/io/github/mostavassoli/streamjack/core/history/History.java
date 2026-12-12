@@ -1,6 +1,8 @@
 package io.github.mostavassoli.streamjack.core.history;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public record History(String apiVersion, String runId, Completeness completeness, List<HistoryEvent> events) {
 
@@ -17,12 +19,21 @@ public record History(String apiVersion, String runId, Completeness completeness
         if (events == null) {
             throw new IllegalArgumentException("events is required");
         }
+        Map<String, Long> lastNanos = new HashMap<>();
         for (int i = 0; i < events.size(); i++) {
-            if (events.get(i) == null) {
+            HistoryEvent event = events.get(i);
+            if (event == null) {
                 throw new IllegalArgumentException("events[" + i + "] must not be null");
             }
-            if (i > 0 && events.get(i).sequence() <= events.get(i - 1).sequence()) {
+            if (i > 0 && event.sequence() <= events.get(i - 1).sequence()) {
                 throw new IllegalArgumentException("events[" + i + "].sequence must be strictly increasing");
+            }
+            if (event.monotonicNanos() != null) {
+                Long previous = lastNanos.put(event.source(), event.monotonicNanos());
+                if (previous != null && previous > event.monotonicNanos()) {
+                    throw new IllegalArgumentException(
+                            "events[" + i + "].monotonicNanos contradicts sequence order for source " + event.source());
+                }
             }
         }
         events = List.copyOf(events);

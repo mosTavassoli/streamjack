@@ -230,26 +230,28 @@ or duplicate fields, unsupported versions, missing required fields, wrong types,
 | `completeness` | Required object with `status` (`COMPLETE` or `PARTIAL`) and `reasons` (array of nonblank strings, empty for `COMPLETE` and required to be nonempty for `PARTIAL`). `COMPLETE` covers the fixture's stated observation window, not all future activity. |
 | `events` | Required array of events in strictly increasing `sequence` order. |
 
-Each event requires `sequence` (32-bit integer), `type`, `recordId` (nonblank logical record ID, stable across
-retries), and `source` (nonblank observation source, such as `kafka-observer` or `fixture`). Optional fields:
+Each event requires `sequence` (32-bit integer), `type`, and `source` (nonblank observation source, such as
+`kafka-observer` or `fixture`). `recordId` is a nonblank logical record ID, stable across retries, and is required
+except on `OFFSET_COMMITTED`. Optional fields:
 
 - `topic`, `partition`, and `offset` describe original record coordinates, except on `OFFSET_COMMITTED`. Set all
   three together: a nonblank topic, nonnegative 32-bit partition, and nonnegative 64-bit offset.
 - `retryCoordinates` is a separate object with `topic`, `partition`, and `offset` for the actual retry delivery.
   The original coordinates, if present, still describe the input record. A commit covers the retry position, not
   the original position, for an observation that carries retry coordinates.
-- `group` (nonblank string) and `attempt` (positive 32-bit integer) scope events when known. Omission does not
-  narrow the scope. `phase` (nonblank string) can label the experiment stage.
+- `group` (nonblank string) and `attempt` (positive 32-bit integer) scope events when known. Omitting them can
+  make a match ambiguous. `phase` (nonblank string) can label the experiment stage.
 - `monotonicNanos` is a signed 64-bit integer from a local clock. A `source` used for timing must identify one clock
   and event order; use different source IDs for different process instances. Compare nanos only within a source.
-  If either timestamp is absent or the nanos tie, compare `sequence` within that source. Global sequence is an
-  evidence reference, not a cross-process clock.
+  The collector must preserve local event order within each source when assigning `sequence`. The reader rejects
+  a decrease in nanos within the same source, even across untimed events. If either timestamp is absent or the
+  nanos tie, compare `sequence` within that source. Global sequence is an evidence reference, not a cross-process clock.
 
 | Event `type` | Extra rules |
 |---|---|
 | `PRODUCED`, `HANDLER_STARTED`, `EFFECT_RECORDED`, `DLQ_OBSERVED`, `STOPPED`, `RESTARTED`, `REDELIVERED` | No extra required fields. Stop/restart events refer to the record affected; a restart alone is not recovery. |
 | `HANDLER_FINISHED` | Requires `outcome`: `SUCCESS` or `FAILURE`. |
-| `OFFSET_COMMITTED` | Requires `group`, `topic`, `partition`, and `offset`. The offset is the committed **next** offset of that partition, including when it is a retry topic. It covers every known position strictly below it in scope; its required `recordId` is context and does not limit that range. No `retryCoordinates`. |
+| `OFFSET_COMMITTED` | Requires `group`, `topic`, `partition`, and `offset`. The offset is the committed **next** offset of that partition, including when it is a retry topic. It covers every known position strictly below it in scope; an optional `recordId` is context and does not limit that range. A later offset rewind does not cancel earlier coverage. No `retryCoordinates`. |
 | `SHARE_ACK` | Requires `ackType`: `ACCEPT`, `RELEASE`, `REJECT`, or `RENEW`. It applies to one record, not an offset range. Only `ACCEPT` and `REJECT` settle the record. `RENEW` extends the lock; `RELEASE` hands the record back. |
 
 `outcome` and `ackType` are allowed only on their respective event types. Optional fields may be absent or null.
@@ -258,14 +260,20 @@ The two checks examine settled records and return exact per-verdict record count
 event sequences used for each record:
 
 - `missingExpectedDestination` flags a record covered by an ordinary offset commit or by a share `ACCEPT` or
-  `REJECT` if no effect, dead-letter record, or later redelivery was observed. An observed effect or dead-letter
+  `REJECT` if no effect, dead-letter record, or later redelivery was observed in the relevant group. The check
+  assumes no intended discards; a `REJECT` can represent a deliberate discard, not actual loss. Ambiguous group
+  evidence is `INCONCLUSIVE` rather than evidence for `PASS` or `FAIL`. An observed effect or dead-letter
   record is enough to establish a destination without timing it. Fixtures must emit `EFFECT_RECORDED` to show that
   successful processing reached its expected destination: `HANDLER_FINISHED` with `SUCCESS` alone does not count
-  as reaching a destination. Redelivery alone must be ordered after
-  settlement within the same source; otherwise it makes the result `INCONCLUSIVE`, as does partial evidence
-  that could hide a destination or recovery.
+  as reaching a destination. With only redelivery as evidence, a later redelivery in the same source shows recovery;
+  an earlier redelivery on its own does not prevent `FAIL`, and an unordered redelivery gives `INCONCLUSIVE`.
+  Partial evidence that could hide a destination or recovery is also `INCONCLUSIVE`. A known retry delivery makes
+  the original commit nonterminal: the retry is checked at its own position if settled, and an unsettled retry
+  is `INCONCLUSIVE`, not proof of terminal loss.
 - `acknowledgedBeforeCompletion` compares each covering offset commit or share `ACCEPT` or `REJECT` with the record's
-  handler finish (success or failure) or recorded effect, matching known group, attempt, and delivery position.
+  handler finish (success or failure), matching known group, attempt, and delivery position. It uses
+  `EFFECT_RECORDED` only when there is no matching `HANDLER_FINISHED` for the attempt. If an acknowledgement
+  without an attempt could match several attempts with different verdicts, the result is `INCONCLUSIVE`.
   It passes with a same-source completion before the acknowledgement. It fails if the evidence shows only later
   completions and no relevant completion might be missing or unordered. Missing completion and cross-source-only
   timing are `INCONCLUSIVE`; the check does not use wall clocks or topic arrival.

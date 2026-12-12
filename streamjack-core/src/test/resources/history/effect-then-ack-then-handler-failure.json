@@ -1,0 +1,10 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "effect-then-ack-then-handler-failure",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "EFFECT_RECORDED", "recordId": "r1", "source": "fixture", "attempt": 1},
+    {"sequence": 2, "type": "SHARE_ACK", "recordId": "r1", "source": "fixture", "attempt": 1, "ackType": "ACCEPT"},
+    {"sequence": 3, "type": "HANDLER_FINISHED", "recordId": "r1", "source": "fixture", "attempt": 1, "outcome": "FAILURE"}
+  ]
+}

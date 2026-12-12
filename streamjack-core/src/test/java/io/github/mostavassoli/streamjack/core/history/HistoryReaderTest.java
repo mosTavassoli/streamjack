@@ -62,6 +62,15 @@ class HistoryReaderTest {
     }
 
     @Test
+    void rejectsNanosContradictingSameSourceSequenceEvenAcrossUntimedEvents() {
+        assertInvalid(HISTORY.formatted("""
+                {"sequence":1,"type":"PRODUCED","recordId":"r","source":"fixture","monotonicNanos":20},
+                {"sequence":2,"type":"PRODUCED","recordId":"s","source":"fixture"},
+                {"sequence":3,"type":"PRODUCED","recordId":"t","source":"fixture","monotonicNanos":10}
+                """), "events[2].monotonicNanos contradicts sequence order for source fixture");
+    }
+
+    @Test
     void rejectsTrailingDocuments() {
         assertInvalid(HISTORY.formatted(EVENT) + "{}", "Trailing token");
     }

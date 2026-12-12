@@ -29,7 +29,10 @@ class DeliveryChecksTest {
         "retry-committed-process-stopped, FAIL, '2,3'",
         "retry-restart-finishes, PASS, '2,3,6,8'",
         "incomplete-evidence, INCONCLUSIVE, '1,2'",
-        "renew-then-complete-then-accept, PASS, '4,5'"
+        "renew-then-complete-then-accept, PASS, '4,5'",
+        "destination-in-other-group, FAIL, '1'",
+        "commit-with-ambiguous-group, INCONCLUSIVE, '1,2,3,4'",
+        "input-committed-retry-unsettled, INCONCLUSIVE, '1,2,3'"
     })
     void checksDestinations(String name, Verdict verdict, String sequences) {
         History history = fixture(name);
@@ -41,10 +44,13 @@ class DeliveryChecksTest {
     @ParameterizedTest
     @CsvSource({
         "ack-before-failed-future, FAIL, '2,3'",
-        "completion-then-ack, PASS, '2,3,4'",
+        "completion-then-ack, PASS, '2,4'",
         "cross-source-timing, INCONCLUSIVE, '1,2'",
         "incomplete-evidence, INCONCLUSIVE, '1,2'",
-        "renew-then-complete-then-accept, PASS, '3,4,5'"
+        "renew-then-complete-then-accept, PASS, '3,5'",
+        "commit-with-ambiguous-group, INCONCLUSIVE, '1,2,3,4'",
+        "effect-then-ack-then-handler-failure, FAIL, '2,3'",
+        "ack-with-ambiguous-attempts, INCONCLUSIVE, '1,2,3'"
     })
     void checksAcknowledgementOrder(String name, Verdict verdict, String sequences) {
         History history = fixture(name);
@@ -118,13 +124,64 @@ class DeliveryChecksTest {
     }
 
     @Test
-    void sameSourceNanosTakePriorityOverSequenceForOrdinaryOffsets() {
+    void sameSourceNanosCanOrderOrdinaryOffsets() {
         assertResult(acknowledgedBeforeCompletion(read("""
-                {"sequence":1,"type":"HANDLER_FINISHED","recordId":"r","source":"worker","outcome":"SUCCESS",
-                 "topic":"in","partition":0,"offset":1,"monotonicNanos":20},
-                {"sequence":2,"type":"OFFSET_COMMITTED","recordId":"r","source":"worker",
-                 "topic":"in","partition":0,"offset":2,"group":"g","monotonicNanos":10}
+                {"sequence":1,"type":"OFFSET_COMMITTED","source":"worker",
+                 "topic":"in","partition":0,"offset":2,"group":"g","monotonicNanos":10},
+                {"sequence":2,"type":"HANDLER_FINISHED","recordId":"r","source":"worker","outcome":"SUCCESS",
+                 "topic":"in","partition":0,"offset":1,"monotonicNanos":20}
                 """)), FAIL, "1,2");
+    }
+
+    @Test
+    void earlierRedeliveryAloneDoesNotProveRecovery() {
+        Result result = missingExpectedDestination(read("""
+                {"sequence":1,"type":"REDELIVERED","recordId":"r","source":"fixture"},
+                {"sequence":2,"type":"SHARE_ACK","recordId":"r","source":"fixture","ackType":"ACCEPT"}
+                """));
+        assertResult(result, FAIL, "1,2");
+        assertThat(result.records().getFirst().message()).isEqualTo("settled without expected destination or recovery");
+    }
+
+    @Test
+    void destinationInAnotherGroupCannotClearAConfirmedCommit() {
+        assertResult(missingExpectedDestination(read("""
+                {"sequence":1,"type":"HANDLER_STARTED","recordId":"r","source":"fixture","group":"a",
+                 "topic":"in","partition":0,"offset":7},
+                {"sequence":2,"type":"OFFSET_COMMITTED","source":"fixture","topic":"in","partition":0,"offset":8,"group":"a"},
+                {"sequence":3,"type":"EFFECT_RECORDED","recordId":"r","source":"fixture","group":"b"}
+                """)), FAIL, "1,2");
+    }
+
+    @Test
+    void unscopedDestinationWithConflictingGroupEvidenceIsInconclusive() {
+        assertResult(missingExpectedDestination(read("""
+                {"sequence":1,"type":"SHARE_ACK","recordId":"r","source":"fixture","group":"a","ackType":"ACCEPT"},
+                {"sequence":2,"type":"HANDLER_STARTED","recordId":"r","source":"fixture","group":"b"},
+                {"sequence":3,"type":"EFFECT_RECORDED","recordId":"r","source":"fixture"}
+                """)), INCONCLUSIVE, "1,2,3");
+    }
+
+    @Test
+    void laterOffsetRewindDoesNotCancelEarlierCoverage() {
+        assertResult(missingExpectedDestination(read("""
+                {"sequence":1,"type":"PRODUCED","recordId":"r","source":"fixture","topic":"in","partition":0,"offset":7},
+                {"sequence":2,"type":"OFFSET_COMMITTED","source":"fixture","topic":"in","partition":0,"offset":8,"group":"g"},
+                {"sequence":3,"type":"OFFSET_COMMITTED","source":"fixture","topic":"in","partition":0,"offset":7,"group":"g"}
+                """)), FAIL, "1,2");
+    }
+
+    @Test
+    void settledRetryStillNeedsItsOwnDestination() {
+        History history = withAdditionalEvent(fixture("input-committed-retry-unsettled"), """
+                {"sequence":5,"type":"OFFSET_COMMITTED","source":"kafka-observer","group":"retry-workers",
+                 "topic":"retry","partition":2,"offset":8}
+                """);
+        assertResult(missingExpectedDestination(history), FAIL, "1,2,3,5");
+        History recovered = withAdditionalEvent(history, """
+                {"sequence":6,"type":"EFFECT_RECORDED","recordId":"r1","source":"worker","group":"retry-workers","attempt":2}
+                """);
+        assertResult(missingExpectedDestination(recovered), PASS, "1,2,3,5,6");
     }
 
     @Test

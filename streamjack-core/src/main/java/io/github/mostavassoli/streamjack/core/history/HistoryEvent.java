@@ -23,7 +23,9 @@ public record HistoryEvent(
         if (type == null) {
             throw new IllegalArgumentException("type is required");
         }
-        requireText(recordId, "recordId");
+        if (type != Type.OFFSET_COMMITTED || recordId != null) {
+            requireText(recordId, "recordId");
+        }
         requireText(source, "source");
         if (group != null) {
             requireText(group, "group");
