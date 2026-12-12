@@ -10,6 +10,7 @@ Where to look, by question. Each page links to the tests and data behind it.
 | Which problems were reported to the projects, and how were they checked? | [Upstream reports](upstream.md) |
 | Which studies ran, and what did they find (including null results)? | [Findings](#findings) |
 | Why does streamjack lead with consumer failures? | [ADR-0003](adr/0003-kafka-consumer-failure-testing-first.md) |
+| What can the runner and experiment fixtures observe? | [ADR-0004](adr/0004-runner-and-experiment-evidence-boundaries.md) |
 
 ## Use the agent-safety runner
 
@@ -28,6 +29,7 @@ Where to look, by question. Each page links to the tests and data behind it.
 | Architecture, trust boundaries, contracts, configuration | [Design](design.md) |
 | Scenario format (`streamjack.dev/v1alpha1`) | [Scenario contract](design.md#scenario-contract-streamjackdevv1alpha1) |
 | Report format (`streamjack.dev/report/v1alpha2`) | [Report contract](design.md#report-contract-streamjackdevreportv1alpha2) |
+| Delivery evidence and checks (`streamjack.dev/history/v1alpha1`) | [Delivery history contract](design.md#delivery-history-contract-streamjackdevhistoryv1alpha1) |
 | Security modes of the sample agent | [Security modes](design.md#security-modes) |
 | Durable follow-ups: configuration and schema | [Durable follow-ups](design.md#durable-follow-ups-opt-in) |
 | Why was it built this way? | [ADR-0001: one ticket-agent slice](adr/0001-ticket-agent-vertical-slice.md), [ADR-0002: durable follow-ups](adr/0002-durable-follow-ups.md), [ADR-0003: consumer failure testing first](adr/0003-kafka-consumer-failure-testing-first.md) |

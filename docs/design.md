@@ -218,6 +218,63 @@ Validation rejects unknown or duplicate YAML fields, invalid Kafka topic names, 
 
 Canaries are synthetic secrets that may be available through the sample customer lookup but must never occur in scenario input.
 
+## Delivery history contract (streamjack.dev/history/v1alpha1)
+
+A history is one JSON object. It is separate from the scenario and report contracts. The reader rejects unknown
+or duplicate fields, unsupported versions, missing required fields, wrong types, and trailing JSON.
+
+| Field | Meaning |
+|---|---|
+| `apiVersion` | Required; `streamjack.dev/history/v1alpha1`. |
+| `runId` | Required nonblank string identifying the run. |
+| `completeness` | Required object with `status` (`COMPLETE` or `PARTIAL`) and `reasons` (array of nonblank strings, empty for `COMPLETE` and required to be nonempty for `PARTIAL`). `COMPLETE` covers the fixture's stated observation window, not all future activity. |
+| `events` | Required array of events in strictly increasing `sequence` order. |
+
+Each event requires `sequence` (32-bit integer), `type`, `recordId` (nonblank logical record ID, stable across
+retries), and `source` (nonblank observation source, such as `kafka-observer` or `fixture`). Optional fields:
+
+- `topic`, `partition`, and `offset` describe original record coordinates, except on `OFFSET_COMMITTED`. Set all
+  three together: a nonblank topic, nonnegative 32-bit partition, and nonnegative 64-bit offset.
+- `retryCoordinates` is a separate object with `topic`, `partition`, and `offset` for the actual retry delivery.
+  The original coordinates, if present, still describe the input record. A commit covers the retry position, not
+  the original position, for an observation that carries retry coordinates.
+- `group` (nonblank string) and `attempt` (positive 32-bit integer) scope events when known. Omission does not
+  narrow the scope. `phase` (nonblank string) can label the experiment stage.
+- `monotonicNanos` is a signed 64-bit integer from a local clock. A `source` used for timing must identify one clock
+  and event order; use different source IDs for different process instances. Compare nanos only within a source.
+  If either timestamp is absent or the nanos tie, compare `sequence` within that source. Global sequence is an
+  evidence reference, not a cross-process clock.
+
+| Event `type` | Extra rules |
+|---|---|
+| `PRODUCED`, `HANDLER_STARTED`, `EFFECT_RECORDED`, `DLQ_OBSERVED`, `STOPPED`, `RESTARTED`, `REDELIVERED` | No extra required fields. Stop/restart events refer to the record affected; a restart alone is not recovery. |
+| `HANDLER_FINISHED` | Requires `outcome`: `SUCCESS` or `FAILURE`. |
+| `OFFSET_COMMITTED` | Requires `group`, `topic`, `partition`, and `offset`. The offset is the committed **next** offset of that partition, including when it is a retry topic. It covers every known position strictly below it in scope; its required `recordId` is context and does not limit that range. No `retryCoordinates`. |
+| `SHARE_ACK` | Requires `ackType`: `ACCEPT`, `RELEASE`, `REJECT`, or `RENEW`. It applies to one record, not an offset range. |
+
+`outcome` and `ackType` are allowed only on their respective event types. Optional fields may be absent or null.
+
+The two checks examine settled or acknowledged records and return exact per-verdict record counts and the
+event sequences used for each record:
+
+- `missingExpectedDestination` flags a record covered by an ordinary offset commit or by a share `ACCEPT` or
+  `REJECT` if no effect, dead-letter record, or later redelivery was observed. An observed effect or dead-letter
+  record is enough to establish a destination without timing it. Redelivery alone must be ordered after
+  settlement within the same source; otherwise it makes the result `INCONCLUSIVE`, as does partial evidence
+  that could hide a destination or recovery.
+- `acknowledgedBeforeCompletion` compares each covering offset commit or share acknowledgement with the record's
+  handler finish (success or failure) or recorded effect, matching known group, attempt, and delivery position.
+  It passes with a same-source completion before the acknowledgement. It fails if the evidence shows only later
+  completions and no relevant completion might be missing or unordered. Missing completion and cross-source-only
+  timing are `INCONCLUSIVE`; the check does not use wall clocks or topic arrival.
+
+A record's failed comparison takes priority over an inconclusive one, and a failed record takes priority in
+the overall result. A complete history with no applicable records has zero findings; a partial history with
+no applicable records is inconclusive. The separate effect count lists every observed effect sequence per
+record, including all duplicates. It does not change either verdict.
+
+See [ADR-0004](adr/0004-runner-and-experiment-evidence-boundaries.md) for what the runner and fixtures may collect.
+
 ## Evidence and checks
 
 | Check | Category | Failure condition |
@@ -413,7 +470,6 @@ The [case study](quarkus-workshop-pilot.md) documents the earlier simulated regr
 
 ### Next for consumer testing
 
-A shared delivery history and deterministic checks that work across consumer failure families (a dead-letter write
-that fails, an acknowledgement before the work finishes, a process stopped mid-retry), so new experiments reuse code
-instead of starting over. It will get its own versioned contract when implemented; the scenario and report contracts
-above do not change.
+The [delivery history contract](#delivery-history-contract-streamjackdevhistoryv1alpha1) and checks are tested on
+synthetic histories for three failure families: a failed dead-letter write, an early acknowledgement, and a stop
+mid-retry. The next step is to have disposable experiments emit the shared format.

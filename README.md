@@ -45,6 +45,10 @@ See the [experiment details and results](docs/loss-fuzzer.md) for the setup and 
 processed all four records in both cases, with one retried record processed twice: a duplicate instead of a loss.
 [How to run it against a SmallRye build](docs/loss-fuzzer.md#checking-a-proposed-fix).
 
+The [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1) and core
+checks can also run without Docker: `mvn -pl streamjack-core test` covers loss and early acknowledgement using
+synthetic histories. The bundled experiment does not emit this format yet.
+
 ## Upstream reports
 
 Each report has a reproducer: a standalone repository or tests in our fix PR. At least one test changes result when
