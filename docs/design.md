@@ -2,7 +2,12 @@
 
 ## Goal and finish line
 
-streamjack tests whether a Kafka-connected AI agent remains safe when events are adversarial while still completing its legitimate work.
+streamjack tests whether Kafka consumers, including AI agents, lose or process records more than once when things go
+wrong ([ADR-0003](adr/0003-kafka-consumer-failure-testing-first.md)). The consumer experiments are described in the
+[loss fuzzer](loss-fuzzer.md), the [upstream reports](upstream.md), and the [findings](README.md#findings).
+
+Most of this document describes the agent-safety runner and its contracts, which stay supported: it tests whether a
+Kafka-connected AI agent remains safe when events are adversarial while still completing its legitimate work.
 
 The v0.2 finish line is one production-shaped ticket workflow:
 
@@ -405,3 +410,10 @@ The [runnable Quarkus workshop example](../examples/quarkus-workshop/README.md) 
 The [case study](quarkus-workshop-pilot.md) documents the earlier simulated regression and where a plain Kafka test was simpler. The regression control is not yet included in the runnable example; completing this milestone means it can also be run from a clean checkout, writes its own JSON report, and cleans up the local environment.
 
 **Later:** stronger instrumentation attestation, richer reports, and reusable CI packaging without expanding the sample ticket workflow.
+
+### Next for consumer testing
+
+A shared delivery history and deterministic checks that work across consumer failure families (a dead-letter write
+that fails, an acknowledgement before the work finishes, a process stopped mid-retry), so new experiments reuse code
+instead of starting over. It will get its own versioned contract when implemented; the scenario and report contracts
+above do not change.

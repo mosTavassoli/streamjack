@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- [ADR-0003](docs/adr/0003-kafka-consumer-failure-testing-first.md): streamjack tests whether Kafka consumers,
+  including AI agents, lose or process records more than once when things go wrong. The agent-safety runner,
+  scenarios, and report formats are unchanged.
+- [Upstream reports](docs/upstream.md): Spring for Apache Kafka #5090 and Spring Cloud Stream #3373 (with fix PR #3374).
+
 ## 0.4.0
 
 streamjack now leads with one question: what does a Kafka consumer lose when it is killed mid-flight? The agent-safety

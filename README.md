@@ -47,11 +47,14 @@ processed all four records in both cases, with one retried record processed twic
 
 ## Upstream reports
 
-Each report has a standalone reproducer whose tests flip when the problem is fixed. When someone proposes a fix, we
-run the reproducer against it on a real broker and post the before/after numbers.
+Each report has a reproducer whose tests flip when the problem is fixed: a standalone repository, or the tests in our
+fix PR. When someone proposes a fix, we run the reproducer against it on a real broker and post the before/after
+numbers.
 
 | Issue | What we observed | Status |
 |---|---|---|
+| Spring Cloud Stream [#3373](https://github.com/spring-cloud/spring-cloud-stream/issues/3373) | A polled consumer with a dead-letter topic committed the record's offset when the DLQ send failed, so the record was lost. Seen on `main` after the #3350 fix. | Reported. Our fix, [PR #3374](https://github.com/spring-cloud/spring-cloud-stream/pull/3374), requeues the record; its new test fails without the change. Awaiting maintainer review |
+| Spring Kafka [#5090](https://github.com/spring-projects/spring-kafka/issues/5090) | A share-group listener returning a `CompletableFuture` had its offset committed before the future completed; a failed future never reached the recoverer. [Reproducer](https://github.com/mosTavassoli/spring-kafka-share-async-result-repro) | Reported |
 | Spring Kafka [#5027](https://github.com/spring-projects/spring-kafka/issues/5027) | An async `@KafkaListener` committed a failed record's offset before redelivery or recovery. At the chosen close point on Windows, the async listener skipped the record after restart in 9/9 rounds; the blocking control redelivered and dead-lettered it once in 9/9. [Reproducer](https://github.com/mosTavassoli/spring-kafka-async-commit-repro) | Reported. Fix proposed in [PR #5028](https://github.com/spring-projects/spring-kafka/pull/5028); on Windows, the base skipped the record in 3/3 trials and the PR dead-lettered it once in [6/6 trials](https://github.com/spring-projects/spring-kafka/pull/5028#issuecomment-7484486759). Awaiting maintainer review |
 | SmallRye [#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) | Delayed retry committed past an unfinished record, which was lost when the app was killed. Found by the loss fuzzer above. [Reproducer](https://github.com/mosTavassoli/smallrye-delayed-retry-commit-repro/tree/a1faa99) | Reported. Fix proposed in [PR #3656](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656); the record was processed after the kill in [3 of 3 runs with it](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656#issuecomment-7435375712). Awaiting maintainer review |
 | Spring Kafka [#5012](https://github.com/spring-projects/spring-kafka/issues/5012) | The share consumer's default sync commit dropped acknowledgement failures without a log. [Reproducer](https://github.com/mosTavassoli/spring-kafka-share-silent-ack-repro) | Confirmed as a bug; fix merged for 4.2.1 (not yet released). [PR #5017](https://github.com/spring-projects/spring-kafka/pull/5017) by karanratra; [verified before/after](https://github.com/spring-projects/spring-kafka/pull/5017#issuecomment-7435608227) on a real broker on Windows |

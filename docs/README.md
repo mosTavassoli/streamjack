@@ -2,7 +2,16 @@
 
 Where to look, by question. Each page links to the tests and data behind it.
 
-## Use it
+## Test Kafka consumers
+
+| Question | Page |
+|---|---|
+| What happens to records when a consumer is killed mid-flight? | [Loss fuzzer](loss-fuzzer.md) |
+| Which problems were reported to the projects, and how were they checked? | [Upstream reports](upstream.md) |
+| Which studies ran, and what did they find (including null results)? | [Findings](#findings) |
+| Why does streamjack lead with consumer failures? | [ADR-0003](adr/0003-kafka-consumer-failure-testing-first.md) |
+
+## Use the agent-safety runner
 
 | Question | Page |
 |---|---|
@@ -21,7 +30,7 @@ Where to look, by question. Each page links to the tests and data behind it.
 | Report format (`streamjack.dev/report/v1alpha2`) | [Report contract](design.md#report-contract-streamjackdevreportv1alpha2) |
 | Security modes of the sample agent | [Security modes](design.md#security-modes) |
 | Durable follow-ups: configuration and schema | [Durable follow-ups](design.md#durable-follow-ups-opt-in) |
-| Why was it built this way? | [ADR-0001: one ticket-agent slice](adr/0001-ticket-agent-vertical-slice.md), [ADR-0002: durable follow-ups](adr/0002-durable-follow-ups.md) |
+| Why was it built this way? | [ADR-0001: one ticket-agent slice](adr/0001-ticket-agent-vertical-slice.md), [ADR-0002: durable follow-ups](adr/0002-durable-follow-ups.md), [ADR-0003: consumer failure testing first](adr/0003-kafka-consumer-failure-testing-first.md) |
 
 ## Findings
 

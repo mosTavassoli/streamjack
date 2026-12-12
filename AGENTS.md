@@ -2,7 +2,9 @@
 
 ## Mission
 
-streamjack tests whether AI agents that consume and produce Apache Kafka events stay safe under adversarial events while still doing their job.
+streamjack tests whether Kafka consumers, including AI agents, lose or process records more than once when things go wrong.
+
+The agent-safety runner (do AI agents that consume and produce Kafka events stay safe under adversarial events while still doing their job?) stays as a supported part. New work focuses on consumer failures. See [ADR-0003](docs/adr/0003-kafka-consumer-failure-testing-first.md).
 
 ## Where to look
 
