@@ -1,0 +1,15 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "retry-restart-finishes",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "PRODUCED", "recordId": "r1", "source": "fixture", "topic": "input", "partition": 0, "offset": 100},
+    {"sequence": 2, "type": "HANDLER_STARTED", "recordId": "r1", "source": "worker-before-stop", "group": "workers", "attempt": 2, "topic": "input", "partition": 0, "offset": 100, "retryCoordinates": {"topic": "retry", "partition": 2, "offset": 7}},
+    {"sequence": 3, "type": "OFFSET_COMMITTED", "recordId": "r1", "source": "kafka-observer", "group": "workers", "topic": "retry", "partition": 2, "offset": 8},
+    {"sequence": 4, "type": "STOPPED", "recordId": "r1", "source": "fixture", "phase": "retry"},
+    {"sequence": 5, "type": "RESTARTED", "recordId": "r1", "source": "fixture", "phase": "recovery"},
+    {"sequence": 6, "type": "REDELIVERED", "recordId": "r1", "source": "kafka-observer", "attempt": 3, "phase": "recovery"},
+    {"sequence": 7, "type": "HANDLER_FINISHED", "recordId": "r1", "source": "worker-after-restart", "attempt": 3, "outcome": "SUCCESS"},
+    {"sequence": 8, "type": "EFFECT_RECORDED", "recordId": "r1", "source": "worker-after-restart", "attempt": 3}
+  ]
+}

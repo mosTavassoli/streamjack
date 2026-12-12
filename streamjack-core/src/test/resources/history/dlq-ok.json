@@ -1,0 +1,11 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "dlq-ok",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "PRODUCED", "recordId": "r1", "source": "fixture", "topic": "input", "partition": 0, "offset": 4},
+    {"sequence": 2, "type": "HANDLER_FINISHED", "recordId": "r1", "source": "fixture", "outcome": "FAILURE"},
+    {"sequence": 3, "type": "DLQ_OBSERVED", "recordId": "r1", "source": "kafka-observer"},
+    {"sequence": 4, "type": "OFFSET_COMMITTED", "recordId": "r1", "source": "kafka-observer", "group": "workers", "topic": "input", "partition": 0, "offset": 5}
+  ]
+}

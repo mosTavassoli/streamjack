@@ -1,0 +1,9 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "incomplete-evidence",
+  "completeness": {"status": "PARTIAL", "reasons": ["effect and completion collection stopped early"]},
+  "events": [
+    {"sequence": 1, "type": "PRODUCED", "recordId": "r1", "source": "fixture", "topic": "input", "partition": 0, "offset": 4},
+    {"sequence": 2, "type": "OFFSET_COMMITTED", "recordId": "r1", "source": "fixture", "group": "workers", "topic": "input", "partition": 0, "offset": 5}
+  ]
+}

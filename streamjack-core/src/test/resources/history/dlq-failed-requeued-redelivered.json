@@ -1,0 +1,11 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "dlq-failed-requeued-redelivered",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "PRODUCED", "recordId": "r1", "source": "fixture", "topic": "input", "partition": 0, "offset": 4},
+    {"sequence": 2, "type": "HANDLER_FINISHED", "recordId": "r1", "source": "fixture", "attempt": 1, "outcome": "FAILURE"},
+    {"sequence": 3, "type": "OFFSET_COMMITTED", "recordId": "r1", "source": "fixture", "group": "workers", "topic": "input", "partition": 0, "offset": 5},
+    {"sequence": 4, "type": "REDELIVERED", "recordId": "r1", "source": "fixture", "attempt": 2, "phase": "recovery"}
+  ]
+}

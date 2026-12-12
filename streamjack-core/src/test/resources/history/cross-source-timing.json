@@ -1,0 +1,9 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "cross-source-timing",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "SHARE_ACK", "recordId": "r1", "source": "kafka-observer", "ackType": "ACCEPT", "monotonicNanos": 20},
+    {"sequence": 2, "type": "HANDLER_FINISHED", "recordId": "r1", "source": "fixture", "outcome": "FAILURE", "monotonicNanos": 30}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "apiVersion": "streamjack.dev/history/v1alpha1",
+  "runId": "ack-before-failed-future",
+  "completeness": {"status": "COMPLETE", "reasons": []},
+  "events": [
+    {"sequence": 1, "type": "HANDLER_STARTED", "recordId": "r1", "source": "fixture", "attempt": 1},
+    {"sequence": 2, "type": "SHARE_ACK", "recordId": "r1", "source": "fixture", "attempt": 1, "ackType": "ACCEPT", "monotonicNanos": 20},
+    {"sequence": 3, "type": "HANDLER_FINISHED", "recordId": "r1", "source": "fixture", "attempt": 1, "outcome": "FAILURE", "monotonicNanos": 30}
+  ]
+}
