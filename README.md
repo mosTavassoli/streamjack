@@ -47,9 +47,8 @@ processed all four records in both cases, with one retried record processed twic
 
 ## Upstream reports
 
-Each report has a reproducer whose tests flip when the problem is fixed: a standalone repository, or the tests in our
-fix PR. When someone proposes a fix, we run the reproducer against it on a real broker and post the before/after
-numbers.
+Each report has a reproducer: a standalone repository or tests in our fix PR. At least one test changes result when
+the problem is fixed. We check proposed fixes on a real broker and post the before/after numbers.
 
 | Issue | What we observed | Status |
 |---|---|---|
