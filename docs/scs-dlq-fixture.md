@@ -56,7 +56,7 @@ without Docker with `mvn -pl scs-dlq-fixture -am test`.
 | Kafka broker image | `apache/kafka:4.2.1` |
 
 The module uses the Spring Boot parent and Spring Cloud Stream BOM, not the reactor's Quarkus BOM.
-The Kafka client and Spring versions were checked with `mvn -pl scs-dlq-fixture dependency:tree`.
+The Kafka client and Spring versions were checked with `mvn -pl scs-dlq-fixture -am dependency:tree`.
 Because it uses the Spring Boot parent, the module declares its own streamjack version;
 bump it with the other modules on release.
 
