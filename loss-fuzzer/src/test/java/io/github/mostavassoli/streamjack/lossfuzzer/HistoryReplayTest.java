@@ -6,12 +6,11 @@ import static io.github.mostavassoli.streamjack.lossfuzzer.LossHistory.AFTER;
 import static io.github.mostavassoli.streamjack.lossfuzzer.LossHistory.BEFORE;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks;
 import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.RecordResult;
 import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.Verdict;
 import io.github.mostavassoli.streamjack.core.history.History;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
-import io.github.mostavassoli.streamjack.core.history.HistoryReader;
+import io.github.mostavassoli.streamjack.testkit.Histories;
 import java.io.IOException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -23,8 +22,9 @@ class HistoryReplayTest {
     void judgesCapturedHistoryWithoutKafka(String file, Verdict failSlowVerdict) throws IOException {
         try (var input = getClass().getResourceAsStream("/histories/" + file)) {
             assertThat(input).as(file).isNotNull();
-            History history = new HistoryReader().read(input, file);
-            var result = DeliveryChecks.missingExpectedDestination(history);
+            var replay = Histories.replay(input, file);
+            History history = replay.history();
+            var result = replay.result();
             assertThat(history.completeness().status()).isEqualTo(History.Status.COMPLETE);
             assertThat(result.unsettledRecordIds()).isEmpty();
             assertThat(result.verdict()).isEqualTo(failSlowVerdict);

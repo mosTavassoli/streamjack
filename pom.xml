@@ -18,6 +18,7 @@
 
     <modules>
         <module>streamjack-core</module>
+        <module>consumer-testkit</module>
         <module>streamjack-kafka</module>
         <module>sample-agent</module>
         <module>crash-fixture</module>

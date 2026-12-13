@@ -117,6 +117,7 @@ GitHub Checks, and optional models.
 
 ```text
 streamjack-core/    delivery history and scenario contracts, deterministic checks, reports (no Kafka or LLM dependency)
+consumer-testkit/   shared Kafka observation and history helpers for consumer fixtures (not published)
 loss-fuzzer/        bundled SmallRye crash and delayed-retry experiment (not published)
 scs-dlq-fixture/    Spring Cloud Stream polled consumer, dead-letter write failure (not published)
 ordered-key-fixture/ SmallRye ordered=key crash fixture on its own pinned stack (not published)

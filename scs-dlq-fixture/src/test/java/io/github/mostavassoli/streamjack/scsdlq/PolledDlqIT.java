@@ -19,6 +19,8 @@ import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Outcome;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Type;
 import io.github.mostavassoli.streamjack.core.history.HistoryReader;
+import io.github.mostavassoli.streamjack.testkit.Histories;
+import io.github.mostavassoli.streamjack.testkit.KafkaObservations;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -91,7 +93,6 @@ class PolledDlqIT {
         var writer = JsonMapper.builder()
                 .changeDefaultPropertyInclusion(value -> value.withValueInclusion(JsonInclude.Include.NON_NULL))
                 .build().writerWithDefaultPrettyPrinter();
-        var reader = new HistoryReader();
         var failures = new ArrayList<String>();
         var summaries = new ArrayList<String>();
 
@@ -110,7 +111,7 @@ class PolledDlqIT {
                         Result result = DeliveryChecks.missingExpectedDestination(history);
                         counts.merge(result.verdict(), 1, Integer::sum);
                         try {
-                            if (!result.equals(DeliveryChecks.missingExpectedDestination(reader.read(file)))) {
+                            if (!result.equals(Histories.check(file))) {
                                 failures.add(name + ": replay result differs from the in-memory result");
                             }
                         } catch (HistoryReader.HistoryException e) {
@@ -190,9 +191,7 @@ class PolledDlqIT {
                 observe("restart context and poll", this::restart);
                 observe("scan DLQ", this::scanDlq);
             }
-            var completeness = new History.Completeness(
-                    reasons.isEmpty() ? History.Status.COMPLETE : History.Status.PARTIAL, reasons);
-            return new History(History.API_VERSION, runId, completeness, events);
+            return Histories.finish(runId, events, reasons);
         }
 
         void verify(Result result, List<String> failures) {
@@ -335,11 +334,10 @@ class PolledDlqIT {
         }
 
         private void readCommit(String phase) throws Exception {
-            var committed = admin.listConsumerGroupOffsets(group).partitionsToOffsetAndMetadata()
-                    .get(OBSERVER_WAIT.toSeconds(), SECONDS).get(inputPartition());
+            Long committed = KafkaObservations.committedOffset(admin, group, inputPartition(), OBSERVER_WAIT);
             if (committed != null) {
                 event(OFFSET_COMMITTED, OBSERVER, phase,
-                        new Coordinates(original.topic(), original.partition(), committed.offset()), null);
+                        new Coordinates(original.topic(), original.partition(), committed), null);
             }
         }
 
@@ -354,17 +352,13 @@ class PolledDlqIT {
                 long beginning = consumer.beginningOffsets(partitions, OBSERVER_WAIT).get(partition);
                 long end = consumer.endOffsets(partitions, OBSERVER_WAIT).get(partition);
                 consumer.seek(partition, beginning);
-                long deadline = deadline(OBSERVER_WAIT);
-                long position = beginning;
-                while (position < end && before(deadline)) {
-                    for (var record : consumer.poll(READ_POLL)) {
-                        if (recordId.equals(record.key())) {
-                            event(DLQ_OBSERVED, OBSERVER, "dlq-scan", original, null);
-                        }
-                    }
-                    position = consumer.position(partition, READ_POLL);
-                }
-                if (position < end) {
+                boolean reachedEnd = KafkaObservations.scan(consumer, beginning, end, deadline(OBSERVER_WAIT),
+                        READ_POLL, () -> consumer.position(partition, READ_POLL), record -> {
+                            if (recordId.equals(record.key())) {
+                                event(DLQ_OBSERVED, OBSERVER, "dlq-scan", original, null);
+                            }
+                        });
+                if (!reachedEnd) {
                     reasons.add("DLQ scan timed out before reaching the observed end offset");
                 }
             }

@@ -23,20 +23,18 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks;
 import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.RecordResult;
 import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.Result;
 import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.Verdict;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
-import io.github.mostavassoli.streamjack.core.history.HistoryReader;
+import io.github.mostavassoli.streamjack.testkit.Histories;
+import io.github.mostavassoli.streamjack.testkit.KafkaObservations;
 import io.smallrye.reactive.messaging.kafka.KafkaConnector;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.MemberDescription;
 import org.apache.kafka.clients.admin.NewTopic;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
-import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
@@ -198,7 +196,7 @@ class LossExperimentIT {
         var history = collector.history();
         Path historyFile = work.resolve(c.name() + ".json");
         new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(historyFile.toFile(), history);
-        Result delivery = DeliveryChecks.missingExpectedDestination(new HistoryReader().read(historyFile));
+        Result delivery = Histories.check(historyFile);
         List<RecordEvidence> records = new ArrayList<>();
         for (String payload : SEND_ORDER) {
             var observed = history.events().stream().filter(e -> payload.equals(e.recordId())).toList();
@@ -284,9 +282,7 @@ class LossExperimentIT {
 
     private static Long committedOffset(String bootstrap, String group, String topic) throws Exception {
         try (Admin admin = admin(bootstrap)) {
-            OffsetAndMetadata offset = admin.listConsumerGroupOffsets(group).partitionsToOffsetAndMetadata()
-                    .get(10, TimeUnit.SECONDS).get(new TopicPartition(topic, 0));
-            return offset == null ? null : offset.offset();
+            return KafkaObservations.committedOffset(admin, group, new TopicPartition(topic, 0), Duration.ofSeconds(10));
         }
     }
 
@@ -354,14 +350,13 @@ class LossExperimentIT {
             consumer.seekToBeginning(List.of(tp));
             long end = consumer.endOffsets(List.of(tp)).get(tp);
             long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
-            while (consumer.position(tp) < end && System.nanoTime() < deadline) {
-                for (ConsumerRecord<String, String> record : consumer.poll(Duration.ofMillis(200))) {
-                    if (record.offset() < end) {
-                        keys.add(record.key());
-                    }
-                }
-            }
-            if (consumer.position(tp) < end) {
+            boolean reachedEnd = KafkaObservations.scan(consumer, consumer.position(tp), end, deadline,
+                    Duration.ofMillis(200), () -> consumer.position(tp), record -> {
+                        if (record.offset() < end) {
+                            keys.add(record.key());
+                        }
+                    });
+            if (!reachedEnd) {
                 reasons.add("DLQ scan timed out before reaching the observed end offset");
             }
         }

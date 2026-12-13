@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added an internal [consumer testkit](docs/consumer-testkit.md) shared by the polled DLQ fixture and loss fuzzer.
 - Added a [weekly status watch](docs/upstream.md#keeping-status-current) for upstream issues and pull requests.
 
 - Added a strict [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)

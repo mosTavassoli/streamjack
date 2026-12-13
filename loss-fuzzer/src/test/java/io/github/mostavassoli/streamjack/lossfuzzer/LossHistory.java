@@ -7,6 +7,7 @@ import io.github.mostavassoli.streamjack.core.history.HistoryEvent;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Type;
 import io.github.mostavassoli.streamjack.core.history.HistoryReader;
+import io.github.mostavassoli.streamjack.testkit.Histories;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -145,8 +146,6 @@ final class LossHistory {
     }
 
     History history() {
-        return new History(History.API_VERSION, runId,
-                new History.Completeness(reasons.isEmpty() ? History.Status.COMPLETE : History.Status.PARTIAL, reasons),
-                events);
+        return Histories.finish(runId, events, reasons);
     }
 }

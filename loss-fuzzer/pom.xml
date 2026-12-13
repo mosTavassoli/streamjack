@@ -53,6 +53,12 @@
     <dependencies>
         <dependency>
             <groupId>io.github.mostavassoli.streamjack</groupId>
+            <artifactId>consumer-testkit</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.mostavassoli.streamjack</groupId>
             <artifactId>streamjack-core</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
