@@ -57,12 +57,14 @@ expanded key into the value. Keys must be unique after expansion; the limit is 1
 Omit `stop.command` for a force stop of the directly launched process. For graceful stop, containers, or any app
 that spawns children, supply `stop.command` as an argv list that stops the whole app; Streamjack does not kill process
 trees. Use a foreground start command that exits when the target stops. If the stop command fails or times out,
-Streamjack force-stops only the foreground process and records the failure. It also attempts cleanup on Ctrl+C;
+Streamjack force-stops only the foreground process, marks the window missed, and does not restart the target.
+The target may still be running; check it before retrying. Streamjack also attempts cleanup on Ctrl+C;
 a hard kill of Streamjack itself cannot run cleanup. `stop.timeoutSeconds` bounds the command and foreground exit
 wait; forced cleanup gets a separate bounded wait.
 
 The timer starts on the last confirmed input append. Admin lookups run separately and can't hold up the stop.
 The report records the planned and actual delay, and the age of the latest completed pre-stop snapshot, if any.
+A member seen in any pre-stop group observation cannot satisfy the restart wait.
 A late stop beyond tolerance, missing snapshot, or app that exited before stop is a `MISSED_WINDOW`, not a consumer
 pass or fail. Use fresh topics and a fresh group on each repeat.
 

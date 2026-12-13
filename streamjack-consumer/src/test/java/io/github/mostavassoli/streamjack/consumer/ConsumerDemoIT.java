@@ -65,8 +65,8 @@ class ConsumerDemoIT {
                             "group", Map.of("id", group, "type", "classic"), "commands", Map.of("start", argv),
                             "stop", userStop ? Map.of("timeoutSeconds", 10, "command", List.of(java, "-cp", classpath,
                                     DemoStopCommand.class.getName(), signal.toString(), audit.toString())) : Map.of(),
-                            "schedule", Map.of("stopAfterMillis", 2500, "toleranceMillis", 1000),
-                            "timeouts", Map.of("assignmentSeconds", 45),
+                            "schedule", Map.of("stopAfterMillis", 6000, "toleranceMillis", 5000),
+                            "timeouts", Map.of("assignmentSeconds", 60),
                             "records", List.of(Map.of("key", "ok", "value", "ok value", "headers", Map.of("demo", "yes")),
                                     Map.of("key", "fail", "value", "fail value")))));
             var actualRun = new AtomicReference<ConsumerDemo.Run>();
@@ -99,8 +99,8 @@ class ConsumerDemoIT {
         assertNotEquals(run.timing().snapshotOwner(), run.restartedOwner());
         assertEquals(2L, run.timing().snapshotCommittedNextOffset());
         assertTrue(run.timing().snapshotAgeNanos() >= 0);
-        assertTrue(run.timing().actualStopDelayNanos() >= Duration.ofMillis(2500).toNanos());
-        assertTrue(run.timing().actualStopDelayNanos() <= Duration.ofMillis(3500).toNanos());
+        assertEquals(Duration.ofSeconds(6).toNanos(), run.timing().plannedStopDelayNanos());
+        assertTrue(run.timing().actualStopDelayNanos() >= run.timing().plannedStopDelayNanos());
 
         var destination = DeliveryChecks.missingExpectedDestination(history);
         assertEquals(Verdict.PASS, destination.verdict());

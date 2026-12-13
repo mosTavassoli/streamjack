@@ -39,10 +39,11 @@ final class ProcessController implements AutoCloseable {
 
     synchronized StopResult stop() {
         boolean wasAlive = app != null && app.alive();
+        boolean targetConfirmed = app != null && settings.command().isEmpty();
         var issues = new ArrayList<String>();
         try {
             if (command == null && app != null && !settings.command().isEmpty()) {
-                runStopCommand(issues);
+                targetConfirmed = runStopCommand(issues);
             }
         } finally {
             try {
@@ -63,10 +64,11 @@ final class ProcessController implements AutoCloseable {
                 }
             }
         }
-        return new StopResult(wasAlive, app == null && command == null, List.copyOf(issues));
+        boolean directProcessesGone = app == null && command == null;
+        return new StopResult(wasAlive, directProcessesGone, targetConfirmed && directProcessesGone, List.copyOf(issues));
     }
 
-    private void runStopCommand(List<String> issues) {
+    private boolean runStopCommand(List<String> issues) {
         long start = clock.now();
         long budget = settings.timeout().toNanos();
         try {
@@ -77,6 +79,8 @@ final class ProcessController implements AutoCloseable {
                 issues.add("Stop command exited with code " + command.exitCode() + "; forcing the foreground app");
             } else if (!app.await(Math.max(0, budget - (clock.now() - start)))) {
                 issues.add("Stop command returned but the foreground app did not exit; forcing it");
+            } else {
+                return true;
             }
         } catch (IOException failed) {
             issues.add("Could not launch stop command; forcing the foreground app");
@@ -84,6 +88,7 @@ final class ProcessController implements AutoCloseable {
             Thread.currentThread().interrupt();
             issues.add("Interrupted while running stop command; forcing the foreground app");
         }
+        return false;
     }
 
     /** Clean up even when this thread was interrupted, without extending the wait on each interrupt. */
@@ -129,7 +134,7 @@ final class ProcessController implements AutoCloseable {
     public void close() {
         var result = cleanup();
         result.issues().forEach(System.err::println);
-        if (!result.gone()) {
+        if (!result.directProcessesGone()) {
             // Leave the hook registered for one more cleanup attempt at JVM shutdown.
             throw new IllegalStateException("Could not clean up the foreground app");
         }
@@ -192,6 +197,6 @@ final class ProcessController implements AutoCloseable {
         }
     }
 
-    record StopResult(boolean wasAlive, boolean gone, List<String> issues) {
+    record StopResult(boolean wasAlive, boolean directProcessesGone, boolean targetShutdownConfirmed, List<String> issues) {
     }
 }

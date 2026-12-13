@@ -2,15 +2,29 @@ package io.github.mostavassoli.streamjack.consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.mostavassoli.streamjack.core.history.History;
+import io.github.mostavassoli.streamjack.core.history.HistoryEvent;
+import io.github.mostavassoli.streamjack.core.history.HistoryReader;
 import io.github.mostavassoli.streamjack.testkit.Histories;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class LifecycleTest {
     private static final long MS = 1_000_000;
@@ -33,7 +47,7 @@ class LifecycleTest {
             release.await();
             return new TimedStop.AdminState("too-late", 3L);
         });
-        var app = new FakeChild();
+        var app = new FakeChild(clock);
         try (var controller = fakeController(clock, false, app)) {
             controller.start(START);
             assertTrue(entered.await(5, TimeUnit.SECONDS));
@@ -59,7 +73,7 @@ class LifecycleTest {
         clock.extraSleep = 40 * MS;
         var slot = new TimedStop.Snapshots(clock);
         slot.complete("first", null);
-        var app = new FakeChild();
+        var app = new FakeChild(clock);
         try (var controller = fakeController(clock, false, app)) {
             controller.start(START);
             var stopped = TimedStop.at(0, SCHEDULE, "first", clock, slot, app::alive, controller::stop);
@@ -76,7 +90,7 @@ class LifecycleTest {
     void absenceOfCompletedSnapshotIsMissedEvenWithAnOnTimeStop() throws Exception {
         var clock = new FakeClock();
         var slot = new TimedStop.Snapshots(clock);
-        var app = new FakeChild();
+        var app = new FakeChild(clock);
         try (var controller = fakeController(clock, false, app)) {
             controller.start(START);
             var stopped = TimedStop.at(0, SCHEDULE, "first", clock, slot, app::alive, controller::stop);
@@ -91,7 +105,7 @@ class LifecycleTest {
         var clock = new FakeClock();
         var slot = new TimedStop.Snapshots(clock);
         slot.complete("first", null);
-        var app = new FakeChild();
+        var app = new FakeChild(clock);
         try (var controller = fakeController(clock, false, app)) {
             controller.start(START);
             app.alive = false;
@@ -104,38 +118,71 @@ class LifecycleTest {
     }
 
     @Test
-    void nonzeroStopCommandRecordsFailureAndForcesApp() throws Exception {
-        var app = new FakeChild();
-        var command = new FakeChild();
-        command.alive = false;
+    void nonzeroStopCommandForcesLauncherButDoesNotConfirmStopOrRestart() throws Exception {
+        var clock = new FakeClock();
+        var app = new FakeChild(clock);
+        var command = new FakeChild(clock);
+        command.exitsAt = 130 * MS;
         command.exitCode = 7;
-        try (var controller = fakeController(new FakeClock(), true, app, command)) {
+        var snapshots = new TimedStop.Snapshots(clock);
+        snapshots.complete("old", 2L);
+        try (var controller = fakeController(clock, true, app, command)) {
             controller.start(START);
-            var stopped = controller.stop();
-            assertTrue(stopped.gone());
+            var stopped = TimedStop.at(0, SCHEDULE, "old", clock, snapshots, app::alive, controller::stop);
             assertTrue(app.forced);
-            assertEquals(List.of("Stop command exited with code 7; forcing the foreground app"), stopped.issues());
+            assertFalse(app.alive());
+            assertFalse(stopped.appStopped());
+            assertFalse(stopped.targetShutdownConfirmed());
+            assertEquals(List.of("MISSED_WINDOW: Stop command exited with code 7; forcing the foreground app"),
+                    stopped.reasons());
+            assertNull(RestartObservation.run(stopped, controller, START, wait -> fail("assignment attempted"),
+                    Duration.ofSeconds(1), clock, new ArrayList<>(), owner -> fail("restarted")));
+            assertEquals(TrialSummary.Status.MISSED_WINDOW,
+                    TrialSummary.from(Histories.finish("test", List.of(), stopped.reasons()), stopped.timing()).status());
         }
     }
 
     @Test
     void timedOutStopCommandAndAppAreBothTerminated() throws Exception {
-        var app = new FakeChild();
-        var command = new FakeChild();
-        try (var controller = fakeController(new FakeClock(), true, app, command)) {
+        var clock = new FakeClock();
+        var app = new FakeChild(clock);
+        var command = new FakeChild(clock);
+        try (var controller = fakeController(clock, true, app, command)) {
             controller.start(START);
             var stopped = controller.stop();
-            assertTrue(stopped.gone());
+            assertTrue(stopped.directProcessesGone());
+            assertFalse(stopped.targetShutdownConfirmed());
             assertTrue(app.forced);
             assertTrue(command.forced);
             assertEquals(List.of("Stop command timed out; forcing the foreground app"), stopped.issues());
+            assertEquals(1000 * MS, clock.now());
+        }
+    }
+
+    @Test
+    void stopCommandAndForegroundExitShareOneWaitBudget() throws Exception {
+        var clock = new FakeClock();
+        var app = new FakeChild(clock);
+        var command = new FakeChild(clock);
+        command.exitsAt = 700 * MS;
+        app.exitsAt = 1100 * MS;
+        try (var controller = fakeController(clock, true, app, command)) {
+            controller.start(START);
+            var stopped = controller.stop();
+            assertTrue(stopped.directProcessesGone());
+            assertFalse(stopped.targetShutdownConfirmed());
+            assertFalse(command.forced);
+            assertTrue(app.forced);
+            assertEquals(List.of(1000 * MS), command.budgets);
+            assertEquals(List.of(300 * MS, 1000 * MS), app.budgets);
+            assertEquals(1000 * MS, clock.now());
         }
     }
 
     @Test
     void exceptionAndInterruptionStillCleanUp() {
-        var app = new FakeChild();
         var clock = new FakeClock();
+        var app = new FakeChild(clock);
         try {
             assertThrows(IllegalStateException.class, () -> {
                 try (var controller = fakeController(clock, false, app)) {
@@ -173,13 +220,111 @@ class LifecycleTest {
     @Test
     void exitDuringRestartAssignmentIsNotAnAssignmentTimeout() throws Exception {
         var clock = new FakeClock();
-        var app = new FakeChild();
+        var app = new FakeChild(clock);
         var result = AssignmentObserver.await(wait -> {
             app.alive = false;
             return List.of("new");
         }, Set.of("old"), app::alive, Duration.ofSeconds(1), clock);
         assertTrue(result.appExited());
         assertNull(result.owner());
+    }
+
+    @Test
+    void transientPreStopOwnerAndUnassignedMembersCannotSatisfyRestart() throws Exception {
+        var clock = new FakeClock();
+        var snapshots = new TimedStop.Snapshots(clock);
+        snapshots.complete("A", 0L);
+        snapshots.observeMembers(Set.of("unassigned-member"));
+        snapshots.complete("B", 1L);
+        snapshots.complete("A", 2L);
+        var old = new FakeChild(clock);
+        var replacement = new FakeChild(clock);
+        var launches = new ArrayDeque<>(List.of(old, replacement));
+        try (var controller = new ProcessController(new ConsumerConfig.Stop(List.of(), Duration.ofSeconds(1)),
+                argv -> launches.removeFirst(), clock)) {
+            controller.start(START);
+            var stopped = TimedStop.at(0, SCHEDULE, "A", clock, snapshots, old::alive, () -> {
+                snapshots.complete("post-stop", 3L);
+                return controller.stop();
+            });
+            assertEquals(Set.of("A", "B", "unassigned-member"), stopped.preStopMemberIds());
+            assertEquals(2L, stopped.timing().snapshotCommittedNextOffset());
+            assertTrue(stopped.reasons().isEmpty());
+            var owners = new ArrayDeque<>(List.of("B", "unassigned-member", "post-stop"));
+            assertEquals("post-stop", RestartObservation.run(stopped, controller, START,
+                    wait -> List.of(owners.removeFirst()), Duration.ofSeconds(1), clock, new ArrayList<>(),
+                    owner -> assertEquals("post-stop", owner)));
+            assertTrue(owners.isEmpty());
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(RestartFailure.class)
+    void restartFailuresPreservePartialArtifactsAndReportMissedWindow(RestartFailure failure, @TempDir Path temp)
+            throws Exception {
+        var clock = new FakeClock();
+        var replacement = new FakeChild(clock);
+        if (failure == RestartFailure.EARLY_EXIT) {
+            replacement.alive = false;
+        }
+        var reasons = new ArrayList<String>();
+        var stopped = new TimedStop.Result(TimedStop.notStarted(SCHEDULE), true, true, Set.of("old"), List.of());
+        try (var controller = new ProcessController(new ConsumerConfig.Stop(List.of(), Duration.ofSeconds(1)), argv -> {
+            if (failure == RestartFailure.LAUNCH_ERROR) {
+                throw new IOException("fake launch failure");
+            }
+            return replacement;
+        }, clock)) {
+            var config = Files.writeString(temp.resolve("test.yaml"), """
+                    apiVersion: streamjack.dev/v1alpha1
+                    kind: ConsumerTest
+                    spec:
+                      bootstrap: localhost:9092
+                      topics: {input: input, output: output, dlq: dlq}
+                      group: {type: classic, id: group}
+                      commands: {start: ['ignored']}
+                      records: [{key: a, value: abc}]
+                    """);
+            var stdout = new ByteArrayOutputStream();
+            int exit = ConsumerTestCli.execute(new String[]{config.toString(), temp.toString()},
+                    new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, ignored -> {
+                        RestartObservation.run(stopped, controller, START, wait -> {
+                            if (failure == RestartFailure.ASSIGNMENT_ERROR) {
+                                throw new IOException("fake Admin failure");
+                            }
+                            return List.of(failure == RestartFailure.ASSIGNMENT_TIMEOUT ? "old" : "new");
+                        }, Duration.ofMillis(250), clock, reasons, owner -> {
+                            assertEquals(RestartFailure.OBSERVATION_EXIT, failure);
+                            replacement.alive = false;
+                            throw new IOException("fake observation interrupted by app exit");
+                        });
+                        var input = new HistoryEvent(1, HistoryEvent.Type.PRODUCED, "a", "producer", "input", 0, 0L,
+                                null, "group", null, null, null, null, null);
+                        return new ConsumerTestCli.Evidence(Histories.finish("test", List.of(input), reasons), stopped.timing());
+                    });
+            assertEquals(1, exit);
+            assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("MISSED_WINDOW: diagnostic only"));
+            var history = new HistoryReader().read(temp.resolve("history.json"));
+            assertEquals(History.Status.PARTIAL, history.completeness().status());
+            assertEquals(List.of(TimedStop.MISSED_PREFIX + failure.reason), history.completeness().reasons());
+            var json = new ObjectMapper().readTree(temp.resolve("summary.json").toFile());
+            assertEquals("MISSED_WINDOW", json.path("status").textValue());
+            assertEquals("a", json.path("inputs").get(0).path("recordId").textValue());
+        }
+    }
+
+    enum RestartFailure {
+        ASSIGNMENT_TIMEOUT("Timed out waiting for a different group owner"),
+        EARLY_EXIT("Replacement app exited before reassignment"),
+        OBSERVATION_EXIT("Replacement app exited before observation completed"),
+        LAUNCH_ERROR("Could not launch replacement app"),
+        ASSIGNMENT_ERROR("Could not verify replacement assignment");
+
+        final String reason;
+
+        RestartFailure(String reason) {
+            this.reason = reason;
+        }
     }
 
     private static ProcessController fakeController(FakeClock clock, boolean useCommand, FakeChild... children) {
@@ -207,18 +352,29 @@ class LifecycleTest {
     }
 
     private static final class FakeChild implements ProcessController.Child {
+        final FakeClock clock;
+        final List<Long> budgets = new ArrayList<>();
         boolean alive = true;
         boolean forced;
         int exitCode;
+        long exitsAt = Long.MAX_VALUE;
+
+        FakeChild(FakeClock clock) {
+            this.clock = clock;
+        }
 
         @Override
         public boolean alive() {
-            return alive;
+            return alive && clock.now() < exitsAt;
         }
 
         @Override
         public boolean await(long nanos) {
-            return !alive;
+            budgets.add(nanos);
+            if (alive()) {
+                clock.nanos += Math.min(nanos, exitsAt - clock.now());
+            }
+            return !alive();
         }
 
         @Override

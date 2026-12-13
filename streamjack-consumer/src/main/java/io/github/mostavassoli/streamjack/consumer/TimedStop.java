@@ -2,7 +2,9 @@ package io.github.mostavassoli.streamjack.consumer;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 import java.util.function.BooleanSupplier;
@@ -46,7 +48,8 @@ final class TimedStop {
             reasons.add(MISSED_PREFIX + "The pre-stop owner did not match the initial owner");
         }
         stopped.issues().forEach(issue -> reasons.add(MISSED_PREFIX + issue));
-        return new Result(timing, alive && stopped.gone(), stopped.gone(), List.copyOf(reasons));
+        return new Result(timing, alive && stopped.targetShutdownConfirmed(), stopped.targetShutdownConfirmed(),
+                cut.memberIds(), List.copyOf(reasons));
     }
 
     static Timing notStarted(ConsumerConfig.Schedule schedule) {
@@ -57,7 +60,8 @@ final class TimedStop {
                   String snapshotOwner, Long snapshotCommittedNextOffset) {
     }
 
-    record Result(Timing timing, boolean appStopped, boolean gone, List<String> reasons) {
+    record Result(Timing timing, boolean appStopped, boolean targetShutdownConfirmed, Set<String> preStopMemberIds,
+                  List<String> reasons) {
     }
 
     @FunctionalInterface
@@ -70,6 +74,7 @@ final class TimedStop {
 
     static final class Snapshots {
         private final MonotonicClock clock;
+        private final Set<String> memberIds = new HashSet<>();
         private Snapshot latest;
         private boolean frozen;
 
@@ -97,19 +102,28 @@ final class TimedStop {
 
         synchronized void complete(String owner, Long committedOffset) {
             if (!frozen) {
+                if (owner != null) {
+                    memberIds.add(owner);
+                }
                 latest = new Snapshot(clock.now(), owner, committedOffset);
+            }
+        }
+
+        synchronized void observeMembers(Set<String> observed) {
+            if (!frozen) {
+                memberIds.addAll(observed);
             }
         }
 
         synchronized Cut freeze() {
             frozen = true;
-            return new Cut(clock.now(), latest);
+            return new Cut(clock.now(), latest, Set.copyOf(memberIds));
         }
     }
 
     private record Snapshot(long completedAt, String owner, Long committedOffset) {
     }
 
-    private record Cut(long stopStartedAt, Snapshot snapshot) {
+    private record Cut(long stopStartedAt, Snapshot snapshot, Set<String> memberIds) {
     }
 }

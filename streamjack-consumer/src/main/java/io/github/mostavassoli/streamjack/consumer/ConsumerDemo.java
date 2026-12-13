@@ -10,7 +10,6 @@ import io.github.mostavassoli.streamjack.testkit.KafkaObservations;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.Collectors;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.MemberDescription;
 import org.apache.kafka.clients.producer.KafkaProducer;
@@ -53,16 +53,22 @@ final class ConsumerDemo {
             for (String topic : config.topics().all()) {
                 observer.requireFresh(topic);
             }
-            AssignmentObserver.Owners owners = wait -> owners(admin, config.group(), input, wait);
+            var snapshots = new TimedStop.Snapshots(clock);
+            AssignmentObserver.Owners initialOwners = wait -> {
+                var group = groupView(admin, config.group(), input, wait);
+                snapshots.observeMembers(group.memberIds());
+                return group.owners();
+            };
             try {
                 var initial = processes.start(config.start());
-                var first = AssignmentObserver.await(owners, Set.of(), initial::alive, config.assignmentTimeout(), clock);
+                var first = AssignmentObserver.await(initialOwners, Set.of(), initial::alive,
+                        config.assignmentTimeout(), clock);
                 if (first.owner() == null) {
                     reasons.add(TimedStop.MISSED_PREFIX + (first.appExited()
                             ? "App exited before initial assignment" : "Timed out waiting for initial assignment"));
                 } else {
                     var stopped = publishAndStop(config, input, admin, processes, initial, first.owner(),
-                            originals, events, clock);
+                            originals, events, clock, snapshots);
                     timing = stopped.timing();
                     reasons.addAll(stopped.reasons());
                     if (timing.snapshotCommittedNextOffset() != null) {
@@ -71,47 +77,12 @@ final class ConsumerDemo {
                     if (stopped.appStopped()) {
                         transition(events, STOPPED, originals, config.group(), "stop");
                     }
-                    if (stopped.gone()) {
-                        var replacement = processes.start(config.start());
-                        var oldOwners = new HashSet<>(Set.of(first.owner()));
-                        if (timing.snapshotOwner() != null) {
-                            oldOwners.add(timing.snapshotOwner());
-                        }
-                        var restarted = AssignmentObserver.await(owners, oldOwners, replacement::alive,
-                                config.assignmentTimeout(), clock);
-                        restartedOwner = restarted.owner();
-                        if (restartedOwner == null) {
-                            reasons.add(restarted.appExited() ? "Replacement app exited before reassignment"
-                                    : "Timed out waiting for a different group owner");
-                        } else {
-                            transition(events, RESTARTED, originals, config.group(), "restart");
-                            if (replacement.alive()) {
-                                try {
-                                    Long committed = KafkaObservations.committedOffset(admin, config.group(), input, IO_WAIT);
-                                    if (committed == null) {
-                                        reasons.add("Commit snapshot after restart was absent");
-                                    } else {
-                                        addCommit(events, input, config.group(), committed, "restart");
-                                    }
-                                } catch (ExecutionException | TimeoutException failed) {
-                                    reasons.add("Commit snapshot after restart could not be collected");
-                                }
-                            }
-                        }
-                        var evidence = new DestinationEvidence(originals.keySet());
-                        scan(observer, config.topics().output(), EFFECT_RECORDED, config.group(),
-                                originals, evidence, events, reasons);
-                        scan(observer, config.topics().dlq(), DLQ_OBSERVED, config.group(),
-                                originals, evidence, events, reasons);
-                        reasons.addAll(evidence.reasons());
-                    }
+                    restartedOwner = RestartObservation.run(stopped, processes, config.start(),
+                            wait -> groupView(admin, config.group(), input, wait).owners(), config.assignmentTimeout(),
+                            clock, reasons, owner -> observeRestart(config, input, admin, observer, originals, events, reasons));
                 }
             } finally {
-                var cleanup = processes.stop();
-                if (restartedOwner != null && !cleanup.wasAlive()) {
-                    reasons.add("Replacement app exited before observation completed");
-                }
-                reasons.addAll(cleanup.issues());
+                reasons.addAll(processes.stop().issues());
             }
             children = processes.apps();
         }
@@ -119,11 +90,31 @@ final class ConsumerDemo {
         return new Run(history, children, timing, restartedOwner);
     }
 
+    private static void observeRestart(ConsumerConfig config, TopicPartition input, Admin admin, TopicObserver observer,
+                                       Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons)
+            throws InterruptedException {
+        transition(events, RESTARTED, originals, config.group(), "restart");
+        try {
+            Long committed = KafkaObservations.committedOffset(admin, config.group(), input, IO_WAIT);
+            if (committed == null) {
+                reasons.add("Commit snapshot after restart was absent");
+            } else {
+                addCommit(events, input, config.group(), committed, "restart");
+            }
+        } catch (ExecutionException | TimeoutException failed) {
+            reasons.add("Commit snapshot after restart could not be collected");
+        }
+        var evidence = new DestinationEvidence(originals.keySet());
+        scan(observer, config.topics().output(), EFFECT_RECORDED, config.group(), originals, evidence, events, reasons);
+        scan(observer, config.topics().dlq(), DLQ_OBSERVED, config.group(), originals, evidence, events, reasons);
+        reasons.addAll(evidence.reasons());
+    }
+
     private static TimedStop.Result publishAndStop(ConsumerConfig config, TopicPartition input, Admin admin,
                                                    ProcessController processes,
                                                    ProcessController.Child initial, String owner,
                                                    Map<String, Coordinates> originals, List<HistoryEvent> events,
-                                                   MonotonicClock clock) throws Exception {
+                                                   MonotonicClock clock, TimedStop.Snapshots snapshots) throws Exception {
         try (var producer = new KafkaProducer<String, String>(Map.of(
                 "bootstrap.servers", config.bootstrap(), "acks", "all", "max.block.ms", IO_WAIT.toMillis(),
                 "key.serializer", StringSerializer.class.getName(),
@@ -150,9 +141,10 @@ final class ConsumerDemo {
                 originals.put(record.key(), position);
                 add(events, PRODUCED, record.key(), "producer", position, config.group(), "initial");
             }
-            var snapshots = new TimedStop.Snapshots(clock);
             var sampler = snapshots.sampleInBackground(() -> {
-                var found = owners(admin, config.group(), input, IO_WAIT);
+                var group = groupView(admin, config.group(), input, IO_WAIT);
+                snapshots.observeMembers(group.memberIds());
+                var found = group.owners();
                 Long committed = KafkaObservations.committedOffset(admin, config.group(), input, IO_WAIT);
                 return new TimedStop.AdminState(found.size() == 1 ? found.getFirst() : null, committed);
             });
@@ -165,20 +157,26 @@ final class ConsumerDemo {
         }
     }
 
-    private static List<String> owners(Admin admin, String group, TopicPartition input, Duration wait)
+    private static GroupView groupView(Admin admin, String group, TopicPartition input, Duration wait)
             throws InterruptedException, ExecutionException, TimeoutException {
         try {
             var description = admin.describeConsumerGroups(List.of(group)).all()
                     .get(wait.toNanos(), TimeUnit.NANOSECONDS).get(group);
-            return description.members().stream()
+            var owners = description.members().stream()
                     .filter(member -> member.assignment().topicPartitions().contains(input))
                     .map(MemberDescription::consumerId).distinct().toList();
+            var members = description.members().stream().map(MemberDescription::consumerId)
+                    .collect(Collectors.toUnmodifiableSet());
+            return new GroupView(owners, members);
         } catch (ExecutionException failed) {
             if (failed.getCause() instanceof GroupIdNotFoundException) {
-                return List.of();
+                return new GroupView(List.of(), Set.of());
             }
             throw failed;
         }
+    }
+
+    private record GroupView(List<String> owners, Set<String> memberIds) {
     }
 
     private static void transition(List<HistoryEvent> events, HistoryEvent.Type type,
