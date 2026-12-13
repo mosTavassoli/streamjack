@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 record ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records,
-                      Stop stop, Schedule schedule, Duration assignmentTimeout) {
+                      Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet) {
     private static final String VERSION = "streamjack.dev/v1alpha1";
     private static final int MAX_RECORDS = 1000;
     private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
@@ -51,12 +51,18 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                 ? integer(schedule.path("stopAfterMillis"), "spec.schedule.stopAfterMillis", 0, 3_600_000) : 4000;
         int tolerance = schedule != null && schedule.has("toleranceMillis")
                 ? integer(schedule.path("toleranceMillis"), "spec.schedule.toleranceMillis", 0, 60_000) : 500;
-        var timeouts = spec.has("timeouts") ? object(spec.path("timeouts"), "spec.timeouts", "assignmentSeconds") : null;
-        int assignment = timeouts != null && timeouts.has("assignmentSeconds")
-                ? integer(timeouts.path("assignmentSeconds"), "spec.timeouts.assignmentSeconds", 1, 600) : 45;
+        var timeouts = spec.has("timeouts")
+                ? object(spec.path("timeouts"), "spec.timeouts", "assignmentSeconds", "recoverySeconds", "quietSeconds") : null;
         return new ConsumerConfig(bootstrap, names, groupId, start, inputs(spec.path("records")),
                 new Stop(stopCommand, Duration.ofSeconds(stopSeconds)),
-                new Schedule(Duration.ofMillis(delay), Duration.ofMillis(tolerance)), Duration.ofSeconds(assignment));
+                new Schedule(Duration.ofMillis(delay), Duration.ofMillis(tolerance)),
+                seconds(timeouts, "assignmentSeconds", 45), seconds(timeouts, "recoverySeconds", 15),
+                seconds(timeouts, "quietSeconds", 2));
+    }
+
+    private static Duration seconds(JsonNode timeouts, String field, int fallback) {
+        return Duration.ofSeconds(timeouts != null && timeouts.has(field)
+                ? integer(timeouts.path(field), "spec.timeouts." + field, 1, 600) : fallback);
     }
 
     private static List<String> argv(JsonNode node, String path) {

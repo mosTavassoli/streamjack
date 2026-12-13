@@ -16,8 +16,10 @@ that long to evict the dead member, so allow extra time for eviction and reassig
 
 ## Prototype configuration
 
-Pre-create the three fresh, single-partition topics on disposable Kafka. Use a fresh classic group and
-configure the app to read from the beginning. `start` must be an argv list for a single foreground process,
+Pre-create three single-partition, non-compacted topics on disposable Kafka. The input must be empty and the
+classic group must have no active members or committed offsets. The runner does not provision topics; an
+absent topic or reused group fails preflight before the app starts. Old output and DLQ records are ignored.
+Configure the app to read from the beginning. `start` must be an argv list for a single foreground process,
 not a shell command string. The example assumes you have an `orders.jar` configured for those topics and group.
 
 ```yaml
@@ -41,6 +43,8 @@ spec:
     toleranceMillis: 500
   timeouts:
     assignmentSeconds: 45
+    recoverySeconds: 15
+    quietSeconds: 2
   records:
     - key: 'order-{i}'
       count: 2
@@ -78,8 +82,12 @@ on its classic DLQ. A clean trial needs complete evidence, every input settled, 
 DLQ append per input. The summary separately reports duplicate outputs, duplicate DLQ rows and inputs seen at
 both destinations, even when the core destination check passes. If Kafka reports a covering commit but neither
 destination is seen, the result applies only to the observation window. An uncommitted record is unsettled;
-an observation that timed out can be inconclusive. The prototype prints a short summary and writes
-`summary.json` alongside `history.json`. Exit codes: `0` clean, `1` not clean or missed window, `2` invalid config or arguments,
-`3` runtime failure.
+an observation that timed out can be inconclusive. After restart the runner waits up to `recoverySeconds` for a
+covering commit, then requires `quietSeconds` with no destination appends. It reads committed output through
+the broker ends, including gaps behind open transactions. Quiet and drain together have a hard limit of twice
+the quiet window plus five seconds. Unreached ends, a recovery timeout, or a replaced topic make the history partial.
+
+The prototype prints a short summary and writes `summary.json` alongside `history.json`. Exit codes:
+`0` clean, `1` not clean or missed window, `2` invalid config or arguments, `3` runtime failure, `4` preflight rejection.
 This can't prove the handler ran exactly once or check DB-only effects. The public CLI supports one classic
 group; share-group studies can reuse the process and topic observers later.

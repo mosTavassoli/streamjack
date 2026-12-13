@@ -70,11 +70,12 @@ from the core verdicts. In [`DeliveryChecks`](../../streamjack-core/src/main/jav
 `missingExpectedDestination` passes on either destination and `effectCounts` ignores DLQ rows. The runner
 summary therefore adds its own counts without changing core.
 
-Use fresh, pre-created, single-partition, non-compacted test topics and a dedicated group. The first cut assumes
-no hidden retry topics or intentional discards. Take observer baselines before launch. After reassignment, allow
-the full configured recovery window (longer than expected work and retries),
-then require quiet and drain `read_committed` observers through a snapshot of the broker ends, including offsets
-behind open transactions. New relevant evidence during the drain restarts quiet within the hard deadline.
+Use pre-created, single-partition, non-compacted test topics, an empty input, and a group with no members or
+commits. The first cut assumes no hidden retry topics or intentional discards. Before launch, save topic IDs
+and output/DLQ broker ends so older records are not counted. After reassignment, wait for a covering commit
+or the recovery deadline. Then require quiet and drain `read_committed` observers through the broker ends
+queried with `READ_UNCOMMITTED`, including offsets behind open transactions. New appends during the drain
+restart quiet within the hard deadline.
 On failed collection, unreadable topics, topic identity/partition changes, ambiguous correlation, missed assignment
 or an unfinished drain, save `PARTIAL` with reasons. Quiet by itself is not evidence that a slow app finished.
 A covering commit with no destination after a complete, configured window is a **bounded** missing-destination
@@ -102,7 +103,8 @@ nonpositive or inconsistent limits. The file is local executable configuration; 
 PRs or derive commands from records. Only disposable clusters and synthetic data; no real credentials in config,
 arguments, or artifacts. Don't collect command output as evidence.
 
-Reuse `KafkaObservations` for bounded scans and commits and `Histories` for completeness and replay.
+Reuse `KafkaObservations` for commits and `Histories` for completeness and replay. The runner owns the
+multi-topic drain, which tracks bounded positions independently of the consumer group.
 Keep only framework-neutral Kafka/history helpers in `consumer-testkit`; core stays Kafka-free. Do not extend
 the agent-safety CLI or turn fixture log readers into runner features.
 The public CLI supports one classic group. Keep lifecycle and topic observation independent of classic

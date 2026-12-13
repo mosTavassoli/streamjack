@@ -54,7 +54,7 @@ class ContainerConsumerIT {
                     List.of(new ConsumerConfig.Input("ok", "ok value", Map.of()),
                             new ConsumerConfig.Input("fail", "fail value", Map.of())),
                     stop, new ConsumerConfig.Schedule(Duration.ofSeconds(6), Duration.ofSeconds(5)),
-                    Duration.ofSeconds(75));
+                    Duration.ofSeconds(75), Duration.ofSeconds(20), Duration.ofSeconds(2));
             try {
                 var run = ConsumerDemo.run(config);
                 var summary = TrialSummary.from(run.history(), run.timing());

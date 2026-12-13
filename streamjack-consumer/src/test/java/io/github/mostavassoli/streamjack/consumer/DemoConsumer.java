@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.consumer.OffsetAndMetadata;
@@ -26,6 +27,7 @@ public final class DemoConsumer {
         String dlq = args[3];
         String group = args[4];
         Path stopSignal = args.length == 6 ? Path.of(args[5]) : null;
+        String mode = System.getProperty("demo.mode", "");
         try (var consumer = new KafkaConsumer<String, String>(Map.of(
                 "bootstrap.servers", bootstrap, "group.id", group, "group.protocol", "classic",
                 "enable.auto.commit", false, "auto.offset.reset", "earliest",
@@ -35,13 +37,29 @@ public final class DemoConsumer {
              var producer = new KafkaProducer<String, String>(Map.of(
                      "bootstrap.servers", bootstrap, "acks", "all",
                      "key.serializer", StringSerializer.class.getName(),
-                     "value.serializer", StringSerializer.class.getName()))) {
+                     "value.serializer", StringSerializer.class.getName()));
+             var transactions = "open-transaction".equals(mode) ? transactionalProducer(bootstrap) : null) {
             consumer.subscribe(List.of(input));
             while (stopSignal == null || !Files.exists(stopSignal)) {
                 for (var record : consumer.poll(Duration.ofMillis(200))) {
-                    String destination = record.value().startsWith("fail") ? dlq : output;
-                    producer.send(new ProducerRecord<>(destination, record.key(), record.value()))
-                            .get(5, TimeUnit.SECONDS);
+                    if (transactions != null && record.key().equals("open")) {
+                        transactions.initTransactions();
+                        transactions.beginTransaction();
+                        transactions.send(new ProducerRecord<>(output, record.key(), record.value()))
+                                .get(5, TimeUnit.SECONDS);
+                        // Deliberately leave this transaction open while committing the source separately.
+                    } else if (!("missing".equals(mode) && record.key().equals("drop"))) {
+                        String destination = record.value().startsWith("fail") ? dlq : output;
+                        producer.send(new ProducerRecord<>(destination, record.key(), record.value()))
+                                .get(5, TimeUnit.SECONDS);
+                        if ("duplicate".equals(mode) && record.key().equals("duplicate")) {
+                            var barrier = Path.of(System.getProperty("demo.marker"));
+                            if (!Files.exists(barrier)) {
+                                Files.createFile(barrier);
+                                Thread.sleep(Duration.ofHours(1)); // First instance must be killed before committing.
+                            }
+                        }
+                    }
                     consumer.commitSync(Map.of(new TopicPartition(record.topic(), record.partition()),
                             new OffsetAndMetadata(record.offset() + 1)), Duration.ofSeconds(5));
                 }
@@ -51,5 +69,11 @@ public final class DemoConsumer {
                 Files.deleteIfExists(stopSignal);
             }
         }
+    }
+
+    private static KafkaProducer<String, String> transactionalProducer(String bootstrap) {
+        return new KafkaProducer<>(Map.of("bootstrap.servers", bootstrap,
+                "transactional.id", "demo-open-" + UUID.randomUUID(), "transaction.timeout.ms", 120_000,
+                "key.serializer", StringSerializer.class.getName(), "value.serializer", StringSerializer.class.getName()));
     }
 }

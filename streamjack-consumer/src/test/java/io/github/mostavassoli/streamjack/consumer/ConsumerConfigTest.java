@@ -29,7 +29,7 @@ class ConsumerConfigTest {
                 start: ['a path with spaces/java', '-cp', 'one argument with spaces', 'DemoConsumer', '']
               stop: {command: ['java', 'Stop'], timeoutSeconds: 8}
               schedule: {stopAfterMillis: 100, toleranceMillis: 25}
-              timeouts: {assignmentSeconds: 45}
+              timeouts: {assignmentSeconds: 45, recoverySeconds: 20, quietSeconds: 3}
               records:
                 - {key: 'order-{i}', count: 2, value: 'input {i} for ${key}', headers: {source: demo}}
                 - {key: poison, value: 'fail ${key}'}
@@ -44,6 +44,8 @@ class ConsumerConfigTest {
         assertEquals(new ConsumerConfig.Stop(List.of("java", "Stop"), Duration.ofSeconds(8)), config.stop());
         assertEquals(new ConsumerConfig.Schedule(Duration.ofMillis(100), Duration.ofMillis(25)), config.schedule());
         assertEquals(Duration.ofSeconds(45), config.assignmentTimeout());
+        assertEquals(Duration.ofSeconds(20), config.recoveryTimeout());
+        assertEquals(Duration.ofSeconds(3), config.quiet());
         assertEquals(List.of(new ConsumerConfig.Input("order-1", "input 1 for order-1", Map.of("source", "demo")),
                 new ConsumerConfig.Input("order-2", "input 2 for order-2", Map.of("source", "demo")),
                 new ConsumerConfig.Input("poison", "fail poison", Map.of())), config.records());
@@ -98,6 +100,8 @@ class ConsumerConfigTest {
                 changed("toleranceMillis: 25", "toleranceMillis: 1.5", "spec.schedule.toleranceMillis must be an integer"),
                 changed("assignmentSeconds: 45", "assignmentSeconds: false", "spec.timeouts.assignmentSeconds must be an integer"),
                 changed("assignmentSeconds: 45", "assignmentSeconds: 45, extra: 1", "spec.timeouts.extra is unknown"),
+                changed("recoverySeconds: 20", "recoverySeconds: 0", "spec.timeouts.recoverySeconds must be an integer"),
+                changed("quietSeconds: 3", "quietSeconds: '3'", "spec.timeouts.quietSeconds must be an integer"),
                 Arguments.of(CONFIG + "---\nkind: ConsumerTest\n", "Trailing token"),
                 Arguments.of("", "config must be a mapping"));
     }

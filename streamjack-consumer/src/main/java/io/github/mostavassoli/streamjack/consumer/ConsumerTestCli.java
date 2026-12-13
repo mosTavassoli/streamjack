@@ -39,6 +39,9 @@ public final class ConsumerTestCli {
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);
             out.print(summary.text());
             return summary.status() == TrialSummary.Status.CLEAN ? 0 : 1;
+        } catch (TrialPreflight.Rejected failure) {
+            err.println("Consumer test preflight rejected: " + failure.getMessage());
+            return 4;
         } catch (Exception failed) {
             if (failed instanceof InterruptedException) {
                 Thread.currentThread().interrupt();

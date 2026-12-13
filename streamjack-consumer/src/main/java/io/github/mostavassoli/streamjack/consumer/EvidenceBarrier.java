@@ -1,0 +1,120 @@
+package io.github.mostavassoli.streamjack.consumer;
+
+import java.time.Duration;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeoutException;
+import java.util.function.LongConsumer;
+import org.apache.kafka.common.TopicPartition;
+
+/** Recovery, quiet, and drain are separately observable; quiet alone cannot prove a complete read. */
+final class EvidenceBarrier {
+    private static final long POLL_INTERVAL = Duration.ofMillis(100).toNanos();
+    private static final long MAX_LOOKUP = Duration.ofSeconds(5).toNanos();
+    private static final long DRAIN_ALLOWANCE = Duration.ofSeconds(5).toNanos();
+
+    private EvidenceBarrier() {
+    }
+
+    static boolean awaitCommit(long requiredNextOffset, Duration recovery, MonotonicClock clock,
+                               CommitLookup lookup, LongConsumer observe) throws InterruptedException {
+        long deadline = clock.now() + recovery.toNanos();
+        Long latest = null;
+        long remaining;
+        while ((remaining = deadline - clock.now()) > 0) {
+            try {
+                var committed = lookup.read(Duration.ofNanos(Math.min(MAX_LOOKUP, remaining)));
+                if (committed != null && !Objects.equals(committed, latest)) {
+                    observe.accept(committed);
+                    latest = committed;
+                }
+                if (committed != null && committed >= requiredNextOffset && deadline - clock.now() >= 0) {
+                    return true;
+                }
+            } catch (ExecutionException | TimeoutException failed) {
+                // Retry within the recovery budget; a failed lookup is not evidence of settlement.
+            }
+            sleep(clock, deadline);
+        }
+        return false;
+    }
+
+    /** Returns null only when quiet ends were drained and rechecked within the hard budget. */
+    static String quietAndDrain(Duration quiet, MonotonicClock clock, Map<TopicPartition, Long> baseline,
+                                EndLookup lookup, Drain drain) throws InterruptedException {
+        long deadline = clock.now() + 2 * quiet.toNanos() + DRAIN_ALLOWANCE;
+        Map<TopicPartition, Long> ends = baseline;
+        try {
+            ends = sample(clock, deadline, lookup, ends);
+            long quietSince = clock.now();
+            while (deadline - clock.now() > 0) {
+                boolean quietElapsed = clock.now() - quietSince >= quiet.toNanos();
+                boolean reachedEnd = true;
+                if (quietElapsed) {
+                    reachedEnd = drain.through(ends, deadline);
+                } else {
+                    sleep(clock, deadline);
+                }
+                if (!reachedEnd) {
+                    return "Read-committed drain did not reach broker end offsets (transaction, deadline or reader error)";
+                }
+                if (deadline - clock.now() <= 0) {
+                    break;
+                }
+                var current = sample(clock, deadline, lookup, ends);
+                if (!current.equals(ends)) {
+                    ends = current;
+                    quietSince = clock.now();
+                } else if (quietElapsed && deadline - clock.now() > 0) {
+                    return null;
+                }
+            }
+            return "Quiet/drain deadline expired before the observed ends could be confirmed";
+        } catch (TrialPreflight.Rejected failure) {
+            return failure.getMessage();
+        } catch (ExecutionException | TimeoutException failed) {
+            return "Could not verify broker end offsets within the observation window";
+        }
+    }
+
+    private static Map<TopicPartition, Long> sample(MonotonicClock clock, long deadline, EndLookup lookup,
+                                                   Map<TopicPartition, Long> previous)
+            throws InterruptedException, TrialPreflight.Rejected, ExecutionException, TimeoutException {
+        long remaining = deadline - clock.now();
+        if (remaining <= 0) {
+            throw new TimeoutException("Evidence deadline reached");
+        }
+        var current = lookup.read(Duration.ofNanos(Math.min(MAX_LOOKUP, remaining)));
+        for (var entry : previous.entrySet()) {
+            Long offset = current.get(entry.getKey());
+            if (offset == null || offset < entry.getValue()) {
+                throw new TrialPreflight.Rejected("Broker end offset regressed or disappeared: " + entry.getKey());
+            }
+        }
+        return current;
+    }
+
+    private static void sleep(MonotonicClock clock, long deadline) throws InterruptedException {
+        long remaining = deadline - clock.now();
+        if (remaining > 0) {
+            clock.sleep(Math.min(POLL_INTERVAL, remaining));
+        }
+    }
+
+    @FunctionalInterface
+    interface CommitLookup {
+        Long read(Duration wait) throws InterruptedException, ExecutionException, TimeoutException;
+    }
+
+    @FunctionalInterface
+    interface EndLookup {
+        Map<TopicPartition, Long> read(Duration wait)
+                throws InterruptedException, TrialPreflight.Rejected, ExecutionException, TimeoutException;
+    }
+
+    @FunctionalInterface
+    interface Drain {
+        boolean through(Map<TopicPartition, Long> ends, long deadline) throws InterruptedException;
+    }
+}

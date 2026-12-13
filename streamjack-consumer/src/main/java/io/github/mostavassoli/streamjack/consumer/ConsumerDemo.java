@@ -47,66 +47,74 @@ final class ConsumerDemo {
         var timing = TimedStop.notStarted(config.schedule());
         String restartedOwner = null;
         List<ProcessHandle> children;
-        try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()));
-             var observer = new TopicObserver(config.bootstrap());
-             var processes = new ProcessController(config.stop(), ProcessController::launch, clock)) {
-            for (String topic : config.topics().all()) {
-                observer.requireFresh(topic);
-            }
-            var snapshots = new TimedStop.Snapshots(clock);
-            AssignmentObserver.Owners initialOwners = wait -> {
-                var group = groupView(admin, config.group(), input, wait);
-                snapshots.observeMembers(group.memberIds());
-                return group.owners();
-            };
-            try {
-                var initial = processes.start(config.start());
-                var first = AssignmentObserver.await(initialOwners, Set.of(), initial::alive,
-                        config.assignmentTimeout(), clock);
-                if (first.owner() == null) {
-                    reasons.add(TimedStop.MISSED_PREFIX + (first.appExited()
-                            ? "App exited before initial assignment" : "Timed out waiting for initial assignment"));
-                } else {
-                    var stopped = publishAndStop(config, input, admin, processes, initial, first.owner(),
-                            originals, events, clock, snapshots);
-                    timing = stopped.timing();
-                    reasons.addAll(stopped.reasons());
-                    if (timing.snapshotCommittedNextOffset() != null) {
-                        addCommit(events, input, config.group(), timing.snapshotCommittedNextOffset(), "before-stop");
+        try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
+            var baseline = TrialPreflight.capture(admin, config);
+            try (var observer = new TopicObserver(config.bootstrap(), baseline.destinationEnds());
+                 var processes = new ProcessController(config.stop(), ProcessController::launch, clock)) {
+                var snapshots = new TimedStop.Snapshots(clock);
+                AssignmentObserver.Owners initialOwners = wait -> {
+                    var group = groupView(admin, config.group(), input, wait);
+                    snapshots.observeMembers(group.memberIds());
+                    return group.owners();
+                };
+                try {
+                    var initial = processes.start(config.start());
+                    var first = AssignmentObserver.await(initialOwners, Set.of(), initial::alive,
+                            config.assignmentTimeout(), clock);
+                    if (first.owner() == null) {
+                        reasons.add(TimedStop.MISSED_PREFIX + (first.appExited()
+                                ? "App exited before initial assignment" : "Timed out waiting for initial assignment"));
+                    } else {
+                        var stopped = publishAndStop(config, input, admin, processes, initial, first.owner(),
+                                originals, events, clock, snapshots);
+                        timing = stopped.timing();
+                        reasons.addAll(stopped.reasons());
+                        if (timing.snapshotCommittedNextOffset() != null) {
+                            addCommit(events, input, config.group(), timing.snapshotCommittedNextOffset(), "before-stop");
+                        }
+                        if (stopped.appStopped()) {
+                            transition(events, STOPPED, originals, config.group(), "stop");
+                        }
+                        restartedOwner = RestartObservation.run(stopped, processes, config.start(),
+                                wait -> groupView(admin, config.group(), input, wait).owners(), config.assignmentTimeout(),
+                                clock, reasons, owner -> observeRestart(config, input, admin, baseline, observer,
+                                        originals, events, reasons, clock));
                     }
-                    if (stopped.appStopped()) {
-                        transition(events, STOPPED, originals, config.group(), "stop");
-                    }
-                    restartedOwner = RestartObservation.run(stopped, processes, config.start(),
-                            wait -> groupView(admin, config.group(), input, wait).owners(), config.assignmentTimeout(),
-                            clock, reasons, owner -> observeRestart(config, input, admin, observer, originals, events, reasons));
+                } finally {
+                    reasons.addAll(processes.stop().issues());
                 }
-            } finally {
-                reasons.addAll(processes.stop().issues());
+                children = processes.apps();
             }
-            children = processes.apps();
         }
         var history = Histories.finish(UUID.randomUUID().toString(), events, reasons);
         return new Run(history, children, timing, restartedOwner);
     }
 
-    private static void observeRestart(ConsumerConfig config, TopicPartition input, Admin admin, TopicObserver observer,
-                                       Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons)
+    private static void observeRestart(ConsumerConfig config, TopicPartition input, Admin admin,
+                                       TrialPreflight.Baseline baseline, TopicObserver observer,
+                                       Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons,
+                                       MonotonicClock clock)
             throws InterruptedException {
         transition(events, RESTARTED, originals, config.group(), "restart");
-        try {
-            Long committed = KafkaObservations.committedOffset(admin, config.group(), input, IO_WAIT);
-            if (committed == null) {
-                reasons.add("Commit snapshot after restart was absent");
-            } else {
-                addCommit(events, input, config.group(), committed, "restart");
-            }
-        } catch (ExecutionException | TimeoutException failed) {
-            reasons.add("Commit snapshot after restart could not be collected");
+        long end = originals.values().stream().mapToLong(Coordinates::offset).max().orElse(-1) + 1;
+        if (end > 0 && !EvidenceBarrier.awaitCommit(end, config.recoveryTimeout(), clock,
+                wait -> KafkaObservations.committedOffset(admin, config.group(), input, wait),
+                committed -> addCommit(events, input, config.group(), committed, "restart"))) {
+            reasons.add("Recovery deadline expired without a commit covering all published inputs");
         }
         var evidence = new DestinationEvidence(originals.keySet());
-        scan(observer, config.topics().output(), EFFECT_RECORDED, config.group(), originals, evidence, events, reasons);
-        scan(observer, config.topics().dlq(), DLQ_OBSERVED, config.group(), originals, evidence, events, reasons);
+        String incomplete = EvidenceBarrier.quietAndDrain(config.quiet(), clock, baseline.destinationEnds(),
+                wait -> TrialPreflight.currentEnds(admin, baseline, wait),
+                (ends, deadline) -> observer.drain(ends, deadline, record -> {
+                    String key = evidence.correlate(record);
+                    if (key != null) {
+                        var type = record.topic().equals(config.topics().output()) ? EFFECT_RECORDED : DLQ_OBSERVED;
+                        add(events, type, key, "topic-observer", originals.get(key), config.group(), "restart");
+                    }
+                }));
+        if (incomplete != null) {
+            reasons.add(incomplete);
+        }
         reasons.addAll(evidence.reasons());
     }
 
@@ -182,20 +190,6 @@ final class ConsumerDemo {
     private static void transition(List<HistoryEvent> events, HistoryEvent.Type type,
                                    Map<String, Coordinates> originals, String group, String phase) {
         originals.forEach((key, coordinates) -> add(events, type, key, LIFECYCLE, coordinates, group, phase));
-    }
-
-    private static void scan(TopicObserver observer, String topic, HistoryEvent.Type type, String group,
-                             Map<String, Coordinates> originals, DestinationEvidence evidence,
-                             List<HistoryEvent> events, List<String> reasons) {
-        boolean atEnd = observer.scan(new TopicPartition(topic, 0), observed -> {
-            String key = evidence.correlate(observed);
-            if (key != null) {
-                add(events, type, key, "topic-observer", originals.get(key), group, "restart");
-            }
-        });
-        if (!atEnd) {
-            reasons.add("Did not reach observed end of " + topic);
-        }
     }
 
     private static void addCommit(List<HistoryEvent> events, TopicPartition input, String group, long offset,
