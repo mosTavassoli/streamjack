@@ -102,6 +102,10 @@ class LossExperimentIT {
                 boolean expectedMissing = c.name().equals("retry-in-flight") && r.recordId().equals("fail-slow");
                 assertThat(r.verdict()).as("%s/%s: %s, events %s", c.name(), r.recordId(), r.message(),
                         r.eventSequences()).isEqualTo(expectedMissing ? Verdict.FAIL : Verdict.PASS);
+                if (!expectedMissing) {
+                    assertThat(record(c, r.recordId()).effects()).as("%s/%s effects", c.name(), r.recordId())
+                            .isPositive();
+                }
             }
         }
 
@@ -120,6 +124,7 @@ class LossExperimentIT {
         String retryTopic = topic + "_retry_1000";
         String dlq = topic + "_dlq";
         String group = c.name() + MAIN_GROUP_SUFFIX;
+        String retryGroup = RETRY_GROUP_PREFIX + group;
         try (Admin admin = admin(bootstrap)) {
             admin.createTopics(List.of(new NewTopic(topic, 1, (short) 1), new NewTopic(retryTopic, 1, (short) 1),
                     new NewTopic(dlq, 1, (short) 1))).all().get(30, TimeUnit.SECONDS);
@@ -157,12 +162,15 @@ class LossExperimentIT {
             }
             Thread.sleep(CRASH_AFTER.toMillis());
             Set<String> ownersBefore = owners(bootstrap, group, topic);
+            Set<String> retryOwnersBefore = owners(bootstrap, retryGroup, retryTopic);
+            assertThat(retryOwnersBefore).as("%s retry partition owner before the kill", c.name()).isNotEmpty();
             committedBefore = committed(bootstrap, group, topic, retryTopic);
             first.destroyForcibly().waitFor();
 
             second = start(props, log2, events2, AFTER);
             await(log2, "Installed features", Duration.ofSeconds(90));
             awaitReassigned(bootstrap, group, topic, ownersBefore);
+            awaitReassigned(bootstrap, retryGroup, retryTopic, retryOwnersBefore);
             if (!awaitQuiet(events2, second)) {
                 reasons.add("restarted consumer exited or did not become quiet before the deadline");
             }
@@ -178,7 +186,7 @@ class LossExperimentIT {
         String before = read(log1);
         String after = read(log2);
         List<String> deadLetters = deadLetterKeys(bootstrap, dlq, reasons);
-        var collector = new LossHistory(c.name() + "-" + UUID.randomUUID(), group, RETRY_GROUP_PREFIX + group,
+        var collector = new LossHistory(c.name() + "-" + UUID.randomUUID(), group, retryGroup,
                 retryTopic, originals, reasons);
         collector.readProcess(events1, BEFORE, before);
         collector.commits(committedBefore, BEFORE);

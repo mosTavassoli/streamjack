@@ -50,8 +50,8 @@ Every record is expected to be processed. The two cases differ only in how the c
 In `retry-in-flight`, `fail-slow` was being retried (retry-topic offset 0) when the process was killed.
 Before the kill, the broker reported a retry-topic commit of 2, and the handler recorded an effect for
 `fail-fast`'s retry at offset 1. After the restart, `fail-slow` was not delivered again and was not on
-the dead-letter topic. Its offset on the source topic
-had been committed when it was forwarded to the retry topic. Reported upstream as
+the dead-letter topic. The broker also reported a committed next offset of 3 on the source topic before
+the kill, covering `fail-slow` at source offset 0. Reported upstream as
 [smallrye-reactive-messaging#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655), with a
 [standalone reproducer](https://github.com/mosTavassoli/smallrye-delayed-retry-commit-repro).
 
@@ -87,6 +87,9 @@ repeats.
 - `DeliveryChecks.missingExpectedDestination`, also used by the [polled DLQ fixture](scs-dlq-fixture.md), checks
   settled records. A covering commit with no effect, dead-letter record or proven recovery is `FAIL` when the
   evidence is complete. Unsettled records and inconclusive evidence are reported separately.
+- A redelivered record that has not finished is unsettled if no covering commit was observed. If a commit
+  covers it but the fixture cannot tell whether redelivery followed the commit, the check is `INCONCLUSIVE`,
+  not proof of loss.
 - The result covers the observed restart window, not all future deliveries. The report also counts effects so it
   can show duplicates even when the missing-destination verdict is `PASS`.
 - One partition, four records, one kill point, forced kill only (a graceful shutdown was not tested). The consumer's
