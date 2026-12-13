@@ -12,6 +12,7 @@ Where to look, by question. Each page links to the tests and data behind it.
 | Which studies ran, and what did they find (including null results)? | [Findings](#findings) |
 | Why does streamjack lead with consumer failures? | [ADR-0003](adr/0003-kafka-consumer-failure-testing-first.md) |
 | What can the runner and experiment fixtures observe? | [ADR-0004](adr/0004-runner-and-experiment-evidence-boundaries.md) |
+| How will I test my own consumer? | [Planned consumer mode](test-your-consumer.md) |
 
 ## Use the agent-safety runner
 

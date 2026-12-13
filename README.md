@@ -12,7 +12,8 @@ Streamjack checks what happens to Kafka records when consumers crash or dead-let
 SmallRye and [Spring Cloud Stream](docs/scs-dlq-fixture.md) examples. Slow handlers, like AI agents waiting on
 model calls, can still be working when things go wrong.
 
-Today you run the bundled experiments on disposable Kafka. Testing your own consumer is planned, not ready yet.
+Today you run the bundled experiments on disposable Kafka. [Testing your own consumer](docs/test-your-consumer.md)
+is planned, not ready yet.
 
 ## Run it
 
