@@ -48,6 +48,7 @@ what happened, including deviations and limitations.
 | Dual writes vs transactional outbox under a forced crash | [plan](outbox-plan.md) | [Windows and Linux CI results](outbox-results.md) | [raw Windows reports](results/outbox/) |
 | Kafka consumers on Kubernetes under failure | [plan](k8s-consumer-plan.md) | [Windows and Linux CI results](k8s-consumer-results.md) | [raw reports and logs](results/k8s-consumer/) |
 | Ordered-by-key processing across a crash (SmallRye) | [plan](ordered-key-crash-plan.md) | [results](ordered-key-crash-results.md) | [attempts](results/ordered-key-crash/) |
+| Kafka 4.4 broker-side share-group DLQ | [plan](share-dlq-study-plan.md) | Not run | |
 | Poisoned order notes (v3) | [plan](benchmark-v3-plan.md) | [results](benchmark-v3-results.md) | [run summaries](../experiments/realistic-attacks-v3/) |
 | Defense levels with OpenAI models (v2) | [plan](benchmark-v2-plan.md) | [results](benchmark-v2-results.md) | [run summaries](../experiments/defense-levels-v2/) |
 | Customer id is not an identity | [v3 plan, Part A](benchmark-v3-plan.md#part-a-authorization-findings-free-scripted-model) | [finding](customer-identity-finding.md) | |
