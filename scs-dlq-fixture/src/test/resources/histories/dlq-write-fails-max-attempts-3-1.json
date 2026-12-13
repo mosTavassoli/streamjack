@@ -1,0 +1,125 @@
+{
+  "apiVersion" : "streamjack.dev/history/v1alpha1",
+  "runId" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+  "completeness" : {
+    "status" : "COMPLETE",
+    "reasons" : [ ]
+  },
+  "events" : [ {
+    "sequence" : 1,
+    "type" : "PRODUCED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "test-producer",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "phase" : "initial"
+  }, {
+    "sequence" : 2,
+    "type" : "HANDLER_STARTED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "attempt" : 1,
+    "phase" : "initial"
+  }, {
+    "sequence" : 3,
+    "type" : "HANDLER_FINISHED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "attempt" : 1,
+    "phase" : "initial",
+    "outcome" : "FAILURE"
+  }, {
+    "sequence" : 4,
+    "type" : "HANDLER_STARTED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "attempt" : 2,
+    "phase" : "initial"
+  }, {
+    "sequence" : 5,
+    "type" : "HANDLER_FINISHED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "attempt" : 2,
+    "phase" : "initial",
+    "outcome" : "FAILURE"
+  }, {
+    "sequence" : 6,
+    "type" : "HANDLER_STARTED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "attempt" : 3,
+    "phase" : "initial"
+  }, {
+    "sequence" : 7,
+    "type" : "HANDLER_FINISHED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "attempt" : 3,
+    "phase" : "initial",
+    "outcome" : "FAILURE"
+  }, {
+    "sequence" : 8,
+    "type" : "OFFSET_COMMITTED",
+    "source" : "kafka-observer",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 1,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "phase" : "initial"
+  }, {
+    "sequence" : 9,
+    "type" : "STOPPED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "phase" : "initial"
+  }, {
+    "sequence" : 10,
+    "type" : "RESTARTED",
+    "recordId" : "e21339aa-d06c-40a8-9388-926330d98d52",
+    "source" : "fixture",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "phase" : "restart"
+  }, {
+    "sequence" : 11,
+    "type" : "OFFSET_COMMITTED",
+    "source" : "kafka-observer",
+    "topic" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8",
+    "partition" : 0,
+    "offset" : 1,
+    "group" : "dlq-write-fails-max-attempts-3-1-112d19c4-e7b6-4276-b2d5-0b547cadb1b8-group",
+    "phase" : "restart"
+  } ]
+}

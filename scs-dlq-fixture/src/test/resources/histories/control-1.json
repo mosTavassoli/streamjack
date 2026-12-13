@@ -1,0 +1,89 @@
+{
+  "apiVersion" : "streamjack.dev/history/v1alpha1",
+  "runId" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+  "completeness" : {
+    "status" : "COMPLETE",
+    "reasons" : [ ]
+  },
+  "events" : [ {
+    "sequence" : 1,
+    "type" : "PRODUCED",
+    "recordId" : "021e49ec-16d1-47a9-89d2-dc86eb0a0fdd",
+    "source" : "test-producer",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 0,
+    "phase" : "initial"
+  }, {
+    "sequence" : 2,
+    "type" : "HANDLER_STARTED",
+    "recordId" : "021e49ec-16d1-47a9-89d2-dc86eb0a0fdd",
+    "source" : "fixture",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584-group",
+    "attempt" : 1,
+    "phase" : "initial"
+  }, {
+    "sequence" : 3,
+    "type" : "HANDLER_FINISHED",
+    "recordId" : "021e49ec-16d1-47a9-89d2-dc86eb0a0fdd",
+    "source" : "fixture",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584-group",
+    "attempt" : 1,
+    "phase" : "initial",
+    "outcome" : "FAILURE"
+  }, {
+    "sequence" : 4,
+    "type" : "OFFSET_COMMITTED",
+    "source" : "kafka-observer",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 1,
+    "group" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584-group",
+    "phase" : "initial"
+  }, {
+    "sequence" : 5,
+    "type" : "STOPPED",
+    "recordId" : "021e49ec-16d1-47a9-89d2-dc86eb0a0fdd",
+    "source" : "fixture",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584-group",
+    "phase" : "initial"
+  }, {
+    "sequence" : 6,
+    "type" : "RESTARTED",
+    "recordId" : "021e49ec-16d1-47a9-89d2-dc86eb0a0fdd",
+    "source" : "fixture",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584-group",
+    "phase" : "restart"
+  }, {
+    "sequence" : 7,
+    "type" : "OFFSET_COMMITTED",
+    "source" : "kafka-observer",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 1,
+    "group" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584-group",
+    "phase" : "restart"
+  }, {
+    "sequence" : 8,
+    "type" : "DLQ_OBSERVED",
+    "recordId" : "021e49ec-16d1-47a9-89d2-dc86eb0a0fdd",
+    "source" : "kafka-observer",
+    "topic" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584",
+    "partition" : 0,
+    "offset" : 0,
+    "group" : "control-1-e99f6518-bc92-4e97-979c-28a40739d584-group",
+    "phase" : "dlq-scan"
+  } ]
+}

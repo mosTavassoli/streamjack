@@ -4,6 +4,7 @@
 
 - Added a strict [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)
   and checks for lost records and early acknowledgements, tested with synthetic histories and no broker.
+- Added a [Spring Cloud Stream polled DLQ fixture](docs/scs-dlq-fixture.md) that records and replays delivery histories from disposable Kafka.
 - [ADR-0003](docs/adr/0003-kafka-consumer-failure-testing-first.md): streamjack tests whether Kafka consumers,
   including AI agents, lose or process records more than once when things go wrong. The agent-safety runner,
   scenarios, and report formats are unchanged.

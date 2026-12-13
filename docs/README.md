@@ -7,6 +7,7 @@ Where to look, by question. Each page links to the tests and data behind it.
 | Question | Page |
 |---|---|
 | What happens to records when a consumer is killed mid-flight? | [Loss fuzzer](loss-fuzzer.md) |
+| Can a Spring Cloud Stream polled consumer commit a record after its dead-letter write fails? | [Polled DLQ fixture](scs-dlq-fixture.md) |
 | Which problems were reported to the projects, and how were they checked? | [Upstream reports](upstream.md) |
 | Which studies ran, and what did they find (including null results)? | [Findings](#findings) |
 | Why does streamjack lead with consumer failures? | [ADR-0003](adr/0003-kafka-consumer-failure-testing-first.md) |
