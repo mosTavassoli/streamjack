@@ -72,8 +72,9 @@ that the core checks judge. [Details and versions](docs/scs-dlq-fixture.md).
 mvn -pl share-dlq-fixture verify
 ```
 
-The [study plan](docs/share-dlq-study-plan.md) registers eight arms. This test only provisions them and checks
-the broker's effective settings; it does not send records or measure delivery.
+The [study plan](docs/share-dlq-study-plan.md) registers eight arms and its predictions before any trial. The
+tests so far provision the arms, check the broker's effective settings, and reject one record through a share
+consumer. No study results yet.
 
 ### Without Docker
 
