@@ -89,7 +89,14 @@ in [KIP-1191]; the specific L2e outcome is a source-based prediction.
    error or successful append separately from the share-state outcome. Require broker evidence identifying
    the group and source offset reaching `ARCHIVED`. A DLQ failure log alone establishes an attempted
    transition, not completed archival. Report persistence separately. If archival cannot be verified within
-   120 seconds, classify the trial `INCONCLUSIVE`.
+   120 seconds, classify the trial `INCONCLUSIVE`. **Evidence rule (added 2026-12-13, before any trial):** with
+   a fresh group, exactly one source record at offset 0, log start 0 and end 1, no other deliveries or
+   acknowledgements, and a successful explicit `REJECT`, require the Admin share-group lag for the partition
+   to reach 0 within 120 seconds, before repair or sentinels. Lag is end − start − delivery-complete count
+   ([GroupCoordinatorService][lag]); `ARCHIVING` does not count as delivery-complete, `ARCHIVED` does
+   ([SharePartition][states]). The start offset alone is not used: it can stay at 0 after archival. Report
+   `ARCHIVED` as **inferred from coordinator state** under these constraints, not directly observed, and do
+   not claim independent proof of durable persistence.
 3. Only after the terminal outcome, repair the destination: create the valid opted-in topic for L1; raise L2
    and L2e to 1 MiB. Verify the repair via Admin; leave an already healthy destination unchanged. Start a
    replacement share consumer in the **same group** and poll for 90 seconds after assignment. Send distinct
@@ -133,6 +140,8 @@ these one-node, first-`REJECT` outcomes to crashes, other triggers, or later win
 [budget]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQStateManager.java#L868-L892
 [fetcher]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQRecordFetcher.java#L326-L349
 [builder]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQStateManager.java#L436-L495
+[lag]: https://github.com/apache/kafka/blob/4.4.0/group-coordinator/src/main/java/org/apache/kafka/coordinator/group/GroupCoordinatorService.java#L2523-L2532
+[states]: https://github.com/apache/kafka/blob/4.4.0/core/src/main/java/kafka/server/share/SharePartition.java#L3361-L3362
 [headers]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQStateManager.java#L581-L595
 [validator]: https://github.com/apache/kafka/blob/4.4.0/storage/src/main/java/org/apache/kafka/storage/internals/log/LogConfig.java#L214
 [format]: https://kafka.apache.org/44/implementation/message-format/#record-batch
