@@ -286,7 +286,7 @@ class LifecycleTest {
                       records: [{key: a, value: abc}]
                     """);
             var stdout = new ByteArrayOutputStream();
-            int exit = ConsumerTestCli.execute(new String[]{config.toString(), temp.toString()},
+            int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()},
                     new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, ignored -> {
                         RestartObservation.run(stopped, controller, START, wait -> {
                             if (failure == RestartFailure.ASSIGNMENT_ERROR) {

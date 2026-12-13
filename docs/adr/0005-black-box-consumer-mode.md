@@ -94,7 +94,8 @@ share group to observe it: that would change delivery.
 
 ## Where it goes and what ships first
 
-Add `streamjack-consumer` with a separate Java CLI entry (`consumer-test <file>`). It owns the strict YAML
+Add `streamjack-consumer` with a separate Java CLI entry (`java -jar streamjack-consumer-cli.jar run <file>`).
+It owns the strict YAML
 `streamjack.dev/v1alpha1` / `ConsumerTest` schema, commands, scheduling, correlation, collection policy and
 artifacts. Each ordered record supplies a string key and a UTF-8 value template, with optional string headers.
 Optional `count` expands `{i}` in the key and value, and `${key}` expands in the value. Keys are limited to

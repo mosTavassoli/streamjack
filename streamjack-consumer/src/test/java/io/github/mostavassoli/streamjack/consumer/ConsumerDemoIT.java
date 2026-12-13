@@ -51,7 +51,8 @@ class ConsumerDemoIT {
             }
             String java = ProcessHandle.current().info().command().orElseThrow();
             String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-            var argv = new ArrayList<>(List.of(java, "-cp", classpath, DemoConsumer.class.getName(),
+            var consumerClass = userStop ? DemoConsumer.class : SampleConsumer.class;
+            var argv = new ArrayList<>(List.of(java, "-cp", classpath, consumerClass.getName(),
                     bootstrap, input, output, dlq, group));
             var signal = temp.resolve("stop-request");
             var audit = temp.resolve("stop-audit");
@@ -71,7 +72,7 @@ class ConsumerDemoIT {
                                     Map.of("key", "fail", "value", "fail value")))));
             var actualRun = new AtomicReference<ConsumerDemo.Run>();
             var stdout = new ByteArrayOutputStream();
-            int exit = ConsumerTestCli.execute(new String[]{config.toString(), artifacts.toString()},
+            int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), artifacts.toString()},
                     new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, settings -> {
                         var collected = ConsumerDemo.run(settings);
                         actualRun.set(collected);

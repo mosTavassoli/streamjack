@@ -1,5 +1,6 @@
 target/
 /benchmark-runs/
+/streamjack-results/
 *.class
 *.log
 .idea/

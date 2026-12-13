@@ -3,7 +3,10 @@ package io.github.mostavassoli.streamjack.consumer;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent;
+import io.github.mostavassoli.streamjack.core.history.HistoryReader;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,10 +19,8 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.NewTopic;
-import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.slf4j.LoggerFactory;
 import org.testcontainers.containers.Network;
 import org.testcontainers.kafka.KafkaContainer;
 
@@ -31,9 +32,8 @@ class ContainerConsumerIT {
         assumeTrue(dockerAvailable(), "docker CLI is not on PATH");
         docker(Duration.ofMinutes(3), "pull", JRE);
         Path mount = Files.createDirectory(temp.resolve("app"));
-        Files.copy(Path.of(System.getProperty("demo.test.jar")), mount.resolve("demo.jar"));
-        copyDependency(mount, KafkaConsumer.class);
-        copyDependency(mount, LoggerFactory.class);
+        Path jar = Path.of(System.getProperty("consumer.cli.jar"));
+        Files.copy(jar, mount.resolve("consumer.jar"));
 
         String app = "streamjack-consumer-it-" + UUID.randomUUID();
         String listener = "broker:19092";
@@ -47,26 +47,46 @@ class ContainerConsumerIT {
             }
             var start = List.of("docker", "run", "--rm", "--name", app, "--network", network.getId(),
                     "--mount", "type=bind,source=" + mount.toAbsolutePath() + ",target=/app,readonly",
-                    JRE, "java", "-cp", "/app/*", DemoConsumer.class.getName(), listener,
+                    JRE, "java", "-cp", "/app/consumer.jar", SampleConsumer.class.getName(), listener,
                     topics.input(), topics.output(), topics.dlq(), "container-group");
-            var stop = new ConsumerConfig.Stop(List.of("docker", "stop", "--time", "2", app), Duration.ofSeconds(20));
-            var config = new ConsumerConfig(kafka.getBootstrapServers(), topics, "container-group", start,
-                    List.of(new ConsumerConfig.Input("ok", "ok value", Map.of()),
-                            new ConsumerConfig.Input("fail", "fail value", Map.of())),
-                    stop, new ConsumerConfig.Schedule(Duration.ofSeconds(6), Duration.ofSeconds(5)),
-                    Duration.ofSeconds(75), Duration.ofSeconds(20), Duration.ofSeconds(2));
+            var stop = List.of("docker", "stop", "--time", "2", app);
+            var config = temp.resolve("container.yaml");
+            new ObjectMapper(new YAMLFactory()).writeValue(config.toFile(), Map.of(
+                    "apiVersion", "streamjack.dev/v1alpha1", "kind", "ConsumerTest",
+                    "spec", Map.of("bootstrap", kafka.getBootstrapServers(),
+                            "topics", Map.of("input", topics.input(), "output", topics.output(), "dlq", topics.dlq()),
+                            "group", Map.of("id", "container-group", "type", "classic"), "commands", Map.of("start", start),
+                            "stop", Map.of("command", stop, "timeoutSeconds", 20),
+                            "schedule", Map.of("stopAfterMillis", 6000, "toleranceMillis", 5000),
+                            "timeouts", Map.of("assignmentSeconds", 75, "recoverySeconds", 10),
+                            "records", List.of(Map.of("key", "ok", "value", "ok value"),
+                                    Map.of("key", "fail", "value", "fail value")))));
             try {
-                var run = ConsumerDemo.run(config);
-                var summary = TrialSummary.from(run.history(), run.timing());
+                var artifacts = temp.resolve("artifacts");
+                var log = temp.resolve("cli.log");
+                String java = ProcessHandle.current().info().command().orElseThrow();
+                var cli = new ProcessBuilder(java, "-jar", jar.toString(), "run", config.toString(), artifacts.toString())
+                        .redirectErrorStream(true).redirectOutput(log.toFile()).start();
+                if (!cli.waitFor(3, TimeUnit.MINUTES)) {
+                    cli.destroyForcibly();
+                    assertTrue(cli.waitFor(10, TimeUnit.SECONDS), "CLI did not exit after force stop");
+                    fail("CLI timed out: " + Files.readString(log));
+                }
+                String text = Files.readString(log);
+                assertEquals(0, cli.exitValue(), text);
+                assertTrue(text.contains("Output folder: " + artifacts), text);
+                var history = new HistoryReader().read(artifacts.resolve("history.json"));
+                var summary = TrialSummary.from(history);
                 assertEquals(TrialSummary.Status.CLEAN, summary.status(), summary::text);
                 assertEquals(List.of(
                         new TrialSummary.Input("ok", true, 1, 0, false, List.of()),
                         new TrialSummary.Input("fail", true, 0, 1, false, List.of())), summary.inputs());
-                assertEquals(2, run.history().events().stream()
+                assertEquals(2, history.events().stream()
                         .filter(event -> event.type() == HistoryEvent.Type.STOPPED).count());
-                assertNotEquals(run.timing().snapshotOwner(), run.restartedOwner());
-                assertEquals(2, run.children().size());
-                assertTrue(run.children().stream().noneMatch(ProcessHandle::isAlive));
+                assertEquals(2, history.events().stream()
+                        .filter(event -> event.type() == HistoryEvent.Type.RESTARTED).count());
+                assertEquals("CLEAN", new ObjectMapper().readTree(artifacts.resolve("summary.json").toFile())
+                        .path("status").asText());
                 assertTrue(docker(Duration.ofSeconds(20), "ps", "-q", "--filter", "name=^/" + app + "$").isBlank());
             } finally {
                 // This random name belongs only to the fixture. Remove it if an assertion or launch failed.
@@ -77,11 +97,6 @@ class ContainerConsumerIT {
                 }
             }
         }
-    }
-
-    private static void copyDependency(Path mount, Class<?> type) throws Exception {
-        var source = Path.of(type.getProtectionDomain().getCodeSource().getLocation().toURI());
-        Files.copy(source, mount.resolve(source.getFileName()));
     }
 
     private static boolean dockerAvailable() throws InterruptedException {

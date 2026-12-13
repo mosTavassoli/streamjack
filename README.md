@@ -12,8 +12,11 @@ Streamjack checks what happens to Kafka records when consumers crash or dead-let
 SmallRye and [Spring Cloud Stream](docs/scs-dlq-fixture.md) examples. Slow handlers, like AI agents waiting on
 model calls, can still be working when things go wrong.
 
-Today you run the bundled experiments on disposable Kafka. [Testing your own consumer](docs/test-your-consumer.md)
-is planned, not ready yet.
+## Test your own consumer
+
+Run your app in a separate process or container. Streamjack sends Kafka records, stops and restarts the app,
+and reports missing destinations and duplicate appends. Start with the [five-minute quickstart](docs/test-your-consumer.md)
+on disposable Kafka, then use your own classic-group consumer and topics.
 
 ## Run it
 
@@ -119,6 +122,7 @@ GitHub Checks, and optional models.
 ```text
 streamjack-core/    delivery history and scenario contracts, deterministic checks, reports (no Kafka or LLM dependency)
 consumer-testkit/   shared Kafka observation and history helpers for consumer fixtures (not published)
+streamjack-consumer/ black-box consumer CLI and bundled sample (build from source)
 loss-fuzzer/        bundled SmallRye crash and delayed-retry experiment (not published)
 scs-dlq-fixture/    Spring Cloud Stream polled consumer, dead-letter write failure (not published)
 ordered-key-fixture/ SmallRye ordered=key crash fixture on its own pinned stack (not published)

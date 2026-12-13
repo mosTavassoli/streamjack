@@ -202,7 +202,7 @@ class EvidenceCompletenessIT {
                 assertFalse(incumbent.assignment().isEmpty());
             }
             var stderr = new ByteArrayOutputStream();
-            int exit = ConsumerTestCli.execute(new String[]{testConfig.toString(), temp.toString()}, System.out,
+            int exit = ConsumerTestCli.execute(new String[]{"run", testConfig.toString(), temp.toString()}, System.out,
                     new PrintStream(stderr, false, StandardCharsets.UTF_8), settings -> ConsumerDemo.run(settings).evidence());
             assertEquals(4, exit, stderr.toString(StandardCharsets.UTF_8));
             assertTrue(stderr.toString(StandardCharsets.UTF_8).contains(expected), stderr.toString(StandardCharsets.UTF_8));

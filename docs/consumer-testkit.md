@@ -13,7 +13,5 @@ changing the history contract or adding Kafka to core.
 | Restart assignment | `Trial.restart` polls an in-process source | `LossExperimentIT.awaitReassigned` checks Admin member IDs | Keep local: these observe different signals. |
 | Process, file logs, and JSONL | In-process context, log appender, and direct events | `LossExperimentIT` launches a child and waits on files; `LossHistory` reads JSONL | Keep local: only the loss fuzzer uses these process and file helpers. |
 
-M6 will build on the shared Kafka and history helpers for testing a consumer that
-runs in its own process or container, in any language. Streamjack will use Kafka
-to send inputs and observe offsets and output topics. This module does not add
-that mode or a process controller.
+The [black-box consumer CLI](test-your-consumer.md) uses these helpers to observe Kafka and write history.
+The process controller and CLI live in `streamjack-consumer`, not in this module.

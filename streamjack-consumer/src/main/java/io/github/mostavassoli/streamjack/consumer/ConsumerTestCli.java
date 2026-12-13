@@ -6,9 +6,26 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.UUID;
 
 /** Strict config and artifact entry point for one disposable consumer trial. */
 public final class ConsumerTestCli {
+    private static final String HELP = """
+            Usage: java -jar streamjack-consumer-cli.jar run <config.yaml> [output-folder]
+                   java -jar streamjack-consumer-cli.jar --help
+
+            Run one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
+            Topics must be pre-created. Only run config files you trust: they launch local commands.
+            Writes history.json and summary.json to the output folder (default: streamjack-results/<id>).
+
+            Exit codes:
+              0  CLEAN or help
+              1  NOT_CLEAN or MISSED_WINDOW (includes partial evidence)
+              2  Invalid config or arguments
+              3  Runtime failure
+              4  Preflight rejected
+            """;
+
     private ConsumerTestCli() {
     }
 
@@ -17,15 +34,21 @@ public final class ConsumerTestCli {
     }
 
     static int execute(String[] args, PrintStream out, PrintStream err, Collect collect) {
-        if (args.length != 2) {
-            err.println("Usage: ConsumerTestCli <consumer-test.yaml> <artifact-directory>");
+        if ((args.length == 1 && "--help".equals(args[0]))
+                || (args.length == 2 && "run".equals(args[0]) && "--help".equals(args[1]))) {
+            out.print(HELP);
+            return 0;
+        }
+        if ((args.length != 2 && args.length != 3) || !"run".equals(args[0])) {
+            err.print(HELP);
             return 2;
         }
         final ConsumerConfig config;
         final Path artifacts;
         try {
-            config = ConsumerConfig.read(Path.of(args[0]));
-            artifacts = Path.of(args[1]);
+            config = ConsumerConfig.read(Path.of(args[1]));
+            artifacts = (args.length == 3 ? Path.of(args[2]) : Path.of("streamjack-results", UUID.randomUUID().toString()))
+                    .toAbsolutePath().normalize();
         } catch (IOException | IllegalArgumentException invalid) {
             err.println("Invalid ConsumerTest config or arguments: " + invalid.getMessage());
             return 2;
@@ -38,6 +61,7 @@ public final class ConsumerTestCli {
             json.writeValue(artifacts.resolve("history.json").toFile(), evidence.history());
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);
             out.print(summary.text());
+            out.println("Output folder: " + artifacts);
             return summary.status() == TrialSummary.Status.CLEAN ? 0 : 1;
         } catch (TrialPreflight.Rejected failure) {
             err.println("Consumer test preflight rejected: " + failure.getMessage());

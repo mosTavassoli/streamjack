@@ -57,7 +57,7 @@ class ConsumerConfigTest {
         var config = Files.writeString(temp.resolve("test.yaml"), yaml);
         var artifacts = temp.resolve("artifacts");
         var stderr = new ByteArrayOutputStream();
-        int exit = ConsumerTestCli.execute(new String[]{config.toString(), artifacts.toString()}, System.out,
+        int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), artifacts.toString()}, System.out,
                 new PrintStream(stderr, false, StandardCharsets.UTF_8), ignored -> fail("Kafka/process fake called"));
         assertEquals(2, exit);
         assertTrue(stderr.toString(StandardCharsets.UTF_8).contains(message), stderr.toString(StandardCharsets.UTF_8));

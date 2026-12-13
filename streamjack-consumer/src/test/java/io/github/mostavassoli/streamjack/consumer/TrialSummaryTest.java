@@ -100,12 +100,13 @@ class TrialSummaryTest {
         add(events, DLQ_OBSERVED, "a", "group", 0, 10, "observer");
         var history = history(events);
         var stdout = new ByteArrayOutputStream();
-        int exit = ConsumerTestCli.execute(new String[]{config.toString(), temp.toString()},
+        int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()},
                 new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err,
                 ignored -> new ConsumerTestCli.Evidence(history, null));
         assertEquals(1, exit);
         assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("NOT_CLEAN: destination=PASS, timing=INCONCLUSIVE"));
         assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("DUPLICATE_DLQ"));
+        assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("Output folder: " + temp.toAbsolutePath().normalize()));
 
         var replay = TrialSummary.from(new HistoryReader().read(temp.resolve("history.json")));
         assertEquals(TrialSummary.from(history), replay);
@@ -118,7 +119,7 @@ class TrialSummaryTest {
     void distinguishesRuntimeFailureFromInvalidConfig(@TempDir Path temp) throws Exception {
         var config = config(temp);
         var stderr = new ByteArrayOutputStream();
-        int exit = ConsumerTestCli.execute(new String[]{config.toString(), temp.toString()}, System.out,
+        int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()}, System.out,
                 new PrintStream(stderr, false, StandardCharsets.UTF_8), ignored -> {
                     throw new IllegalStateException("fake recovery failure");
                 });
