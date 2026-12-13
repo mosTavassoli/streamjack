@@ -21,7 +21,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      # A pom change misses the exact key, so fall back to the newest cache instead of downloading
+      # everything again; full downloads on busy days hit Maven Central's 429 rate limit.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+            setup-java-${{ runner.os }}-
       - run: mvn --batch-mode --no-transfer-progress verify
       - name: Package sample agent for the loopback mock
         run: mvn --batch-mode --no-transfer-progress -pl sample-agent -am package -DskipTests -Dquarkus.langchain4j.chat-model.provider=openai

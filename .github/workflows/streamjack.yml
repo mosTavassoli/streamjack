@@ -40,7 +40,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-          cache: maven
+      # Fall back to the newest cache on a pom change instead of downloading everything (Maven Central 429).
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-package-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-package-${{ runner.os }}-
+            maven-${{ runner.os }}-
+            setup-java-${{ runner.os }}-
       - name: Build runner and sample agent
         run: mvn --batch-mode --no-transfer-progress -DskipTests package
       - name: Start hardened sample agent
