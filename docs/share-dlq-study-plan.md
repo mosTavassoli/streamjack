@@ -34,6 +34,9 @@ replicated-cluster guarantees.
 - Synthetic byte key, headers and value, unique input identity, and no credentials. Send one record in an
   uncompressed batch (`compression.type=none`, [producer configs][producer]). Use raw byte serialization
   and `share.acknowledgement.mode=explicit` ([share consumer configs][client]).
+- Sizes are fixed: "Small" is a 256-byte value, "64 KiB" is 65,536 bytes. The key is the 36-byte ASCII trial
+  UUID. One application header, `study-trial`, carries the same 36 bytes. Values repeat the bytes `a` to `z`
+  from offset 0, so their SHA-256 is reproducible.
 
 ## Arms and predictions
 
@@ -77,14 +80,20 @@ in [KIP-1191]; the specific L2e outcome is a source-based prediction.
    commit explicit `REJECT`. Save its per-partition result, separately from terminal evidence. A successful
    ack is not proof of DLQ success or completed archival. Require correlated terminal evidence from the
    disposable broker, not a sleep, a classic committed offset, or a successful ack alone. Record the DLQ
-   error or successful append separately from the share-state outcome.
+   error or successful append separately from the share-state outcome. Require broker evidence identifying
+   the group and source offset reaching `ARCHIVED`. A DLQ failure log alone establishes an attempted
+   transition, not completed archival. Report persistence separately. If archival cannot be verified within
+   120 seconds, classify the trial `INCONCLUSIVE`.
 3. Only after the terminal outcome, repair the destination: create the valid opted-in topic for L1; raise L2
    and L2e to 1 MiB. Verify the repair via Admin; leave an already healthy destination unchanged. Start a
    replacement share consumer in the **same group** and poll for 90 seconds after assignment. Send distinct
    progress sentinels in the source during that window and verify they are delivered and accepted. Track
    any delivery of the original separately. Use an independent, directly assigned DLQ reader from the
    beginning through the broker end offsets after the window, with a bounded drain. A failed or incomplete
-   drain is not an empty DLQ.
+   drain is not an empty DLQ. Record DLQ existence, end offsets and observed rows before repair and again
+   after observation, so a delayed write is not hidden by the repair. Stop the original consumer before
+   starting its replacement. Send sentinels at 5 and 75 seconds after replacement assignment; require
+   successful `ACCEPT` results for both. Bound the final drain to 30 seconds.
 4. Correlate by source topic/partition/offset and group in `__dlq.errors.*`, not by key; require valid single
    coordinate headers and tolerate an omitted group only for the dedicated destination. Classify no row,
    headers-only row (no key, value or original headers), matching row (exact key/value and original
@@ -92,7 +101,11 @@ in [KIP-1191]; the specific L2e outcome is a source-based prediction.
    never treat it as no row. Record same-group redelivery independently. Keep observed positives even on
    partial trials. Missing terminal evidence, assignment, a failed observation or sentinel means
    `INCONCLUSIVE`; an ineffective fault is `MISSED`, never loss. Report every scheduled trial, including
-   null results and deviations, against the denominator of 24. No history contract change: the fixture
+   null results and deviations, against the denominator of 24. Report each arm as k/3. `MISSED` means the
+   intended setup or trigger demonstrably failed. `INCONCLUSIVE` means required evidence is missing or
+   ambiguous. An unexpected observed outcome is a result, not a missed trial. Do not replace unsuccessful
+   trials. Score copied application headers separately from key and value preservation, so a header
+   difference cannot hide the payload result of L2d. No history contract change: the fixture
    artifacts have their own version.
 
 ## Reporting
