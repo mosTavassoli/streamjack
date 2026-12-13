@@ -8,11 +8,17 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Map;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.ExecutionException;
 import io.smallrye.reactive.messaging.annotations.Blocking;
 import io.smallrye.reactive.messaging.kafka.api.IncomingKafkaRecordMetadata;
 import jakarta.enterprise.context.ApplicationScoped;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.header.Header;
+import org.apache.kafka.common.serialization.StringSerializer;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import org.eclipse.microprofile.reactive.messaging.Message;
 import org.jboss.logging.Logger;
@@ -40,6 +46,8 @@ public class Workload {
     private final Path history = Path.of(System.getProperty("loss.history.file"));
     private final String source = System.getProperty("loss.history.source");
     private int sequence;
+    private static final String OUTPUT_TOPIC = System.getProperty("loss.output.topic");
+    private KafkaProducer<String, String> outputProducer;
 
     @Incoming("seq")
     @Blocking
@@ -72,8 +80,43 @@ public class Workload {
         if (payload.startsWith("slow-ok") || payload.startsWith("fail-slow")) {
             pause(SLOW_MILLIS);
         }
+        writeOutput(payload);
         observe(metadata, payload, retry, "HANDLER_FINISHED", "SUCCESS");
         return message.ack();
+    }
+
+    /**
+     * Opt-in black-box effect: when {@code loss.output.topic} is set, a successful record is written to that topic,
+     * keyed by its input key, before the input is acknowledged. Without the property nothing changes.
+     */
+    private void writeOutput(String payload) {
+        KafkaProducer<String, String> producer = output();
+        if (producer == null) {
+            return;
+        }
+        try {
+            producer.send(new ProducerRecord<>(OUTPUT_TOPIC, payload, payload)).get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("output write interrupted", e);
+        } catch (ExecutionException e) {
+            throw new IllegalStateException("output write failed", e.getCause());
+        }
+    }
+
+    private synchronized KafkaProducer<String, String> output() {
+        if (OUTPUT_TOPIC == null || OUTPUT_TOPIC.isBlank()) {
+            return null;
+        }
+        if (outputProducer == null) {
+            Map<String, Object> config = Map.of(
+                    ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, System.getProperty("kafka.bootstrap.servers"),
+                    ProducerConfig.ACKS_CONFIG, "all",
+                    ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName(),
+                    ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+            outputProducer = new KafkaProducer<>(config);
+        }
+        return outputProducer;
     }
 
     private synchronized void observe(IncomingKafkaRecordMetadata<?, ?> metadata, String id, int retry, String type,

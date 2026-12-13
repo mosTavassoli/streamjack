@@ -4,6 +4,8 @@
 
 - Added a [black-box consumer CLI and quickstart](docs/test-your-consumer.md) for timed stop/restart
   trials on disposable Kafka classic groups.
+- Added [same-trial loss-fuzzer parity](docs/loss-fuzzer.md#black-box-parity): the CLI's Kafka output counts
+  matched the fixture's app observations, and a 7 s stop reproduced the concurrent loss in three of three runs.
 - Added an internal [consumer testkit](docs/consumer-testkit.md) shared by the polled DLQ fixture and loss fuzzer.
 - Added a [weekly status watch](docs/upstream.md#keeping-status-current) for upstream issues and pull requests.
 

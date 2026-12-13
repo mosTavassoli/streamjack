@@ -58,6 +58,44 @@ the kill, covering `fail-slow` at source offset 0. Reported upstream as
 The test asserts these verdicts, so it passes while the problem reproduces. A fix is expected to make the
 `retry-in-flight` case return `PASS`, which will fail the current test assertion.
 
+## Black-box parity
+
+[`BlackBoxParityIT`](../loss-fuzzer/src/test/java/io/github/mostavassoli/streamjack/lossfuzzer/BlackBoxParityIT.java)
+runs the same app through the packaged [consumer CLI](test-your-consumer.md). The fixture opts in to a Kafka
+output topic: it writes each successful effect with the input key before acknowledging the input. The test
+compares the CLI's output count for every key with the app's `EFFECT_RECORDED` count in JSONL **from the same
+trial**. The CLI never reads that file, the retry topic, or the retry group's commits. A missed window or
+partial evidence is not agreement.
+
+With the CLI sending as soon as the app owns the partition, the exploratory 4 s stop caught no source commit
+before the kill in either arm. Both arms showed restart duplicates, and the concurrent `fail-slow` produced one
+output: the loss window was missed. The instrumented fixture waits about 3 s after startup before sending.
+The CLI trials below used 7 s to allow a roughly 5 s commit tick after fast acknowledgements while the slow
+retry was still running.
+
+Three runs on Windows with the versions above. Cells are **output appends / DLQ appends**. `Missing` means
+`MISSING_DESTINATION`; unmarked cells had no per-record reasons. All six trials had `COMPLETE` evidence.
+
+| Run | Arm | CLI exit / status | `fail-slow` | `fail-fast` | `fast-ok` | `slow-ok` | Count parity |
+|---|---|---|---|---|---|---|---|
+| 1 | Sequential | `0` / `CLEAN` | 1/0 | 1/0 | 1/0 | 1/0 | Match |
+| 1 | Concurrent | `1` / `NOT_CLEAN` | 0/0 (Missing) | 1/0 | 1/0 | 1/0 | Match |
+| 2 | Sequential | `0` / `CLEAN` | 1/0 | 1/0 | 1/0 | 1/0 | Match |
+| 2 | Concurrent | `1` / `NOT_CLEAN` | 0/0 (Missing) | 1/0 | 1/0 | 1/0 | Match |
+| 3 | Sequential | `0` / `CLEAN` | 1/0 | 1/0 | 1/0 | 1/0 | Match |
+| 3 | Concurrent | `1` / `NOT_CLEAN` | 0/0 (Missing) | 1/0 | 1/0 | 1/0 | Match |
+
+At 7 s the concurrent loss reproduced in **3/3** runs, with no missed windows. Each concurrent trial saw a
+pre-stop source commit covering `fail-slow`. This shows the same missing destination as the instrumented
+fixture, not that the CLI observed the retry commit that explains it.
+
+```text
+mvn -B -pl loss-fuzzer -am "-Dit.test=BlackBoxParityIT" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dfailsafe.failIfNoSpecifiedTests=false" verify
+```
+
+Each invocation saves the CLI history, summary, log and exit code alongside the app JSONL under
+`loss-fuzzer/target/loss-fuzzer/black-box/`. Copy that directory between runs to retain each set.
+
 ## Checking a proposed fix
 
 The SmallRye version is a Maven property, so the same experiment can run against any SmallRye build. Build the
