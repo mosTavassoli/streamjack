@@ -22,7 +22,7 @@ is needed. These commands run the bundled fixtures, not your application.
 ### SmallRye: kill the consumer during a retry
 
 ```sh
-mvn -pl loss-fuzzer verify
+mvn -pl loss-fuzzer -am verify
 ```
 
 It sends four records, kills the consumer about four seconds later, restarts it in the same groups, and checks each
@@ -39,8 +39,8 @@ record was not processed again and did not reach the dead-letter topic. This los
 
 **A green build means the control processed all four records and the concurrent case reproduced the loss.**
 This tests one partition and one crash schedule, not whether sequential processing is safe in general.
-Reports are in `loss-fuzzer/target/loss-fuzzer/`. In one run with the proposed fix, every record finished, but one
-was processed twice. [Setup, offsets, and how to check a proposed fix](docs/loss-fuzzer.md).
+Reports and delivery histories are in `loss-fuzzer/target/loss-fuzzer/`. In one run with the proposed fix,
+every record finished, but one was processed twice. [Setup, offsets, and how to check a proposed fix](docs/loss-fuzzer.md).
 
 ### Spring Cloud Stream: the dead-letter write fails
 

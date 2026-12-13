@@ -4,15 +4,25 @@ A consumer that crashes while it is processing should not lose records. Each rec
 dead-lettered, or delivered again after a restart. The loss fuzzer checks that with a real broker and a real crash.
 
 [`LossExperimentIT`](../loss-fuzzer/src/test/java/io/github/mostavassoli/streamjack/lossfuzzer/LossExperimentIT.java)
-runs the packaged consumer as a separate process, sends four records, kills the process forcibly 4 s later, restarts
-it in the same consumer group, and classifies every record. It runs as part of `mvn verify` (about two minutes):
+runs the packaged consumer as a separate process, sends four records, kills the process about 4 s later, restarts
+it in the same consumer group, and checks its delivery history. It runs as part of `mvn verify`:
 
 ```text
-mvn -f loss-fuzzer/pom.xml verify
+mvn -pl loss-fuzzer -am verify
 ```
 
-Requires Java 21, Maven and Docker. The report, with the application logs from before the kill and after the
-restart, is written to `loss-fuzzer/target/loss-fuzzer/` (`report.md`, `report.json`).
+Requires Java 21, Maven and Docker. The output in `loss-fuzzer/target/loss-fuzzer/` includes `report.md`,
+`report.json`, and, for each case, a `<case>.json` [delivery history](design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)
+and the two processes' logs and `.jsonl` observations.
+
+The handler records starts, finishes and successful effects, with separate coordinates for retry deliveries.
+The runner adds confirmed input writes, committed next offsets and any matching dead-letter records. An `ack()`
+call is not a broker commit. Events keep their source; merge order does not establish timing across processes.
+The [saved histories](../loss-fuzzer/src/test/resources/histories/) replay without Docker:
+
+```text
+mvn -pl loss-fuzzer -am test
+```
 
 ## What it tests
 
@@ -32,20 +42,21 @@ Every record is expected to be processed. The two cases differ only in how the c
 
 ## Result
 
-| Case | Processed | Lost |
+| Case | PASS | FAIL (missing destination) |
 |---|---|---|
-| `control-sequential` | 4 of 4 | none |
-| `retry-in-flight` | 3 of 4 | `fail-slow` |
+| `control-sequential` | 4 | 0 |
+| `retry-in-flight` | 3 | 1 (`fail-slow`) |
 
-In `retry-in-flight`, `fail-slow` was being retried (retry-topic offset 0) when the process was killed. The retry
-consumer had already committed offset 2 on the retry topic, because `fail-fast`'s retry (offset 1) had finished. After
-the restart, `fail-slow` was not delivered again and was not on the dead-letter topic. Its offset on the source topic
+In `retry-in-flight`, `fail-slow` was being retried (retry-topic offset 0) when the process was killed.
+Before the kill, the broker reported a retry-topic commit of 2, and the handler recorded an effect for
+`fail-fast`'s retry at offset 1. After the restart, `fail-slow` was not delivered again and was not on
+the dead-letter topic. Its offset on the source topic
 had been committed when it was forwarded to the retry topic. Reported upstream as
 [smallrye-reactive-messaging#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655), with a
 [standalone reproducer](https://github.com/mosTavassoli/smallrye-delayed-retry-commit-repro).
 
-The test asserts this observed behavior, so it passes while the problem reproduces. A fix is expected to make the
-`retry-in-flight` case fail, at which point the assertions change to "every record processed".
+The test asserts these verdicts, so it passes while the problem reproduces. A fix is expected to make the
+`retry-in-flight` case return `PASS`, which will fail the current test assertion.
 
 ## Checking a proposed fix
 
@@ -54,11 +65,12 @@ fix's `smallrye-reactive-messaging-kafka` module into the local Maven repository
 `mvn install -pl smallrye-reactive-messaging-kafka -am -DskipTests`), then:
 
 ```text
-mvn -pl loss-fuzzer verify -Dsmallrye-reactive-messaging.version=999-SNAPSHOT
+mvn -pl loss-fuzzer -am verify -Dsmallrye-reactive-messaging.version=999-SNAPSHOT
 ```
 
-With the proposed fix for #3655, [PR #3656](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656) at
-commit `e21037659` (one Windows run, 2026-12-05), the test fails as intended and the report shows:
+Before the switch to delivery histories, a Windows run on 2026-12-05 tested the proposed fix for #3655,
+[PR #3656](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656) at commit `e21037659`.
+The test failed as intended and the report showed:
 
 | Case | Processed | Lost |
 |---|---|---|
@@ -72,10 +84,10 @@ repeats.
 
 ## What a result means
 
-- **Processed** means a record's processing finished in one of the two runs. **LOST** means it did not finish, is not
-  on the dead-letter topic, and was not delivered again after the restart. A record delivered again but not finished
-  when the restarted process went quiet is reported separately, not as lost.
-- A green result means every test record reached an expected destination **in this run**. It does not mean the
-  configuration cannot lose records.
+- `DeliveryChecks.missingExpectedDestination`, also used by the [polled DLQ fixture](scs-dlq-fixture.md), checks
+  settled records. A covering commit with no effect, dead-letter record or proven recovery is `FAIL` when the
+  evidence is complete. Unsettled records and inconclusive evidence are reported separately.
+- The result covers the observed restart window, not all future deliveries. The report also counts effects so it
+  can show duplicates even when the missing-destination verdict is `PASS`.
 - One partition, four records, one kill point, forced kill only (a graceful shutdown was not tested). The consumer's
   `session.timeout.ms` is 6 s so the restarted process gets the partition soon after the kill.

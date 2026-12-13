@@ -1,5 +1,8 @@
 package io.github.mostavassoli.streamjack.lossfuzzer;
 
+import static io.github.mostavassoli.streamjack.core.history.HistoryEvent.Type.*;
+import static io.github.mostavassoli.streamjack.lossfuzzer.LossHistory.AFTER;
+import static io.github.mostavassoli.streamjack.lossfuzzer.LossHistory.BEFORE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -13,12 +16,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks;
+import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.RecordResult;
+import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.Result;
+import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.Verdict;
+import io.github.mostavassoli.streamjack.core.history.HistoryEvent;
+import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
+import io.github.mostavassoli.streamjack.core.history.HistoryReader;
 import io.smallrye.reactive.messaging.kafka.KafkaConnector;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.MemberDescription;
@@ -44,8 +55,8 @@ import org.testcontainers.kafka.KafkaContainer;
  * retry.
  *
  * <p>The evidence for each record (attempts before the kill and after the restart, retry-topic offset, dead-letter
- * topic, committed offsets of both groups) is written to {@code target/loss-fuzzer/report.json} and {@code report.md},
- * with the application logs, so the verdict can be checked independently. The assertions describe what was observed
+ * topic, committed offsets of both groups) is written as a delivery history alongside the reports and application
+ * logs in {@code target/loss-fuzzer/}. The assertions describe what was observed
  * with SmallRye Reactive Messaging 5.0.0 (smallrye/smallrye-reactive-messaging#3655); a fix is expected to change the
  * {@code retry-in-flight} outcome.
  */
@@ -63,13 +74,13 @@ class LossExperimentIT {
     record Case(String name, String channel) {
     }
 
-    record RecordEvidence(String payload, long sourceOffset, String expected, String observed, int attemptsBeforeKill,
+    record RecordEvidence(String payload, long sourceOffset, int effects, int attemptsBeforeKill,
             int attemptsAfterRestart, Long retryOffset, boolean deadLettered) {
     }
 
     record CaseEvidence(String name, String processing, Map<String, Long> committedBeforeKill,
             Map<String, Long> committedAfterRestart, List<RecordEvidence> records, String logBeforeKill,
-            String logAfterRestart) {
+            String logAfterRestart, Result delivery, String historyFile) {
     }
 
     @Test
@@ -82,21 +93,26 @@ class LossExperimentIT {
             cases.add(run(kafka.getBootstrapServers(), new Case("retry-in-flight", "par")));
         }
         writeReport(cases);
-
-        CaseEvidence control = cases.get(0);
-        assertThat(control.records()).as("control: every record processed").allMatch(r -> r.observed().equals("processed"));
+        for (CaseEvidence c : cases) {
+            assertThat(c.delivery().completenessReasons()).as("%s completeness", c.name()).isEmpty();
+            assertThat(c.delivery().unsettledRecordIds()).as("%s unsettled", c.name()).isEmpty();
+            assertThat(c.delivery().records()).extracting(RecordResult::recordId)
+                    .containsExactlyElementsOf(SEND_ORDER);
+            for (RecordResult r : c.delivery().records()) {
+                boolean expectedMissing = c.name().equals("retry-in-flight") && r.recordId().equals("fail-slow");
+                assertThat(r.verdict()).as("%s/%s: %s, events %s", c.name(), r.recordId(), r.message(),
+                        r.eventSequences()).isEqualTo(expectedMissing ? Verdict.FAIL : Verdict.PASS);
+            }
+        }
 
         CaseEvidence inFlight = cases.get(1);
         RecordEvidence failSlow = record(inFlight, "fail-slow");
         assertThat(failSlow.retryOffset()).as("fail-slow was being retried when the process was killed").isNotNull();
         assertThat(failSlow.attemptsAfterRestart()).as("fail-slow is not delivered again after the restart").isZero();
         assertThat(failSlow.deadLettered()).as("fail-slow is not on the dead-letter topic").isFalse();
-        assertThat(failSlow.observed()).isEqualTo("LOST");
         assertThat(inFlight.committedBeforeKill().get("retry"))
                 .as("the retry group had committed past fail-slow's retry record before the kill")
                 .isGreaterThan(failSlow.retryOffset());
-        assertThat(inFlight.records()).filteredOn(r -> !r.payload().equals("fail-slow"))
-                .allMatch(r -> r.observed().equals("processed"));
     }
 
     private CaseEvidence run(String bootstrap, Case c) throws Exception {
@@ -117,22 +133,26 @@ class LossExperimentIT {
                 p + "session.timeout.ms=6000", p + "heartbeat.interval.ms=1000");
         Path log1 = work.resolve(c.name() + "-before-kill.log");
         Path log2 = work.resolve(c.name() + "-after-restart.log");
+        Path events1 = work.resolve(c.name() + "-" + BEFORE + ".jsonl");
+        Path events2 = work.resolve(c.name() + "-" + AFTER + ".jsonl");
+        Files.writeString(events1, "");
+        Files.writeString(events2, "");
 
-        Map<String, Long> sourceOffsets = new LinkedHashMap<>();
+        Map<String, Coordinates> originals = new LinkedHashMap<>();
+        List<String> reasons = new ArrayList<>();
         Map<String, Long> committedBefore;
         Map<String, Long> committedAfter;
         Process first = null;
         Process second = null;
         try {
-            first = start(props, log1);
+            first = start(props, log1, events1, BEFORE);
             await(log1, "Installed features", Duration.ofSeconds(90));
             Thread.sleep(3000);
             try (KafkaProducer<String, String> producer = new KafkaProducer<>(Map.of("bootstrap.servers", bootstrap,
                     "key.serializer", StringSerializer.class, "value.serializer", StringSerializer.class))) {
                 for (String payload : SEND_ORDER) {
-                    long offset = producer.send(new ProducerRecord<>(topic, 0, payload, payload)).get(10, TimeUnit.SECONDS)
-                            .offset();
-                    sourceOffsets.put(payload, offset);
+                    var sent = producer.send(new ProducerRecord<>(topic, 0, payload, payload)).get(10, TimeUnit.SECONDS);
+                    originals.put(payload, new Coordinates(sent.topic(), sent.partition(), sent.offset()));
                 }
             }
             Thread.sleep(CRASH_AFTER.toMillis());
@@ -140,10 +160,12 @@ class LossExperimentIT {
             committedBefore = committed(bootstrap, group, topic, retryTopic);
             first.destroyForcibly().waitFor();
 
-            second = start(props, log2);
+            second = start(props, log2, events2, AFTER);
             await(log2, "Installed features", Duration.ofSeconds(90));
             awaitReassigned(bootstrap, group, topic, ownersBefore);
-            awaitQuiet(log2);
+            if (!awaitQuiet(events2, second)) {
+                reasons.add("restarted consumer exited or did not become quiet before the deadline");
+            }
             committedAfter = committed(bootstrap, group, topic, retryTopic);
         } finally {
             for (Process process : new Process[] { first, second }) {
@@ -155,33 +177,40 @@ class LossExperimentIT {
 
         String before = read(log1);
         String after = read(log2);
-        List<String> deadLetters = values(bootstrap, dlq);
+        List<String> deadLetters = deadLetterKeys(bootstrap, dlq, reasons);
+        var collector = new LossHistory(c.name() + "-" + UUID.randomUUID(), group, RETRY_GROUP_PREFIX + group,
+                retryTopic, originals, reasons);
+        collector.readProcess(events1, BEFORE, before);
+        collector.commits(committedBefore, BEFORE);
+        collector.transition(STOPPED, BEFORE);
+        collector.transition(RESTARTED, AFTER);
+        collector.readProcess(events2, AFTER, after);
+        collector.commits(committedAfter, AFTER);
+        deadLetters.forEach(collector::deadLetter);
+        var history = collector.history();
+        Path historyFile = work.resolve(c.name() + ".json");
+        new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).writeValue(historyFile.toFile(), history);
+        Result delivery = DeliveryChecks.missingExpectedDestination(new HistoryReader().read(historyFile));
         List<RecordEvidence> records = new ArrayList<>();
         for (String payload : SEND_ORDER) {
-            int doneCount = count(before + after, "LOSS done " + payload + " ");
-            int startsAfter = count(after, "LOSS start " + payload + " ");
-            boolean dead = deadLetters.contains(payload);
-            String observed = doneCount > 0 ? "processed"
-                    : dead ? "dead-lettered"
-                    : startsAfter > 0 ? "delivered again, not finished"
-                    : "LOST";
-            records.add(new RecordEvidence(payload, sourceOffsets.get(payload), "processed", observed,
-                    count(before, "LOSS start " + payload + " "), startsAfter, retryOffset(before, payload, retryTopic),
-                    dead));
+            var observed = history.events().stream().filter(e -> payload.equals(e.recordId())).toList();
+            var startsBefore = observed.stream().filter(e -> e.type() == HANDLER_STARTED && BEFORE.equals(e.phase()))
+                    .toList();
+            int startsAfter = (int) observed.stream()
+                    .filter(e -> e.type() == HANDLER_STARTED && AFTER.equals(e.phase())).count();
+            int effects = (int) observed.stream().filter(e -> e.type() == EFFECT_RECORDED).count();
+            Long retryOffset = startsBefore.stream().map(HistoryEvent::retryCoordinates)
+                    .filter(cds -> cds != null).map(Coordinates::offset).findFirst().orElse(null);
+            records.add(new RecordEvidence(payload, originals.get(payload).offset(), effects, startsBefore.size(),
+                    startsAfter, retryOffset, observed.stream().anyMatch(e -> e.type() == DLQ_OBSERVED)));
         }
         return new CaseEvidence(c.name(), c.channel().equals("par") ? "concurrent" : "sequential", committedBefore,
-                committedAfter, records, log1.getFileName().toString(), log2.getFileName().toString());
+                committedAfter, records, log1.getFileName().toString(), log2.getFileName().toString(), delivery,
+                historyFile.getFileName().toString());
     }
 
     private static RecordEvidence record(CaseEvidence c, String payload) {
         return c.records().stream().filter(r -> r.payload().equals(payload)).findFirst().orElseThrow();
-    }
-
-    /** Offset of the payload's record on the retry topic, from the first "LOSS start" line on that topic. */
-    private static Long retryOffset(String log, String payload, String retryTopic) {
-        Matcher m = Pattern.compile("LOSS start " + Pattern.quote(payload) + " " + Pattern.quote(retryTopic) + ":0:(\\d+)")
-                .matcher(log);
-        return m.find() ? Long.valueOf(m.group(1)) : null;
     }
 
     private void writeReport(List<CaseEvidence> cases) throws IOException {
@@ -203,16 +232,24 @@ class LossExperimentIT {
             md.add("## " + c.name() + " (" + c.processing() + ")");
             md.add("");
             md.add("Committed before kill: " + c.committedBeforeKill() + ". After restart: " + c.committedAfterRestart()
-                    + ". Logs: `" + c.logBeforeKill() + "`, `" + c.logAfterRestart() + "`.");
+                    + ". Logs: `" + c.logBeforeKill() + "`, `" + c.logAfterRestart() + "`. History: `"
+                    + c.historyFile() + "`.");
             md.add("");
-            md.add("| Record | Source offset | Expected | Observed | Attempts before kill | Attempts after restart "
-                    + "| Retry-topic offset before kill | Dead-lettered |");
-            md.add("|---|---|---|---|---|---|---|---|");
+            md.add("Missing destination check: **" + c.delivery().verdict() + "** (" + c.delivery().passed()
+                    + " pass, " + c.delivery().failed() + " fail, " + c.delivery().inconclusive() + " inconclusive, "
+                    + c.delivery().unsettledCount() + " unsettled).");
+            md.add("");
+            md.add("| Record | Source offset | Verdict | Effects | Attempts before kill | Attempts after restart "
+                    + "| Retry-topic offset before kill | Dead-lettered | Evidence events |");
+            md.add("|---|---|---|---|---|---|---|---|---|");
             for (RecordEvidence r : c.records()) {
-                md.add("| " + r.payload() + " | " + r.sourceOffset() + " | " + r.expected() + " | "
-                        + (r.observed().equals("LOST") ? "**LOST**" : r.observed()) + " | " + r.attemptsBeforeKill() + " | "
+                var verdict = c.delivery().records().stream().filter(v -> v.recordId().equals(r.payload()))
+                        .findFirst();
+                md.add("| " + r.payload() + " | " + r.sourceOffset() + " | "
+                        + verdict.map(v -> v.verdict() + ": " + v.message()).orElse("unsettled") + " | "
+                        + r.effects() + " | " + r.attemptsBeforeKill() + " | "
                         + r.attemptsAfterRestart() + " | " + (r.retryOffset() == null ? "-" : r.retryOffset()) + " | "
-                        + r.deadLettered() + " |");
+                        + r.deadLettered() + " | " + verdict.map(v -> v.eventSequences().toString()).orElse("-") + " |");
             }
         }
         Files.write(work.resolve("report.md"), md, StandardCharsets.UTF_8);
@@ -269,37 +306,40 @@ class LossExperimentIT {
     }
 
     /** Waits until the restarted process has logged nothing new for longer than the slowest step (max 3 minutes). */
-    private static void awaitQuiet(Path log) throws Exception {
+    private static boolean awaitQuiet(Path observations, Process process) throws Exception {
         long hardDeadline = System.nanoTime() + Duration.ofMinutes(3).toNanos();
-        int last = -1;
+        long last = -1;
         long lastChange = System.nanoTime();
-        while (System.nanoTime() < hardDeadline) {
-            int size = count(read(log), "LOSS ");
+        while (process.isAlive() && System.nanoTime() < hardDeadline) {
+            long size = Files.size(observations);
             if (size != last) {
                 last = size;
                 lastChange = System.nanoTime();
             } else if (System.nanoTime() - lastChange >= QUIET.toNanos()) {
-                return;
+                return true;
             }
             Thread.sleep(500);
         }
+        return false;
     }
 
-    private Process start(List<String> props, Path log) throws IOException {
+    private Process start(List<String> props, Path log, Path events, String phase) throws IOException {
         List<String> command = new ArrayList<>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
         command.addAll(props);
+        command.add("-Dloss.history.file=" + events.toAbsolutePath());
+        command.add("-Dloss.history.source=consumer-" + phase);
         command.add("-jar");
         command.add(app.toString());
         return new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(log.toFile()).start();
     }
 
-    private static List<String> values(String bootstrap, String topic) {
+    private static List<String> deadLetterKeys(String bootstrap, String topic, List<String> reasons) {
         Properties props = new Properties();
         props.put("bootstrap.servers", bootstrap);
         props.put("key.deserializer", StringDeserializer.class.getName());
         props.put("value.deserializer", StringDeserializer.class.getName());
-        List<String> values = new ArrayList<>();
+        List<String> keys = new ArrayList<>();
         try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(props)) {
             TopicPartition tp = new TopicPartition(topic, 0);
             consumer.assign(List.of(tp));
@@ -308,23 +348,20 @@ class LossExperimentIT {
             long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
             while (consumer.position(tp) < end && System.nanoTime() < deadline) {
                 for (ConsumerRecord<String, String> record : consumer.poll(Duration.ofMillis(200))) {
-                    values.add(record.value());
+                    if (record.offset() < end) {
+                        keys.add(record.key());
+                    }
                 }
             }
+            if (consumer.position(tp) < end) {
+                reasons.add("DLQ scan timed out before reaching the observed end offset");
+            }
         }
-        return values;
+        return keys;
     }
 
     private static Admin admin(String bootstrap) {
         return Admin.create(Map.of("bootstrap.servers", bootstrap));
-    }
-
-    private static int count(String text, String needle) {
-        int count = 0;
-        for (int i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + 1)) {
-            count++;
-        }
-        return count;
     }
 
     private static String read(Path log) throws IOException {
