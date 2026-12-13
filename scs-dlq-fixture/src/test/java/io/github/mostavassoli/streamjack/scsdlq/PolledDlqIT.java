@@ -1,6 +1,7 @@
 package io.github.mostavassoli.streamjack.scsdlq;
 
 import static io.github.mostavassoli.streamjack.core.history.HistoryEvent.Type.*;
+import static java.util.Objects.requireNonNull;
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,6 +16,7 @@ import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks.Verd
 import io.github.mostavassoli.streamjack.core.history.History;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
+import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Outcome;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Type;
 import io.github.mostavassoli.streamjack.core.history.HistoryReader;
 import java.nio.charset.StandardCharsets;
@@ -51,6 +53,7 @@ import org.springframework.cloud.stream.binder.kafka.KafkaMessageChannelBinder;
 import org.springframework.cloud.stream.config.MessageSourceCustomizer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
+import org.springframework.integration.StaticMessageHeaderAccessor;
 import org.springframework.integration.kafka.inbound.KafkaMessageSource;
 import org.springframework.kafka.core.KafkaProducerException;
 import org.springframework.kafka.support.KafkaHeaders;
@@ -70,13 +73,14 @@ class PolledDlqIT {
     private static final String INITIAL = "initial";
     private static final String RESTART = "restart";
 
-    private record TrialCase(String name, int maxAttempts, boolean rejectDlq, Verdict expected) {
+    private record TrialCase(String name, int maxAttempts, boolean rejectDlq, boolean holdInitialAck, Verdict expected) {
     }
 
     private static final List<TrialCase> CASES = List.of(
-            new TrialCase("control", 1, false, Verdict.PASS),
-            new TrialCase("dlq-write-fails-max-attempts-1", 1, true, Verdict.FAIL),
-            new TrialCase("dlq-write-fails-max-attempts-3", 3, true, Verdict.FAIL));
+            new TrialCase("redelivery-control", 1, false, true, Verdict.PASS),
+            new TrialCase("control", 1, false, false, Verdict.PASS),
+            new TrialCase("dlq-write-fails-max-attempts-1", 1, true, false, Verdict.FAIL),
+            new TrialCase("dlq-write-fails-max-attempts-3", 3, true, false, Verdict.FAIL));
 
     @Test
     void judgesRealHistoriesAndReplaysEveryRun() throws Exception {
@@ -113,8 +117,9 @@ class PolledDlqIT {
                             failures.add(name + ": strict replay failed: " + e.getMessage());
                         }
                         trial.verify(result, failures);
-                        System.out.printf("%s: %s, poll errors=%s, RecordTooLargeException=%s, reasons=%s%n",
-                                name, result.verdict(), trial.pollErrors, trial.dlqRejected, result.completenessReasons());
+                        System.out.printf("%s: %s, redelivered=%s, poll errors=%s, RecordTooLargeException=%s, reasons=%s%n",
+                                name, result.verdict(), trial.redelivered, trial.pollErrors, trial.dlqRejected,
+                                result.completenessReasons());
                     }
                     summaries.add("%s: %d/%d FAIL, %d/%d PASS, %d/%d INCONCLUSIVE".formatted(testCase.name(),
                             counts.getOrDefault(Verdict.FAIL, 0), repetitions,
@@ -194,13 +199,20 @@ class PolledDlqIT {
             if (result.verdict() != testCase.expected() || result.records().size() != 1 || !reasons.isEmpty()) {
                 failures.add(runId + ": expected one evaluated record with " + testCase.expected() + ", got " + result);
             }
-            if (!pollErrors.isEmpty() || dlqRejected != testCase.rejectDlq() || redelivered
-                    || attempts != testCase.maxAttempts() || !coveredAt(INITIAL) || !coveredAt(RESTART)) {
-                failures.add(runId + ": expected " + testCase.maxAttempts()
+            boolean initialCommitObserved = events.stream()
+                    .anyMatch(event -> event.type() == OFFSET_COMMITTED && INITIAL.equals(event.phase()));
+            boolean initialCommitAsExpected = testCase.holdInitialAck() ? !initialCommitObserved : coveredAt(INITIAL);
+            int expectedAttempts = testCase.maxAttempts() + (testCase.holdInitialAck() ? 1 : 0);
+            if (!pollErrors.isEmpty() || dlqRejected != testCase.rejectDlq() || redelivered != testCase.holdInitialAck()
+                    || attempts != expectedAttempts || !initialCommitAsExpected || !coveredAt(RESTART)) {
+                failures.add(runId + ": expected " + expectedAttempts
                         + " handler attempt(s), no poll exception, DLQ rejection=" + testCase.rejectDlq()
-                        + ", covering commits in both phases and no restart redelivery; observed attempts=" + attempts
-                        + ", poll errors=" + pollErrors + ", DLQ rejection=" + dlqRejected + ", initial/restart coverage="
-                        + coveredAt(INITIAL) + "/" + coveredAt(RESTART) + ", redelivered=" + redelivered);
+                        + ", " + (testCase.holdInitialAck() ? "no initial commit" : "covering initial commit")
+                        + ", covering restart commit, redelivered=" + testCase.holdInitialAck()
+                        + "; observed attempts=" + attempts + ", poll errors=" + pollErrors
+                        + ", DLQ rejection=" + dlqRejected + ", initial commit observed=" + initialCommitObserved
+                        + ", initial/restart coverage=" + coveredAt(INITIAL) + "/" + coveredAt(RESTART)
+                        + ", redelivered=" + redelivered);
             }
         }
 
@@ -235,13 +247,18 @@ class PolledDlqIT {
                 if (attempts == 0) {
                     reasons.add("initial poll timed out before the handler saw the input record");
                 }
-                observe("read committed offset after initial poll", () -> readCommit(INITIAL));
+                if (!testCase.holdInitialAck()) {
+                    observe("read committed offset after initial poll", () -> readCommit(INITIAL));
+                }
                 if (testCase.rejectDlq() && attempts > 0 && !rejection.await()) {
                     reasons.add("timed out waiting for the binder to report RecordTooLargeException");
                 }
                 dlqRejected = rejection.seen();
             }
             event(STOPPED, FIXTURE, INITIAL, original, null);
+            if (testCase.holdInitialAck()) {
+                observe("read committed offset after stop and before restart", () -> readCommit(INITIAL));
+            }
         }
 
         private void restart() throws InterruptedException {
@@ -249,17 +266,24 @@ class PolledDlqIT {
                 event(RESTARTED, FIXTURE, RESTART, original, null);
                 var source = ctx.getBean(PollableMessageSource.class);
                 var assignment = ctx.getBean(Assignment.class);
+                var partition = inputPartition();
                 long joinDeadline = deadline(FIRST_POLL_WAIT);
-                while (!assignment.includes(inputPartition()) && !redelivered && before(joinDeadline)) {
+                while (!assignment.includes(partition) && !redelivered && before(joinDeadline)) {
                     poll(source, RESTART);
                 }
-                if (!assignment.includes(inputPartition()) && !redelivered) {
+                if (!assignment.includes(partition) && !redelivered) {
                     reasons.add("restart poll timed out before partition assignment");
                 } else {
-                    // A healthy, assigned consumer finding no record in this window is a completed observation.
+                    // A missed assignment snapshot invalidates a negative observation even if assignment recovers.
+                    boolean assignmentLost = false;
                     long deadline = deadline(RESTART_WAIT);
                     while (!redelivered && before(deadline)) {
                         poll(source, RESTART);
+                        assignmentLost |= !assignment.includes(partition);
+                    }
+                    assignmentLost |= !assignment.includes(partition);
+                    if (assignmentLost && !redelivered) {
+                        reasons.add("partition assignment was lost during the restart window without observed redelivery");
                     }
                 }
                 observe("read committed offset after restart", () -> readCommit(RESTART));
@@ -292,10 +316,17 @@ class PolledDlqIT {
                 event(REDELIVERED, FIXTURE, phase, original, attempt);
             }
             event(HANDLER_STARTED, FIXTURE, phase, original, attempt);
+            Outcome outcome = Outcome.FAILURE;
             try {
-                throw new IllegalStateException("handler failed for synthetic order");
+                if (testCase.holdInitialAck() && INITIAL.equals(phase)) {
+                    requireNonNull(StaticMessageHeaderAccessor.getAcknowledgmentCallback(message),
+                            "no acknowledgment callback on initial delivery").noAutoAck();
+                    outcome = Outcome.SUCCESS;
+                } else {
+                    throw new IllegalStateException("handler failed for synthetic order");
+                }
             } finally {
-                event(HANDLER_FINISHED, FIXTURE, phase, original, attempt);
+                event(HANDLER_FINISHED, FIXTURE, phase, original, attempt, outcome);
             }
         }
 
@@ -340,10 +371,13 @@ class PolledDlqIT {
         }
 
         private void event(Type type, String source, String phase, Coordinates coords, Integer attempt) {
+            event(type, source, phase, coords, attempt, null);
+        }
+
+        private void event(Type type, String source, String phase, Coordinates coords, Integer attempt, Outcome outcome) {
             events.add(new HistoryEvent(events.size() + 1, type, type == OFFSET_COMMITTED ? null : recordId,
-                    source, coords.topic(), coords.partition(), coords.offset(), null,
-                    type == PRODUCED ? null : group, attempt, null, phase,
-                    type == HANDLER_FINISHED ? HistoryEvent.Outcome.FAILURE : null, null));
+                    source, coords.topic(), coords.partition(), coords.offset(), null, type == PRODUCED ? null : group,
+                    attempt, null, phase, outcome, null));
         }
 
         private ConfigurableApplicationContext app() {

@@ -2,17 +2,25 @@
 
 The fixture runs a Spring Cloud Stream `PollableMessageSource` against a real, disposable Kafka broker.
 It sends one synthetic record with a unique Kafka key to a fresh topic and group on each run.
-The handler always throws and dead-letter publication is enabled (`enableDlq=true`).
+Dead-letter publication is enabled (`enableDlq=true`). The handler throws except on the first
+delivery of the redelivery control.
 
 - **Control:** the dead-letter topic (DLQ) accepts the copy. The expected verdict is `PASS`.
 - **DLQ write fails:** the DLQ topic has `max.message.bytes=512`. The copy with exception headers is
   too large, and Kafka rejects it with `RecordTooLargeException`. The fixture runs this with
   `maxAttempts=1` and `maxAttempts=3`. The expected verdict in both cases is `FAIL`.
+- **Redelivery control (`maxAttempts=1`):** the first handler calls `noAutoAck()` and returns
+  without acknowledging the record. The test stops the app and checks that Kafka has no committed
+  offset before restarting with the same group. It must observe `REDELIVERED` on restart. The
+  restarted handler throws as usual, and `missingExpectedDestination` must return `PASS` because the
+  record is then committed and the fixture reads its copy from the DLQ.
 
 The test checks the actual rejection separately from the delivery verdict. It reads the group's committed
-next offset after the first poll, closes and reopens the app with the same group, then polls for up to 15 seconds
-after partition assignment. It reads the offset again and scans the DLQ through its observed end offset.
-No redelivery in this window does not prove that redelivery is impossible under other conditions.
+next offset after the first poll (after closing the app for the redelivery control), reopens the app with the same
+group, then polls for up to 15 seconds after partition assignment. It checks assignment after each poll and at
+the end of the window. If it sees assignment lost and has not seen redelivery, the history is `PARTIAL`.
+It reads the offset again and scans the DLQ through its observed end offset. No redelivery in this window does not
+prove that redelivery is impossible under other conditions.
 
 ## Run it
 
@@ -49,21 +57,26 @@ without Docker with `mvn -pl scs-dlq-fixture -am test`.
 
 The module uses the Spring Boot parent and Spring Cloud Stream BOM, not the reactor's Quarkus BOM.
 The Kafka client and Spring versions were checked with `mvn -pl scs-dlq-fixture dependency:tree`.
+Because it uses the Spring Boot parent, the module declares its own streamjack version;
+bump it with the other modules on release.
 
 ## Results
 
 The local run used Windows 11, Java 21.0.13, Maven 3.9.11, and Docker Engine 29.5.2.
-`mvn -q -pl scs-dlq-fixture -am verify` took 3 minutes 55 seconds for the default nine runs.
+`mvn -q -pl scs-dlq-fixture -am verify` took 3 minutes 58 seconds for the default 12 runs.
 
 | Case | FAIL | PASS | INCONCLUSIVE |
 |---|---:|---:|---:|
 | Control, `maxAttempts=1` | 0/3 | 3/3 | 0/3 |
+| Redelivery control, `maxAttempts=1` | 0/3 | 3/3 | 0/3 |
 | DLQ write fails, `maxAttempts=1` | 3/3 | 0/3 | 0/3 |
 | DLQ write fails, `maxAttempts=3` | 3/3 | 0/3 | 0/3 |
 
-The group committed past the record in all nine runs. The DLQ copy was read in all three control runs.
-In the six failing runs the broker rejected the DLQ copy, the DLQ was empty, and there was no redelivery
-after restart within the observation window. All nine histories gave the same verdict on strict replay.
+All three redelivery controls had no commit before restart and saw redelivery, a covering commit, and
+a matching DLQ record afterward. The regular control read the matching DLQ record in all three runs.
+In the six failing runs the broker rejected the DLQ copy, we found no DLQ record with the input key,
+and there was no redelivery after restart within the observation window. All 12 histories gave the
+same verdict on strict replay.
 
 ## What this does and does not reproduce
 
@@ -71,7 +84,7 @@ On 5.1.0, the DLQ failure is swallowed: polling does not throw, but the offset a
 This is the known [Spring Cloud Stream #3350](https://github.com/spring-cloud/spring-cloud-stream/issues/3350)
 behavior, reported by others, not discovered by streamjack.
 
-On `main` after #3350, polled consumers still commit even though the failure is no longer swallowed:
+On `main` at `021d155`, after #3350, polled consumers still commit even though the failure is no longer swallowed:
 that is [#3373](https://github.com/spring-cloud/spring-cloud-stream/issues/3373), reported by us.
 The evidence for that behavior is in [PR #3374](https://github.com/spring-cloud/spring-cloud-stream/pull/3374),
 not in this fixture: `main` is a snapshot, and this fixture pins a release.
