@@ -15,7 +15,7 @@ model calls, can still be working when things go wrong.
 ## Test your own consumer
 
 Run your app in a separate process or container. Streamjack sends Kafka records, stops and restarts the app,
-and reports missing destinations and duplicate appends. Start with the [five-minute quickstart](docs/test-your-consumer.md)
+and reports missing destinations and duplicate appends. Start with the [quickstart](docs/test-your-consumer.md)
 on disposable Kafka, then use your own classic-group consumer and topics.
 
 ## Run it

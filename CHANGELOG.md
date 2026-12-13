@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added a [black-box consumer CLI and five-minute quickstart](docs/test-your-consumer.md) for timed stop/restart
+- Added a [black-box consumer CLI and quickstart](docs/test-your-consumer.md) for timed stop/restart
   trials on disposable Kafka classic groups.
 - Added an internal [consumer testkit](docs/consumer-testkit.md) shared by the polled DLQ fixture and loss fuzzer.
 - Added a [weekly status watch](docs/upstream.md#keeping-status-current) for upstream issues and pull requests.

@@ -128,7 +128,7 @@ Implementation order:
 2. Strict config and evidence semantics, including the clean-trial summary.
 3. Reliable lifecycle and independent timed stop.
 4. Evidence completeness and bounded collection.
-5. Five-minute quickstart: runnable bundled example, exact build and launch commands, expected output and exit
+5. Quickstart: runnable bundled example, exact build and launch commands, expected output and exit
    codes. Explain that the runner's assignment timeout is its wait budget; the group's session timeout
    determines when Kafka can evict a dead member.
 6. Loss-fuzzer parity.

@@ -1,9 +1,6 @@
-# Consumer mode walking skeleton
+# Black-box consumer CLI
 
-Internal, unpublished prototype for [ADR-0005](../docs/adr/0005-black-box-consumer-mode.md). It validates the
-[versioned configuration](../docs/test-your-consumer.md) and runs a timed stop/restart.
-The integration test provisions disposable Kafka, generates a trusted YAML file with the child JVM's argv,
-and runs the bundled plain Kafka consumer.
+[Build and run the sample](../docs/test-your-consumer.md), or run the integration tests below.
 
 ```text
 mvn -pl streamjack-consumer -am test

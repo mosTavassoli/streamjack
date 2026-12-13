@@ -10,7 +10,7 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
   trust: they launch commands on your machine.
 
-## 5-minute run
+## Quickstart
 
 From the repository root, build the jar and start a fresh Kafka container:
 
@@ -52,9 +52,11 @@ sample, start a new container and recreate the topics; the old group and input c
 ## Test your own consumer
 
 Copy the sample YAML. Pre-create three distinct, single-partition topics, with an empty input, and pick a
-fresh classic group. Configure your app with the same broker, topics and group. Start it in the foreground
-and configure it to read from the beginning of the test input. It should copy each input's key to its output
-or DLQ record. Point `run` at your YAML instead of the sample file.
+fresh classic group. Configure your app with the same broker, topics and group. Point `run` at your YAML
+instead of the sample file.
+
+Set `spec.commands.start` to the command that runs your app in the foreground. Do not start it yourself.
+Configure it to read from the beginning and to keep each input's Kafka key on its output or DLQ record.
 
 ### Configuration reference
 
@@ -69,7 +71,7 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 | `spec.topics.input`, `.output`, `.dlq` | Empty source, success destination, and dead-letter destination. |
 | `spec.group.type`, `.id` | Type `classic` and an unused group ID. |
 | `spec.commands.start` | Non-empty argv list for the foreground app. The same command is used at restart. |
-| `spec.records[].key`, `.value` | Ordered UTF-8 test inputs. Each key must be unique after expansion and use only letters, digits, `_`, `-`, or `.`. `${key}` in the value inserts the expanded key. |
+| `spec.records[].key`, `.value` | Ordered UTF-8 test inputs. Each key must be unique after expansion and use only ASCII letters and digits, `_`, `-`, or `.`. `${key}` in the value inserts the expanded key. |
 | `spec.records[].headers` | Optional map of string header names to string values; default empty. |
 | `spec.records[].count` | Default `1`. When supplied, expands `{i}` in key and value from `1` through `count`. For more than one record, the key must contain `{i}`. Max 1,000 inputs per trial. |
 | `spec.stop.command` | Optional stop argv. Without it, Streamjack force-stops the direct foreground process. |
@@ -88,9 +90,11 @@ Seconds fields accept `1`–`600`. Stop delay accepts `0`–`3600000` ms and tol
 - **Container:** use `["docker", "start", "-a", "orders-test"]` as `start` for a pre-created container.
   Use `["docker", "stop", "--time", "5", "orders-test"]` as `stop.command`, with a longer runner stop timeout.
   The broker address the app uses must be reachable *from the container*.
-- **Any language:** pass the executable and arguments, for example `["python3", "worker.py"]` or
-  `["py", "worker.py"]` on Windows. Do not daemonize. If your app spawns children, supply a stop command that
-  stops the whole app; Streamjack does not kill process trees.
+- **Any language:** pass the executable and arguments, for example `["python3", "worker.py"]`.
+  On Windows, call the interpreter directly, for example `["C:/Python313/python.exe", "worker.py"]`,
+  with your own interpreter path. Launchers such as `py` start a second process that a forced stop may leave running.
+  Do not daemonize. If your app spawns children, supply a stop command that stops the whole app;
+  Streamjack does not kill process trees.
 
 If a stop command fails, Streamjack force-stops only the foreground launcher, marks the window missed, and
 does not restart. Check whether the target is still running. Ctrl+C attempts cleanup; hard-killing Streamjack
@@ -129,7 +133,8 @@ It cannot establish exactly-once processing.
 | Exit | Meaning |
 |---:|---|
 | `0` | `CLEAN`, or help printed. |
-| `1` | `NOT_CLEAN` or `MISSED_WINDOW`; includes partial evidence. |
+| `1` | `NOT_CLEAN` with complete evidence. |
 | `2` | Invalid YAML, config, or arguments. |
 | `3` | Runtime failure. |
 | `4` | Preflight rejected before the app was launched. |
+| `5` | `MISSED_WINDOW` or `PARTIAL` evidence. Observed duplicates are still reported. |

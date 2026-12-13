@@ -20,10 +20,11 @@ public final class ConsumerTestCli {
 
             Exit codes:
               0  CLEAN or help
-              1  NOT_CLEAN or MISSED_WINDOW (includes partial evidence)
+              1  NOT_CLEAN with complete evidence
               2  Invalid config or arguments
               3  Runtime failure
               4  Preflight rejected
+              5  MISSED_WINDOW or PARTIAL evidence
             """;
 
     private ConsumerTestCli() {
@@ -62,6 +63,10 @@ public final class ConsumerTestCli {
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);
             out.print(summary.text());
             out.println("Output folder: " + artifacts);
+            if (summary.status() == TrialSummary.Status.MISSED_WINDOW
+                    || summary.completeness().status() == History.Status.PARTIAL) {
+                return 5;
+            }
             return summary.status() == TrialSummary.Status.CLEAN ? 0 : 1;
         } catch (TrialPreflight.Rejected failure) {
             err.println("Consumer test preflight rejected: " + failure.getMessage());

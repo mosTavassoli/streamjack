@@ -116,6 +116,27 @@ class TrialSummaryTest {
     }
 
     @Test
+    void partialEvidenceTakesExitPrecedenceWithoutHidingObservedDuplicates(@TempDir Path temp) throws Exception {
+        var config = config(temp);
+        var events = initial();
+        commit(events, "group", 0, 11);
+        add(events, EFFECT_RECORDED, "a", "group", 0, 10, "observer");
+        add(events, EFFECT_RECORDED, "a", "group", 0, 10, "observer");
+        var history = Histories.finish("test", events, List.of("DLQ scan timed out"));
+        var stdout = new ByteArrayOutputStream();
+        int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()},
+                new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err,
+                ignored -> new ConsumerTestCli.Evidence(history, null));
+        assertEquals(5, exit);
+        assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("DUPLICATE_OUTPUT"));
+        var summary = new ObjectMapper().readTree(temp.resolve("summary.json").toFile());
+        assertEquals("PARTIAL", summary.path("completeness").path("status").asText());
+        assertEquals(2, summary.path("inputs").get(0).path("outputs").asInt());
+        assertEquals("DUPLICATE_OUTPUT", summary.path("inputs").get(0).path("reasons").get(0).asText());
+        assertEquals(history, new HistoryReader().read(temp.resolve("history.json")));
+    }
+
+    @Test
     void distinguishesRuntimeFailureFromInvalidConfig(@TempDir Path temp) throws Exception {
         var config = config(temp);
         var stderr = new ByteArrayOutputStream();

@@ -302,7 +302,7 @@ class LifecycleTest {
                                 null, "group", null, null, null, null, null);
                         return new ConsumerTestCli.Evidence(Histories.finish("test", List.of(input), reasons), stopped.timing());
                     });
-            assertEquals(1, exit);
+            assertEquals(5, exit);
             assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("MISSED_WINDOW: diagnostic only"));
             var history = new HistoryReader().read(temp.resolve("history.json"));
             assertEquals(History.Status.PARTIAL, history.completeness().status());
