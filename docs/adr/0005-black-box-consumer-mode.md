@@ -1,6 +1,6 @@
 # ADR-0005: Black-box consumer mode
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-13
 
 ## What counts as work
@@ -8,6 +8,7 @@
 Run the app outside Streamjack, in any language, with its normal test configuration. Streamjack talks only to
 Kafka and controls the app's lifecycle. Following [ADR-0004](0004-runner-and-experiment-evidence-boundaries.md),
 it does not read app logs, inject a handler, or query the app.
+M6 measures observable delivery, not handler execution.
 
 - One committed record on the configured output topic is one observed effect. The app must normally write one
   such record per successful input. Count distinct output log positions for each input: a second append is a
@@ -39,8 +40,9 @@ graceful (e.g. `docker stop`, which may escalate). No Docker API. Reuse the star
 and group. Check Kafka assignment before sending and wait for a new owner after restart. Bound every wait,
 clean up in `finally`, and mark an unconfirmed action or unexpected exit partial.
 
-First trigger: a monotonic delay from the last confirmed input append. Record planned and actual stop times
-relative to that anchor. Timing is repeatable as a schedule, not as a handler checkpoint. A later
+First trigger: a monotonic delay from the last confirmed input append. Schedule the stop independently of Admin
+calls. Keep the latest snapshot completed before stop starts, record its age and the actual stop delay, and
+classify unmet fault conditions as missed windows. Timing is repeatable as a schedule, not as a handler checkpoint. A later
 `afterDistinctOutputs` trigger can target observable progress, but would miss crashes before the first output
 and still would not pin an internal ack/commit boundary. No sleeps as proof of that boundary. One trial per
 CLI call; use fresh topics/groups per trial and predeclare repeats (three for the fixture comparison).
@@ -61,6 +63,12 @@ completion order. Do not infer handler events, `REDELIVERED`, or `SHARE_ACK` fro
 effect or DLQ row. Run both existing delivery checks and `effectCounts`; expect timing to be inconclusive where
 there is settlement but no comparable completion. No change to `streamjack.dev/history/v1alpha1` or the agent
 scenario/report formats.
+
+A clean trial requires every input settled, exactly one output or one DLQ append per input, and complete
+evidence. Duplicate outputs, duplicate DLQ rows and inputs with both destinations are reported separately
+from the core verdicts. In [`DeliveryChecks`](../../streamjack-core/src/main/java/io/github/mostavassoli/streamjack/core/check/delivery/DeliveryChecks.java),
+`missingExpectedDestination` passes on either destination and `effectCounts` ignores DLQ rows. The runner
+summary therefore adds its own counts without changing core.
 
 Use fresh, pre-created, single-partition, non-compacted test topics and a dedicated group. The first cut assumes
 no hidden retry topics or intentional discards. Take observer baselines before launch. After reassignment, allow
@@ -96,6 +104,9 @@ arguments, or artifacts. Don't collect command output as evidence.
 Reuse `KafkaObservations` for bounded scans and commits and `Histories` for completeness and replay.
 Keep only framework-neutral Kafka/history helpers in `consumer-testkit`; core stays Kafka-free. Do not extend
 the agent-safety CLI or turn fixture log readers into runner features.
+The public CLI supports one classic group. Keep lifecycle and topic observation independent of classic
+settlement so share-group studies can reuse them. Framework-specific decoding, including SmallRye retry
+coordinates, belongs in fixtures, never in the CLI.
 
 **~6-hour first cut:** one classic group, one partition per pre-created topic, a small ordered UTF-8 batch,
 one timed stop/restart, fixed evidence bounds, one history and a text summary per call. Native hard kill or a
@@ -104,6 +115,17 @@ but reject it as unsupported in the first CLI. No provisioning, transaction orch
 or framework adapters. Do the retry parity check below as the next M6 validation increment rather than fitting
 it into the first six hours. Later: share observation, timed study controls, more trigger and correlation modes,
 JUnit extension, GitHub Action and UI.
+
+Implementation order:
+
+1. Walking skeleton with a bundled Kafka client and one Docker integration test.
+2. Strict config and evidence semantics, including the clean-trial summary.
+3. Reliable lifecycle and independent timed stop.
+4. Evidence completeness and bounded collection.
+5. Five-minute quickstart: runnable bundled example, exact build and launch commands, expected output and exit
+   codes. Explain that the runner's assignment timeout is its wait budget; the group's session timeout
+   determines when Kafka can evict a dead member.
+6. Loss-fuzzer parity.
 
 ## How to verify it
 
