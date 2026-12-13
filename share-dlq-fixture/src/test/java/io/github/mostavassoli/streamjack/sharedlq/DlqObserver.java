@@ -43,21 +43,40 @@ final class DlqObserver {
                 ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class.getName());
         var partition = new TopicPartition(dlqTopic, 0);
         List<Row> rows = new ArrayList<>();
+        // The bound covers the whole drain, including the end-offset lookup; every wait is capped by what is left.
+        long deadline = System.nanoTime() + timeout.toNanos();
+        long end = -1;
+        long position = -1;
         try (var consumer = new KafkaConsumer<byte[], byte[]>(config)) {
             consumer.assign(List.of(partition));
             consumer.seekToBeginning(List.of(partition));
-            long end = consumer.endOffsets(List.of(partition), Duration.ofSeconds(10)).get(partition);
-            long deadline = System.nanoTime() + timeout.toNanos();
-            while (consumer.position(partition, Duration.ofSeconds(10)) < end) {
-                if (System.nanoTime() > deadline) {
-                    return new Drain(dlqTopic, end, consumer.position(partition), false, List.copyOf(rows));
-                }
-                for (ConsumerRecord<byte[], byte[]> record : consumer.poll(Duration.ofMillis(500))) {
+            end = consumer.endOffsets(List.of(partition), remaining(deadline)).get(partition);
+            position = consumer.position(partition, remaining(deadline));
+            while (position < end) {
+                for (ConsumerRecord<byte[], byte[]> record : consumer.poll(min(remaining(deadline),
+                        Duration.ofMillis(500)))) {
                     rows.add(row(record.offset(), record.key(), record.value(), record.headers()));
                 }
+                position = consumer.position(partition, remaining(deadline));
             }
-            return new Drain(dlqTopic, end, consumer.position(partition), true, List.copyOf(rows));
+            boolean onTime = System.nanoTime() <= deadline;
+            return new Drain(dlqTopic, end, position, onTime, List.copyOf(rows));
+        } catch (org.apache.kafka.common.errors.TimeoutException late) {
+            return new Drain(dlqTopic, end, position, false, List.copyOf(rows));
         }
+    }
+
+    /** Time left until {@code deadline}; throws Kafka's TimeoutException once it has passed. */
+    private static Duration remaining(long deadline) {
+        long left = deadline - System.nanoTime();
+        if (left <= 0) {
+            throw new org.apache.kafka.common.errors.TimeoutException("drain deadline passed");
+        }
+        return Duration.ofNanos(left);
+    }
+
+    private static Duration min(Duration a, Duration b) {
+        return a.compareTo(b) <= 0 ? a : b;
     }
 
     static Row row(long dlqOffset, byte[] key, byte[] value, Headers headers) {

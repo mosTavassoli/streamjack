@@ -31,32 +31,38 @@ class ShareDlqStudyIT {
         int recorded = 0;
         for (int round = 1; round <= 3; round++) {
             for (boolean autoCreate : List.of(false, true)) {
+                List<ShareDlqFixture.Arm> arms = new ArrayList<>();
+                for (var arm : ShareDlqFixture.Arm.values()) {
+                    if (arm.autoCreate == autoCreate) {
+                        arms.add(arm);
+                    }
+                }
+                List<ShareDlqTrial.Trial> trials = new ArrayList<>();
                 try (var broker = ShareDlqFixture.newBroker()) {
                     broker.start();
                     try (var admin = ShareDlqFixture.admin(broker)) {
                         ShareDlqFixture.configureCluster(admin, autoCreate);
-                        for (var arm : ShareDlqFixture.Arm.values()) {
-                            if (arm.autoCreate != autoCreate) {
-                                continue;
-                            }
-                            ShareDlqTrial.Trial trial;
-                            try {
-                                trial = ShareDlqTrial.run(admin, broker, arm, round);
-                            } catch (Exception failure) {
-                                // A runner failure is recorded as INCONCLUSIVE evidence, never dropped.
-                                trial = new ShareDlqTrial.Trial(arm.name(), round, null, null, null,
-                                        ShareDlqTrial.Status.INCONCLUSIVE, List.of("runner failure: " + failure),
-                                        null, null, null, null, null, null, null, null, null);
-                            }
-                            json.writeValue(out.resolve(arm.name() + "-round-" + round + ".json").toFile(), trial);
-                            table.add("| " + round + " | " + arm.name() + " | " + trial.status() + " | "
-                                    + describe(trial.beforeRepair()) + " | " + describe(trial.afterObservation())
-                                    + " | " + (trial.sameGroupRedeliveries() == null ? "?"
-                                    : trial.sameGroupRedeliveries().size()) + " | "
-                                    + String.join("; ", trial.reasons()).replace('|', '/') + " |");
-                            recorded++;
+                        for (var arm : arms) {
+                            // ShareDlqTrial.run keeps partial evidence and never throws for a trial failure.
+                            trials.add(ShareDlqTrial.run(admin, broker, arm, round));
                         }
                     }
+                } catch (Exception brokerFailure) {
+                    // Scheduled trials that could not run are still recorded, never dropped or replaced.
+                    for (var arm : arms.subList(trials.size(), arms.size())) {
+                        trials.add(new ShareDlqTrial.Trial(arm.name(), round, null, null, null,
+                                ShareDlqTrial.Status.INCONCLUSIVE, List.of("broker setup failure: " + brokerFailure),
+                                null, null, null, null, null, null, null, null, null, null));
+                    }
+                }
+                for (var trial : trials) {
+                    json.writeValue(out.resolve(trial.arm() + "-round-" + round + ".json").toFile(), trial);
+                    table.add("| " + round + " | " + trial.arm() + " | " + trial.status() + " | "
+                            + describe(trial.beforeRepair()) + " | " + describe(trial.afterObservation())
+                            + " | " + (trial.sameGroupRedeliveries() == null ? "?"
+                            : trial.sameGroupRedeliveries().size()) + " | "
+                            + String.join("; ", trial.reasons()).replace('|', '/') + " |");
+                    recorded++;
                 }
             }
         }
