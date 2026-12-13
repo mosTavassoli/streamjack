@@ -97,9 +97,10 @@ final class ConsumerDemo {
             throws InterruptedException {
         transition(events, RESTARTED, originals, config.group(), "restart");
         long end = originals.values().stream().mapToLong(Coordinates::offset).max().orElse(-1) + 1;
-        if (end > 0 && !EvidenceBarrier.awaitCommit(end, config.recoveryTimeout(), clock,
+        boolean covered = EvidenceBarrier.observeRecovery(end, config.recoveryTimeout(), clock,
                 wait -> KafkaObservations.committedOffset(admin, config.group(), input, wait),
-                committed -> addCommit(events, input, config.group(), committed, "restart"))) {
+                committed -> addCommit(events, input, config.group(), committed, "restart"));
+        if (end > 0 && !covered) {
             reasons.add("Recovery deadline expired without a commit covering all published inputs");
         }
         var evidence = new DestinationEvidence(originals.keySet());

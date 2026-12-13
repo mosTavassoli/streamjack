@@ -1,5 +1,6 @@
 package io.github.mostavassoli.streamjack.consumer;
 
+import static io.github.mostavassoli.streamjack.consumer.EvidenceBarrier.DrainResult.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.Duration;
@@ -16,16 +17,16 @@ class EvidenceBarrierTest {
     private static final long SECOND = Duration.ofSeconds(1).toNanos();
 
     @Test
-    void recoveryWaitsForCoveringNextOffsetAndStopsAtDeadlineOtherwise() throws Exception {
+    void recoveryAlwaysRunsToDeadlineAndRecordsCommitsAfterCoverage() throws Exception {
         var clock = new FakeClock();
         var commits = new ArrayList<Long>();
-        assertTrue(EvidenceBarrier.awaitCommit(3, Duration.ofSeconds(2), clock,
-                wait -> clock.now() < SECOND ? 2L : 3L, commits::add));
-        assertEquals(List.of(2L, 3L), commits);
-        assertEquals(SECOND, clock.now());
-
-        assertFalse(EvidenceBarrier.awaitCommit(4, Duration.ofSeconds(2), clock, wait -> 3L, commits::add));
+        assertTrue(EvidenceBarrier.observeRecovery(3, Duration.ofSeconds(3), clock,
+                wait -> 2L + clock.now() / SECOND, commits::add));
+        assertEquals(List.of(2L, 3L, 4L), commits);
         assertEquals(3 * SECOND, clock.now());
+
+        assertFalse(EvidenceBarrier.observeRecovery(4, Duration.ofSeconds(2), clock, wait -> 3L, commits::add));
+        assertEquals(5 * SECOND, clock.now());
     }
 
     @Test
@@ -38,7 +39,7 @@ class EvidenceBarrierTest {
                 (ends, deadline) -> {
                     drains.add(clock.now());
                     snapshots.add(ends);
-                    return true;
+                    return REACHED;
                 });
         assertNull(incomplete);
         assertEquals(List.of(2 * SECOND, 4 * SECOND), drains);
@@ -49,12 +50,14 @@ class EvidenceBarrierTest {
     void unreachedUncommittedEndAndEndOffsetRegressionArePartial() throws Exception {
         var clock = new FakeClock();
         var baseline = Map.of(OUTPUT, 8L, DLQ, 4L);
-        assertTrue(EvidenceBarrier.quietAndDrain(Duration.ofSeconds(2), clock, baseline,
+        assertEquals(EvidenceBarrier.DRAIN_DEADLINE, EvidenceBarrier.quietAndDrain(Duration.ofSeconds(2), clock, baseline,
                 wait -> Map.of(OUTPUT, 9L, DLQ, 4L), (ends, deadline) -> {
                     assertEquals(9 * SECOND, deadline);
                     clock.nanos = deadline;
-                    return false;
-                }).contains("did not reach broker end"));
+                    return DEADLINE;
+                }));
+        assertEquals(EvidenceBarrier.DRAIN_ERROR, EvidenceBarrier.quietAndDrain(Duration.ofSeconds(2), clock, baseline,
+                wait -> Map.of(OUTPUT, 9L, DLQ, 4L), (ends, deadline) -> READER_ERROR));
         assertTrue(EvidenceBarrier.quietAndDrain(Duration.ofSeconds(2), clock, baseline,
                 wait -> Map.of(OUTPUT, 7L, DLQ, 4L), (ends, deadline) -> fail("Should not drain a regressed topic"))
                 .contains("regressed"));

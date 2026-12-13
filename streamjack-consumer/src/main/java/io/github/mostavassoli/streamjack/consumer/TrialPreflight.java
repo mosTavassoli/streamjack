@@ -1,6 +1,7 @@
 package io.github.mostavassoli.streamjack.consumer;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,11 +9,14 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.apache.kafka.clients.admin.Admin;
+import org.apache.kafka.clients.admin.Config;
 import org.apache.kafka.clients.admin.ListOffsetsOptions;
 import org.apache.kafka.clients.admin.OffsetSpec;
 import org.apache.kafka.common.IsolationLevel;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.Uuid;
+import org.apache.kafka.common.config.ConfigResource;
+import org.apache.kafka.common.config.TopicConfig;
 import org.apache.kafka.common.errors.GroupIdNotFoundException;
 import org.apache.kafka.common.errors.UnknownTopicOrPartitionException;
 
@@ -32,12 +36,30 @@ final class TrialPreflight {
             if (ends.get(partition(config.topics().input())) != 0L) {
                 throw new Rejected("Input topic must be empty: " + config.topics().input());
             }
+            requireUncompacted(List.of(config.topics().output(), config.topics().dlq()), destinations ->
+                    admin.describeConfigs(destinations).all().get(IO.toNanos(), TimeUnit.NANOSECONDS));
             requireFreshGroup(admin, config.group());
             return new Baseline(ids, Map.of(
                     partition(config.topics().output()), ends.get(partition(config.topics().output())),
                     partition(config.topics().dlq()), ends.get(partition(config.topics().dlq()))));
         } catch (ExecutionException | TimeoutException failed) {
-            throw new Rejected("Could not verify topics, broker ends or consumer group", failed);
+            throw new Rejected("Could not verify topic metadata, cleanup policies, broker ends or consumer group", failed);
+        }
+    }
+
+    static void requireUncompacted(List<String> topics, ConfigLookup lookup)
+            throws InterruptedException, Rejected, ExecutionException, TimeoutException {
+        var resources = topics.stream().map(topic -> new ConfigResource(ConfigResource.Type.TOPIC, topic)).toList();
+        var configs = lookup.read(resources);
+        for (var resource : resources) {
+            var config = configs.get(resource);
+            var policy = config == null ? null : config.get(TopicConfig.CLEANUP_POLICY_CONFIG);
+            if (policy == null || policy.value() == null || policy.value().isBlank()) {
+                throw new Rejected("Could not read cleanup.policy for destination topic: " + resource.name());
+            }
+            if (Arrays.stream(policy.value().split(",")).map(String::strip).anyMatch("compact"::equals)) {
+                throw new Rejected("Destination topic cleanup.policy contains compact: " + resource.name());
+            }
         }
     }
 
@@ -134,6 +156,12 @@ final class TrialPreflight {
     }
 
     record Baseline(Map<String, Uuid> topicIds, Map<TopicPartition, Long> destinationEnds) {
+    }
+
+    @FunctionalInterface
+    interface ConfigLookup {
+        Map<ConfigResource, Config> read(List<ConfigResource> resources)
+                throws InterruptedException, ExecutionException, TimeoutException;
     }
 
     static final class Rejected extends Exception {

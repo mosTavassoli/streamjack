@@ -10,6 +10,8 @@ import org.apache.kafka.common.TopicPartition;
 
 /** Recovery, quiet, and drain are separately observable; quiet alone cannot prove a complete read. */
 final class EvidenceBarrier {
+    static final String DRAIN_DEADLINE = "Read-committed drain deadline expired before the read-uncommitted broker ends";
+    static final String DRAIN_ERROR = "Read-committed reader failed while draining destination topics";
     private static final long POLL_INTERVAL = Duration.ofMillis(100).toNanos();
     private static final long MAX_LOOKUP = Duration.ofSeconds(5).toNanos();
     private static final long DRAIN_ALLOWANCE = Duration.ofSeconds(5).toNanos();
@@ -17,10 +19,11 @@ final class EvidenceBarrier {
     private EvidenceBarrier() {
     }
 
-    static boolean awaitCommit(long requiredNextOffset, Duration recovery, MonotonicClock clock,
-                               CommitLookup lookup, LongConsumer observe) throws InterruptedException {
+    static boolean observeRecovery(long requiredNextOffset, Duration recovery, MonotonicClock clock,
+                                   CommitLookup lookup, LongConsumer observe) throws InterruptedException {
         long deadline = clock.now() + recovery.toNanos();
         Long latest = null;
+        boolean covered = false;
         long remaining;
         while ((remaining = deadline - clock.now()) > 0) {
             try {
@@ -30,14 +33,14 @@ final class EvidenceBarrier {
                     latest = committed;
                 }
                 if (committed != null && committed >= requiredNextOffset && deadline - clock.now() >= 0) {
-                    return true;
+                    covered = true;
                 }
             } catch (ExecutionException | TimeoutException failed) {
                 // Retry within the recovery budget; a failed lookup is not evidence of settlement.
             }
             sleep(clock, deadline);
         }
-        return false;
+        return covered;
     }
 
     /** Returns null only when quiet ends were drained and rechecked within the hard budget. */
@@ -50,14 +53,13 @@ final class EvidenceBarrier {
             long quietSince = clock.now();
             while (deadline - clock.now() > 0) {
                 boolean quietElapsed = clock.now() - quietSince >= quiet.toNanos();
-                boolean reachedEnd = true;
                 if (quietElapsed) {
-                    reachedEnd = drain.through(ends, deadline);
+                    var drained = drain.through(ends, deadline);
+                    if (drained != DrainResult.REACHED) {
+                        return drained == DrainResult.DEADLINE ? DRAIN_DEADLINE : DRAIN_ERROR;
+                    }
                 } else {
                     sleep(clock, deadline);
-                }
-                if (!reachedEnd) {
-                    return "Read-committed drain did not reach broker end offsets (transaction, deadline or reader error)";
                 }
                 if (deadline - clock.now() <= 0) {
                     break;
@@ -115,6 +117,8 @@ final class EvidenceBarrier {
 
     @FunctionalInterface
     interface Drain {
-        boolean through(Map<TopicPartition, Long> ends, long deadline) throws InterruptedException;
+        DrainResult through(Map<TopicPartition, Long> ends, long deadline) throws InterruptedException;
     }
+
+    enum DrainResult { REACHED, DEADLINE, READER_ERROR }
 }

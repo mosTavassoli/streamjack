@@ -71,9 +71,11 @@ from the core verdicts. In [`DeliveryChecks`](../../streamjack-core/src/main/jav
 summary therefore adds its own counts without changing core.
 
 Use pre-created, single-partition, non-compacted test topics, an empty input, and a group with no members or
-commits. The first cut assumes no hidden retry topics or intentional discards. Before launch, save topic IDs
-and output/DLQ broker ends so older records are not counted. After reassignment, wait for a covering commit
-or the recovery deadline. Then require quiet and drain `read_committed` observers through the broker ends
+commits. Preflight rejects compaction on output/DLQ: it can hide earlier duplicate appends. The first cut
+assumes no hidden retry topics or intentional discards. Before launch, save topic IDs and output/DLQ broker ends
+so older records are not counted. After reassignment, observe commits for the full recovery window, even
+if a covering commit is already visible. A longer window gives apps that finish output later time to write.
+Then require quiet and drain `read_committed` observers through the broker ends
 queried with `READ_UNCOMMITTED`, including offsets behind open transactions. New appends during the drain
 restart quiet within the hard deadline.
 On failed collection, unreadable topics, topic identity/partition changes, ambiguous correlation, missed assignment

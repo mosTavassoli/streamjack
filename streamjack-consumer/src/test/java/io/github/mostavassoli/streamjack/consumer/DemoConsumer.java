@@ -42,6 +42,14 @@ public final class DemoConsumer {
             consumer.subscribe(List.of(input));
             while (stopSignal == null || !Files.exists(stopSignal)) {
                 for (var record : consumer.poll(Duration.ofMillis(200))) {
+                    if ("late-output".equals(mode) && record.key().equals("late")) {
+                        pauseFirstInstance();
+                        consumer.commitSync(Map.of(new TopicPartition(record.topic(), record.partition()),
+                                new OffsetAndMetadata(record.offset() + 1)), Duration.ofSeconds(5));
+                        Thread.sleep(Duration.ofSeconds(3));
+                        producer.send(new ProducerRecord<>(output, record.key(), record.value())).get(5, TimeUnit.SECONDS);
+                        continue;
+                    }
                     if (transactions != null && record.key().equals("open")) {
                         transactions.initTransactions();
                         transactions.beginTransaction();
@@ -53,11 +61,7 @@ public final class DemoConsumer {
                         producer.send(new ProducerRecord<>(destination, record.key(), record.value()))
                                 .get(5, TimeUnit.SECONDS);
                         if ("duplicate".equals(mode) && record.key().equals("duplicate")) {
-                            var barrier = Path.of(System.getProperty("demo.marker"));
-                            if (!Files.exists(barrier)) {
-                                Files.createFile(barrier);
-                                Thread.sleep(Duration.ofHours(1)); // First instance must be killed before committing.
-                            }
+                            pauseFirstInstance();
                         }
                     }
                     consumer.commitSync(Map.of(new TopicPartition(record.topic(), record.partition()),
@@ -68,6 +72,14 @@ public final class DemoConsumer {
             if (stopSignal != null) {
                 Files.deleteIfExists(stopSignal);
             }
+        }
+    }
+
+    private static void pauseFirstInstance() throws Exception {
+        var barrier = Path.of(System.getProperty("demo.marker"));
+        if (!Files.exists(barrier)) {
+            Files.createFile(barrier);
+            Thread.sleep(Duration.ofHours(1)); // First instance must be killed before committing.
         }
     }
 
