@@ -8,6 +8,9 @@
 
 **Kill your Kafka consumer mid-flight and see what you lost.**
 
+Streamjack checks what happens to Kafka records when consumers crash or dead-letter writes fail, with runnable
+SmallRye and [Spring Cloud Stream](docs/scs-dlq-fixture.md) examples.
+
 The bundled SmallRye experiment sends four records to disposable Kafka, forcibly kills the consumer about four
 seconds later, then restarts it in the same groups and checks each record. Slow handlers, like AI agents waiting
 on model calls, can still be working when the process dies.
