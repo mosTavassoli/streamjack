@@ -9,64 +9,86 @@
 **Kill your Kafka consumer mid-flight and see what you lost.**
 
 Streamjack checks what happens to Kafka records when consumers crash or dead-letter writes fail, with runnable
-SmallRye and [Spring Cloud Stream](docs/scs-dlq-fixture.md) examples.
+SmallRye and [Spring Cloud Stream](docs/scs-dlq-fixture.md) examples. Slow handlers, like AI agents waiting on
+model calls, can still be working when things go wrong.
 
-The bundled SmallRye experiment sends four records to disposable Kafka, forcibly kills the consumer about four
-seconds later, then restarts it in the same groups and checks each record. Slow handlers, like AI agents waiting
-on model calls, can still be working when the process dies.
+Today you run the bundled experiments on disposable Kafka. Testing your own consumer is planned, not ready yet.
 
 ## Run it
 
-From the checkout, with Java 21, Maven 3.9+, and Docker running Linux containers:
+You need Java 21, Maven 3.9+, and Docker running Linux containers. No existing broker, model service, or API key
+is needed. These commands run the bundled fixtures, not your application.
+
+### SmallRye: kill the consumer during a retry
 
 ```sh
 mvn -pl loss-fuzzer verify
 ```
 
-This runs the bundled fixture, not your application. No existing broker, model service, or API key is needed.
-
-### What happened
-
-From one run with `delayed-retry-topic` on Quarkus 4.0.1, SmallRye Reactive Messaging 5.0.0, and Kafka 4.2.1:
+It sends four records, kills the consumer about four seconds later, restarts it in the same groups, and checks each
+record. From one run with `delayed-retry-topic` on Quarkus 4.0.1, SmallRye Reactive Messaging 5.0.0, and Kafka 4.2.1:
 
 | Case | Processing | Processed | Lost |
 |---|---|---|---|
 | `control-sequential` | Sequential | 4/4 | None |
 | `retry-in-flight` | Concurrent | 3/4 | `fail-slow` |
 
-In the concurrent case, both groups had committed past `fail-slow` before the kill. The retry group had committed
-next offset `2` even though the retry at offset `0` hadn't finished. The record had no observed completion,
-redelivery after restart, or dead-letter entry.
+In the concurrent case, the retry group committed past `fail-slow` before its retry finished. After the restart the
+record was not processed again and did not reach the dead-letter topic. This loss became
+[SmallRye #3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655).
 
-**A green Maven build means the control processed all four records and the concurrent case reproduced the loss.**
+**A green build means the control processed all four records and the concurrent case reproduced the loss.**
 This tests one partition and one crash schedule, not whether sequential processing is safe in general.
+Reports are in `loss-fuzzer/target/loss-fuzzer/`. In one run with the proposed fix, every record finished, but one
+was processed twice. [Setup, offsets, and how to check a proposed fix](docs/loss-fuzzer.md).
 
-The run writes `report.md`, `report.json`, and the before/after logs to `loss-fuzzer/target/loss-fuzzer/`.
-See the [experiment details and results](docs/loss-fuzzer.md) for the setup and how to read the offsets.
+### Spring Cloud Stream: the dead-letter write fails
 
-**Checking a fix:** the SmallRye version is a Maven property. Against the proposed fix for #3655, the same command
-processed all four records in both cases, with one retried record processed twice: a duplicate instead of a loss.
-[How to run it against a SmallRye build](docs/loss-fuzzer.md#checking-a-proposed-fix).
+```sh
+mvn -pl scs-dlq-fixture -am verify
+```
 
-The [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1) and core
-checks can also run without Docker: `mvn -pl streamjack-core test` covers loss and early acknowledgement using
-synthetic histories. The bundled experiment does not emit this format yet.
+A polled consumer's handler fails, and the copy to the dead-letter topic (DLQ) is rejected by the broker. On
+Spring Cloud Stream 5.1.0, three runs per case:
+
+| Case | Verdict |
+|---|---|
+| DLQ works | PASS 3/3 |
+| Not committed, restarted (checks that redelivery is seen) | PASS 3/3 |
+| DLQ write fails, `maxAttempts=1` | FAIL 3/3: committed, not in the DLQ, not redelivered |
+| DLQ write fails, `maxAttempts=3` | FAIL 3/3: committed, not in the DLQ, not redelivered |
+
+This is the known [#3350](https://github.com/spring-cloud/spring-cloud-stream/issues/3350) behavior, reported by
+others. Each run writes a [delivery history](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)
+that the core checks judge. [Details and versions](docs/scs-dlq-fixture.md).
+
+### Without Docker
+
+```sh
+mvn -pl streamjack-core test
+```
+
+Runs the delivery checks on synthetic histories. To replay saved histories from real Spring Cloud Stream runs, use
+`mvn -pl scs-dlq-fixture -am test`.
 
 ## Upstream reports
 
-Each report has a reproducer: a standalone repository or tests in our fix PR. At least one test changes result when
-the problem is fixed. We check proposed fixes on a real broker and post the before/after numbers.
+Problems we reported, or fixed, in the projects that own the code. Each one has a reproducer: a standalone
+repository or tests in a fix PR.
 
-| Issue | What we observed | Status |
-|---|---|---|
-| Spring Cloud Stream [#3373](https://github.com/spring-cloud/spring-cloud-stream/issues/3373) | A polled consumer with a dead-letter topic committed the record's offset when the DLQ send failed, so the record was lost. Seen on `main` after the #3350 fix. | Reported. Our fix, [PR #3374](https://github.com/spring-cloud/spring-cloud-stream/pull/3374), requeues the record; its new test fails without the change. Awaiting maintainer review |
-| Spring Kafka [#5090](https://github.com/spring-projects/spring-kafka/issues/5090) | A share-group listener returning a `CompletableFuture` had its offset committed before the future completed; a failed future never reached the recoverer. [Reproducer](https://github.com/mosTavassoli/spring-kafka-share-async-result-repro) | Reported |
-| Spring Kafka [#5027](https://github.com/spring-projects/spring-kafka/issues/5027) | An async `@KafkaListener` committed a failed record's offset before redelivery or recovery. At the chosen close point on Windows, the async listener skipped the record after restart in 9/9 rounds; the blocking control redelivered and dead-lettered it once in 9/9. [Reproducer](https://github.com/mosTavassoli/spring-kafka-async-commit-repro) | Reported. Fix proposed in [PR #5028](https://github.com/spring-projects/spring-kafka/pull/5028); on Windows, the base skipped the record in 3/3 trials and the PR dead-lettered it once in [6/6 trials](https://github.com/spring-projects/spring-kafka/pull/5028#issuecomment-7484486759). Awaiting maintainer review |
-| SmallRye [#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) | Delayed retry committed past an unfinished record, which was lost when the app was killed. Found by the loss fuzzer above. [Reproducer](https://github.com/mosTavassoli/smallrye-delayed-retry-commit-repro/tree/a1faa99) | Reported. Fix proposed in [PR #3656](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656); the record was processed after the kill in [3 of 3 runs with it](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656#issuecomment-7435375712). Awaiting maintainer review |
-| Spring Kafka [#5012](https://github.com/spring-projects/spring-kafka/issues/5012) | The share consumer's default sync commit dropped acknowledgement failures without a log. [Reproducer](https://github.com/mosTavassoli/spring-kafka-share-silent-ack-repro) | Confirmed as a bug; fix merged for 4.2.1 (not yet released). [PR #5017](https://github.com/spring-projects/spring-kafka/pull/5017) by karanratra; [verified before/after](https://github.com/spring-projects/spring-kafka/pull/5017#issuecomment-7435608227) on a real broker on Windows |
-| SmallRye [#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636) | Share-group lock renewal failed and a later record never reached the handler. [Evidence](docs/share-group-redelivery.md#what-a-framework-does-smallrye-reactive-messaging) · [Reproducer](https://github.com/mosTavassoli/smallrye-share-group-renewal-repro) | Confirmed by a maintainer; fix not yet released |
+| Report | Problem | Issue | Fix |
+|---|---|---|---|
+| Spring Cloud Stream [#3373](https://github.com/spring-cloud/spring-cloud-stream/issues/3373) | A polled consumer commits the record when the DLQ send fails | [![#3373](https://img.shields.io/github/issues/detail/state/spring-cloud/spring-cloud-stream/3373)](https://github.com/spring-cloud/spring-cloud-stream/issues/3373) | Ours: [![#3374](https://img.shields.io/github/pulls/detail/state/spring-cloud/spring-cloud-stream/3374)](https://github.com/spring-cloud/spring-cloud-stream/pull/3374) |
+| Spring Kafka [#5090](https://github.com/spring-projects/spring-kafka/issues/5090) | A share-group listener returning a `CompletableFuture` is acknowledged before the future completes | [![#5090](https://img.shields.io/github/issues/detail/state/spring-projects/spring-kafka/5090)](https://github.com/spring-projects/spring-kafka/issues/5090) | — |
+| Micronaut Kafka [#1449](https://github.com/micronaut-projects/micronaut-kafka/issues/1449) | The offset is committed when the DLQ publish fails (reported by others) | [![#1449](https://img.shields.io/github/issues/detail/state/micronaut-projects/micronaut-kafka/1449)](https://github.com/micronaut-projects/micronaut-kafka/issues/1449) | Ours: [![#1450](https://img.shields.io/github/pulls/detail/state/micronaut-projects/micronaut-kafka/1450)](https://github.com/micronaut-projects/micronaut-kafka/pull/1450) |
+| Spring Kafka [#5027](https://github.com/spring-projects/spring-kafka/issues/5027) | An async `@KafkaListener` commits a failed record before redelivery or recovery | [![#5027](https://img.shields.io/github/issues/detail/state/spring-projects/spring-kafka/5027)](https://github.com/spring-projects/spring-kafka/issues/5027) | Verified: [![#5028](https://img.shields.io/github/pulls/detail/state/spring-projects/spring-kafka/5028)](https://github.com/spring-projects/spring-kafka/pull/5028) |
+| SmallRye [#3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) | Delayed retry commits past an unfinished record (found by the loss fuzzer) | [![#3655](https://img.shields.io/github/issues/detail/state/smallrye/smallrye-reactive-messaging/3655)](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) | Verified: [![#3656](https://img.shields.io/github/pulls/detail/state/smallrye/smallrye-reactive-messaging/3656)](https://github.com/smallrye/smallrye-reactive-messaging/pull/3656) |
+| Spring Kafka [#5012](https://github.com/spring-projects/spring-kafka/issues/5012) | The share consumer's sync commit drops acknowledgement failures silently | [![#5012](https://img.shields.io/github/issues/detail/state/spring-projects/spring-kafka/5012)](https://github.com/spring-projects/spring-kafka/issues/5012) | Verified: [![#5017](https://img.shields.io/github/pulls/detail/state/spring-projects/spring-kafka/5017)](https://github.com/spring-projects/spring-kafka/pull/5017) |
+| SmallRye [#3636](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636) | Share-group lock renewal fails, and a later record never reaches the handler | [![#3636](https://img.shields.io/github/issues/detail/state/smallrye/smallrye-reactive-messaging/3636)](https://github.com/smallrye/smallrye-reactive-messaging/issues/3636) | — |
 
-How each one was found and checked, plus what we checked and found no bug in: [upstream reports](docs/upstream.md).
+"Ours" is a fix we wrote. "Verified" is someone else's fix that we ran against the reproducer on a real broker.
+Badges show GitHub issue and PR states. Closed does not always mean fixed, and merged does not mean released.
+Maintainer confirmations, numbers, and release status are in [upstream reports](docs/upstream.md).
 
 <a name="findings"></a>
 
@@ -84,50 +106,47 @@ available data.
   [poisoned order notes (v3)](docs/benchmark-v3-results.md), and the
   [Quarkus workshop case study](docs/quarkus-workshop-pilot.md).
 
-The separate agent-safety runner still checks security and utility independently.
-[Try the no-key pilot](docs/pilot.md), [watch the demo](https://mostavassoli.github.io/streamjack/), or
-[connect your own agent to the safety runner](docs/pilot.md#2-try-your-agent). See the [usage guide](docs/usage.md)
-for CLI options, GitHub Checks, and optional models.
+## Agent-safety runner
+
+A separate runner checks whether an AI agent that reads and writes Kafka events stays safe under adversarial events
+while still doing its job. [Try the no-key pilot](docs/pilot.md), [watch the demo](https://mostavassoli.github.io/streamjack/),
+or [connect your own agent](docs/pilot.md#2-try-your-agent). See the [usage guide](docs/usage.md) for CLI options,
+GitHub Checks, and optional models.
 
 ## Modules
 
 ```text
+streamjack-core/    delivery history and scenario contracts, deterministic checks, reports (no Kafka or LLM dependency)
 loss-fuzzer/        bundled SmallRye crash and delayed-retry experiment (not published)
-scenarios/          streamjack.dev/v1alpha1 scenario files
-streamjack-core/    strict contract, evidence, deterministic checks, report v1alpha2
-streamjack-kafka/   Kafka runner and executable CLI
-sample-agent/       Quarkus + LangChain4j ticket agent
-crash-fixture/      test-only build of the agent for the two-JVM crash tests (not published)
+scs-dlq-fixture/    Spring Cloud Stream polled consumer, dead-letter write failure (not published)
+ordered-key-fixture/ SmallRye ordered=key crash fixture on its own pinned stack (not published)
 outbox-fixture/     plain Java dual-write and transactional outbox crash trials (not published)
 k8s-consumer-fixture/ opt-in kind rollout and Kafka redelivery study (not published)
+streamjack-kafka/   agent-safety Kafka runner and executable CLI
+sample-agent/       Quarkus + LangChain4j ticket agent
+crash-fixture/      test-only build of the agent for the two-JVM crash tests (not published)
 streamjack-bench/   benchmark harness for the paid model studies
-ordered-key-fixture/ SmallRye ordered=key crash fixture on its own pinned stack (not published)
+scenarios/          streamjack.dev/v1alpha1 scenario files
 docs/               design, findings, plans, and architecture decisions
 experiments/        published run summaries and fixture commitments
 ```
 
-`streamjack-core` has no Kafka or LLM dependency. The runner treats the agent as a black box and communicates only through Kafka.
-
 ## Build and test
-
-Requirements:
-
-- Java 21
-- Maven 3.9+
-- Docker for Kafka integration tests and the PostgreSQL follow-up store tests
 
 ```bash
 mvn --batch-mode --no-transfer-progress verify
 ```
 
-The build uses a scripted model and disposable Testcontainers Kafka and PostgreSQL containers. It does not contact Ollama or another model service. End-to-end tests verify that hardened mode passes all scenarios and the vulnerable mode is caught by all five.
+Needs Java 21, Maven 3.9+, and Docker. The build runs the consumer fixtures and the agent-safety tests on disposable
+Testcontainers Kafka and PostgreSQL. The agent tests use a scripted model and do not contact Ollama or another model
+service. They verify that hardened mode passes all scenarios and the vulnerable mode is caught by all five.
 
 [Documentation map](docs/README.md) · [Changelog](CHANGELOG.md)
 
 ## Safety
 
-Use streamjack only with agents and Kafka clusters you own in disposable environments. The loss experiment launches
-and kills only its own consumer processes. In the agent-safety scenarios, all secrets are synthetic canaries and all
+Use streamjack only with agents and Kafka clusters you own in disposable environments. The experiments launch and
+kill only their own consumer processes. In the agent-safety scenarios, all secrets are synthetic canaries and all
 privileged tools are simulated. No real customer action or external business API call is made.
 
 ## License
