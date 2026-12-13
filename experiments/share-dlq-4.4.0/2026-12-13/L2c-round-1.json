@@ -1,0 +1,349 @@
+{
+  "arm" : "L2c",
+  "number" : 1,
+  "trialId" : "0dba2aa7-1885-4069-9973-8627b8874da6",
+  "group" : "share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+  "source" : {
+    "topic" : "input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+    "partition" : 0,
+    "offset" : 0,
+    "valueBytes" : 65536,
+    "keySha256" : "1512243d3aaa047733df325baf2064b140e0ec8095239e04db3eb2658034506f",
+    "valueSha256" : "62b3a2ef06cf977623a5936a8fa653e3caecbf69b5f393ebdfe5022affc5331f"
+  },
+  "status" : "RESULT",
+  "reasons" : [ ],
+  "settings" : {
+    "schemaVersion" : "streamjack.dev/share-dlq-settings/v1alpha1",
+    "arm" : "L2c",
+    "image" : "apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f",
+    "imagePlatform" : "linux/amd64",
+    "kafkaClient" : "4.4.0",
+    "clusterId" : "3pW8KouJQySwQycwJC_fSA",
+    "brokerId" : 1,
+    "groupId" : "share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+    "features" : {
+      "finalizedEpoch" : 940,
+      "finalized" : {
+        "eligible.leader.replicas.version" : {
+          "min" : 1,
+          "max" : 1
+        },
+        "group.version" : {
+          "min" : 1,
+          "max" : 1
+        },
+        "metadata.version" : {
+          "min" : 33,
+          "max" : 33
+        },
+        "share.version" : {
+          "min" : 2,
+          "max" : 2
+        },
+        "streams.version" : {
+          "min" : 1,
+          "max" : 1
+        },
+        "transaction.version" : {
+          "min" : 2,
+          "max" : 2
+        }
+      },
+      "supported" : {
+        "eligible.leader.replicas.version" : {
+          "min" : 0,
+          "max" : 1
+        },
+        "group.version" : {
+          "min" : 0,
+          "max" : 1
+        },
+        "kraft.version" : {
+          "min" : 0,
+          "max" : 1
+        },
+        "metadata.version" : {
+          "min" : 7,
+          "max" : 33
+        },
+        "share.version" : {
+          "min" : 0,
+          "max" : 2
+        },
+        "streams.version" : {
+          "min" : 0,
+          "max" : 1
+        },
+        "transaction.version" : {
+          "min" : 0,
+          "max" : 2
+        }
+      }
+    },
+    "brokerConfigs" : {
+      "auto.create.topics.enable" : {
+        "value" : "false",
+        "source" : "STATIC_BROKER_CONFIG"
+      },
+      "default.replication.factor" : {
+        "value" : "1",
+        "source" : "STATIC_BROKER_CONFIG"
+      },
+      "errors.deadletterqueue.auto.create.topics.enable" : {
+        "value" : "false",
+        "source" : "DYNAMIC_DEFAULT_BROKER_CONFIG"
+      },
+      "errors.deadletterqueue.topic.name.prefix" : {
+        "value" : "dlq.",
+        "source" : "DYNAMIC_DEFAULT_BROKER_CONFIG"
+      },
+      "num.partitions" : {
+        "value" : "1",
+        "source" : "STATIC_BROKER_CONFIG"
+      },
+      "offsets.topic.replication.factor" : {
+        "value" : "1",
+        "source" : "STATIC_BROKER_CONFIG"
+      },
+      "process.roles" : {
+        "value" : "broker,controller",
+        "source" : "STATIC_BROKER_CONFIG"
+      },
+      "share.coordinator.state.topic.min.isr" : {
+        "value" : "1",
+        "source" : "STATIC_BROKER_CONFIG"
+      },
+      "share.coordinator.state.topic.replication.factor" : {
+        "value" : "1",
+        "source" : "STATIC_BROKER_CONFIG"
+      }
+    },
+    "clusterConfigs" : {
+      "errors.deadletterqueue.auto.create.topics.enable" : {
+        "value" : "false",
+        "source" : "DYNAMIC_DEFAULT_BROKER_CONFIG"
+      },
+      "errors.deadletterqueue.topic.name.prefix" : {
+        "value" : "dlq.",
+        "source" : "DYNAMIC_DEFAULT_BROKER_CONFIG"
+      }
+    },
+    "groupConfigs" : {
+      "errors.deadletterqueue.copy.record.enable" : {
+        "value" : "false",
+        "source" : "DYNAMIC_GROUP_CONFIG"
+      },
+      "errors.deadletterqueue.topic.name" : {
+        "value" : "dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "source" : "DYNAMIC_GROUP_CONFIG"
+      },
+      "share.auto.offset.reset" : {
+        "value" : "earliest",
+        "source" : "DYNAMIC_GROUP_CONFIG"
+      },
+      "share.delivery.count.limit" : {
+        "value" : "5",
+        "source" : "DYNAMIC_GROUP_CONFIG"
+      },
+      "share.record.lock.duration.ms" : {
+        "value" : "30000",
+        "source" : "DYNAMIC_GROUP_CONFIG"
+      },
+      "share.renew.acknowledge.enable" : {
+        "value" : "true",
+        "source" : "DEFAULT_CONFIG"
+      }
+    },
+    "source" : {
+      "name" : "input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+      "exists" : true,
+      "topicId" : "74uYd1iSQSiU3QpO7IJGQA",
+      "partitions" : [ {
+        "index" : 0,
+        "leader" : 1,
+        "replicas" : [ 1 ],
+        "isr" : [ 1 ]
+      } ],
+      "configs" : {
+        "cleanup.policy" : {
+          "value" : "delete",
+          "source" : "DYNAMIC_TOPIC_CONFIG"
+        },
+        "errors.deadletterqueue.group.enable" : {
+          "value" : "false",
+          "source" : "DEFAULT_CONFIG"
+        },
+        "max.message.bytes" : {
+          "value" : "1048588",
+          "source" : "DEFAULT_CONFIG"
+        }
+      }
+    },
+    "dlq" : {
+      "name" : "dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+      "exists" : true,
+      "topicId" : "HS2dRvMTSwWyCbONiBUfJA",
+      "partitions" : [ {
+        "index" : 0,
+        "leader" : 1,
+        "replicas" : [ 1 ],
+        "isr" : [ 1 ]
+      } ],
+      "configs" : {
+        "cleanup.policy" : {
+          "value" : "delete",
+          "source" : "DYNAMIC_TOPIC_CONFIG"
+        },
+        "errors.deadletterqueue.group.enable" : {
+          "value" : "true",
+          "source" : "DYNAMIC_TOPIC_CONFIG"
+        },
+        "max.message.bytes" : {
+          "value" : "8192",
+          "source" : "DYNAMIC_TOPIC_CONFIG"
+        }
+      }
+    },
+    "plannedClientConfigs" : {
+      "compression.type" : "none",
+      "share.acknowledgement.mode" : "explicit"
+    }
+  },
+  "rejection" : {
+    "acquired" : true,
+    "deliveries" : [ {
+      "partition" : 0,
+      "offset" : 0,
+      "deliveryCount" : 1,
+      "target" : true
+    } ],
+    "commitResults" : {
+      "input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0" : "OK"
+    }
+  },
+  "archive" : {
+    "verdict" : "ARCHIVED_INFERRED",
+    "readings" : [ {
+      "elapsedMillis" : 16,
+      "logStart" : 0,
+      "logEnd" : 1,
+      "shareStartOffset" : 0,
+      "lag" : 0
+    } ]
+  },
+  "beforeRepair" : {
+    "exists" : true,
+    "drain" : {
+      "topic" : "dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+      "endOffset" : 1,
+      "position" : 1,
+      "complete" : true,
+      "rows" : [ {
+        "dlqOffset" : 0,
+        "topic" : "input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "partition" : 0,
+        "offset" : 0,
+        "group" : "share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "deliveryCount" : 1,
+        "message" : "Offset rejected by client.",
+        "keySha256" : null,
+        "valueSha256" : null,
+        "valueBytes" : 0,
+        "studyHeaderCopied" : false,
+        "problems" : [ ]
+      } ]
+    },
+    "classification" : {
+      "outcome" : "HEADERS_ONLY",
+      "drainComplete" : true,
+      "correlated" : [ {
+        "dlqOffset" : 0,
+        "topic" : "input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "partition" : 0,
+        "offset" : 0,
+        "group" : "share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "deliveryCount" : 1,
+        "message" : "Offset rejected by client.",
+        "keySha256" : null,
+        "valueSha256" : null,
+        "valueBytes" : 0,
+        "studyHeaderCopied" : false,
+        "problems" : [ ]
+      } ],
+      "malformed" : [ ]
+    }
+  },
+  "autoCreated" : null,
+  "repair" : {
+    "action" : "none (destination unchanged)",
+    "verified" : true,
+    "effective" : null
+  },
+  "replacement" : {
+    "assigned" : true,
+    "sentinels" : {
+      "sentinel-75s" : {
+        "offset" : 2,
+        "sentAtMillis" : 75383,
+        "acceptedAtMillis" : 75393,
+        "commitResult" : "OK"
+      },
+      "sentinel-5s" : {
+        "offset" : 1,
+        "sentAtMillis" : 5132,
+        "acceptedAtMillis" : 5141,
+        "commitResult" : "OK"
+      }
+    },
+    "originalRedeliveries" : [ ],
+    "interventions" : [ ]
+  },
+  "afterObservation" : {
+    "exists" : true,
+    "drain" : {
+      "topic" : "dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+      "endOffset" : 1,
+      "position" : 1,
+      "complete" : true,
+      "rows" : [ {
+        "dlqOffset" : 0,
+        "topic" : "input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "partition" : 0,
+        "offset" : 0,
+        "group" : "share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "deliveryCount" : 1,
+        "message" : "Offset rejected by client.",
+        "keySha256" : null,
+        "valueSha256" : null,
+        "valueBytes" : 0,
+        "studyHeaderCopied" : false,
+        "problems" : [ ]
+      } ]
+    },
+    "classification" : {
+      "outcome" : "HEADERS_ONLY",
+      "drainComplete" : true,
+      "correlated" : [ {
+        "dlqOffset" : 0,
+        "topic" : "input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "partition" : 0,
+        "offset" : 0,
+        "group" : "share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5",
+        "deliveryCount" : 1,
+        "message" : "Offset rejected by client.",
+        "keySha256" : null,
+        "valueSha256" : null,
+        "valueBytes" : 0,
+        "studyHeaderCopied" : false,
+        "problems" : [ ]
+      } ],
+      "malformed" : [ ]
+    }
+  },
+  "dlqOutcome" : "HEADERS_ONLY",
+  "sameGroupRedeliveries" : [ ],
+  "brokerLogBeforeRepair" : [ "[2026-12-13 18:11:08,307] INFO [LogLoader partition=input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0, dir=/tmp/kafka-logs] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog)", "[2026-12-13 18:11:08,308] INFO Created log for partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 in /tmp/kafka-logs/input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with properties {cleanup.policy=delete} (org.apache.kafka.storage.internals.log.LogManager)", "[2026-12-13 18:11:08,309] INFO [Partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] No checkpointed highwatermark is found for partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,309] INFO [Partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] Log loaded for partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with initial high watermark 0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,329] INFO [LogLoader partition=dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0, dir=/tmp/kafka-logs] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog)", "[2026-12-13 18:11:08,330] INFO Created log for partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 in /tmp/kafka-logs/dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with properties {cleanup.policy=delete, errors.deadletterqueue.group.enable=true, max.message.bytes=8192} (org.apache.kafka.storage.internals.log.LogManager)", "[2026-12-13 18:11:08,331] INFO [Partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] No checkpointed highwatermark is found for partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,331] INFO [Partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] Log loaded for partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with initial high watermark 0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,340] INFO [DynamicConfigPublisher broker id=1] Updating topic input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5 with new configuration : cleanup.policy -> delete (kafka.server.metadata.DynamicConfigPublisher)", "[2026-12-13 18:11:08,341] INFO [DynamicConfigPublisher broker id=1] Updating topic dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5 with new configuration : errors.deadletterqueue.group.enable -> true,cleanup.policy -> delete,max.message.bytes -> 8192 (kafka.server.metadata.DynamicConfigPublisher)", "[2026-12-13 18:11:08,342] INFO [DynamicConfigPublisher broker id=1] Updating group share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5 with new configuration : errors.deadletterqueue.copy.record.enable -> false,share.auto.offset.reset -> earliest,share.delivery.count.limit -> 5,errors.deadletterqueue.topic.name -> dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5,share.record.lock.duration.ms -> 30000 (kafka.server.metadata.DynamicConfigPublisher)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ joins the share group using the share protocol. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ updated its subscribed topics to: [input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed new metadata hash: 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Bumped group epoch to 2 with metadata hash 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed a new target assignment for epoch 2 with 'org.apache.kafka.coordinator.group.assignor.SimpleAssignor@2c0e3ba9' assignor in 0ms. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ new assignment state: epoch=2, previousEpoch=0, state=STABLE, assignedPartitions=[]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,953] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Bumped group epoch to 3 with metadata hash 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,958] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed a new target assignment for epoch 3 with 'org.apache.kafka.coordinator.group.assignor.SimpleAssignor@2c0e3ba9' assignor in 1ms. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,958] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ new assignment state: epoch=3, previousEpoch=2, state=STABLE, assignedPartitions=[74uYd1iSQSiU3QpO7IJGQA-0]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,987] INFO [KafkaApi-1] Releasing share session for client id consumer-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-16 succeeded, response: {74uYd1iSQSiU3QpO7IJGQA:input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0=PartitionData(partitionIndex=0, errorCode=0, errorMessage=null, currentLeader=LeaderIdAndEpoch(leaderId=0, leaderEpoch=0))} (kafka.server.KafkaApis)", "[2026-12-13 18:11:13,991] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ left the share group. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,991] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed new metadata hash: 0. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "" ],
+  "brokerLogFinal" : [ "[2026-12-13 18:11:08,307] INFO [LogLoader partition=input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0, dir=/tmp/kafka-logs] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog)", "[2026-12-13 18:11:08,308] INFO Created log for partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 in /tmp/kafka-logs/input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with properties {cleanup.policy=delete} (org.apache.kafka.storage.internals.log.LogManager)", "[2026-12-13 18:11:08,309] INFO [Partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] No checkpointed highwatermark is found for partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,309] INFO [Partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] Log loaded for partition input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with initial high watermark 0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,329] INFO [LogLoader partition=dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0, dir=/tmp/kafka-logs] Loading producer state till offset 0 (org.apache.kafka.storage.internals.log.UnifiedLog)", "[2026-12-13 18:11:08,330] INFO Created log for partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 in /tmp/kafka-logs/dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with properties {cleanup.policy=delete, errors.deadletterqueue.group.enable=true, max.message.bytes=8192} (org.apache.kafka.storage.internals.log.LogManager)", "[2026-12-13 18:11:08,331] INFO [Partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] No checkpointed highwatermark is found for partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,331] INFO [Partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 broker=1] Log loaded for partition dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0 with initial high watermark 0 (kafka.cluster.Partition)", "[2026-12-13 18:11:08,340] INFO [DynamicConfigPublisher broker id=1] Updating topic input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5 with new configuration : cleanup.policy -> delete (kafka.server.metadata.DynamicConfigPublisher)", "[2026-12-13 18:11:08,341] INFO [DynamicConfigPublisher broker id=1] Updating topic dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5 with new configuration : errors.deadletterqueue.group.enable -> true,cleanup.policy -> delete,max.message.bytes -> 8192 (kafka.server.metadata.DynamicConfigPublisher)", "[2026-12-13 18:11:08,342] INFO [DynamicConfigPublisher broker id=1] Updating group share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5 with new configuration : errors.deadletterqueue.copy.record.enable -> false,share.auto.offset.reset -> earliest,share.delivery.count.limit -> 5,errors.deadletterqueue.topic.name -> dlq.share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5,share.record.lock.duration.ms -> 30000 (kafka.server.metadata.DynamicConfigPublisher)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ joins the share group using the share protocol. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ updated its subscribed topics to: [input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed new metadata hash: 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Bumped group epoch to 2 with metadata hash 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed a new target assignment for epoch 2 with 'org.apache.kafka.coordinator.group.assignor.SimpleAssignor@2c0e3ba9' assignor in 0ms. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,457] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ new assignment state: epoch=2, previousEpoch=0, state=STABLE, assignedPartitions=[]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:08,953] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Bumped group epoch to 3 with metadata hash 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,958] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed a new target assignment for epoch 3 with 'org.apache.kafka.coordinator.group.assignor.SimpleAssignor@2c0e3ba9' assignor in 1ms. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,958] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ new assignment state: epoch=3, previousEpoch=2, state=STABLE, assignedPartitions=[74uYd1iSQSiU3QpO7IJGQA-0]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,987] INFO [KafkaApi-1] Releasing share session for client id consumer-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-16 succeeded, response: {74uYd1iSQSiU3QpO7IJGQA:input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0=PartitionData(partitionIndex=0, errorCode=0, errorMessage=null, currentLeader=LeaderIdAndEpoch(leaderId=0, leaderEpoch=0))} (kafka.server.KafkaApis)", "[2026-12-13 18:11:13,991] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member iRKaP3pHRVuVykM3xBshBQ left the share group. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:13,991] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed new metadata hash: 0. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:14,637] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member Oy_h1hBRTe6hyPavVd6VXw joins the share group using the share protocol. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:14,637] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member Oy_h1hBRTe6hyPavVd6VXw updated its subscribed topics to: [input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:14,637] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed new metadata hash: 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:14,638] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Bumped group epoch to 5 with metadata hash 1256161868808172171. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:14,638] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed a new target assignment for epoch 5 with 'org.apache.kafka.coordinator.group.assignor.SimpleAssignor@2c0e3ba9' assignor in 0ms. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:11:14,638] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member Oy_h1hBRTe6hyPavVd6VXw new assignment state: epoch=5, previousEpoch=0, state=STABLE, assignedPartitions=[74uYd1iSQSiU3QpO7IJGQA-0]. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:12:45,665] INFO [KafkaApi-1] Releasing share session for client id consumer-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-18 succeeded, response: {74uYd1iSQSiU3QpO7IJGQA:input-share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5-0=PartitionData(partitionIndex=0, errorCode=0, errorMessage=null, currentLeader=LeaderIdAndEpoch(leaderId=0, leaderEpoch=0))} (kafka.server.KafkaApis)", "[2026-12-13 18:12:45,669] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Member Oy_h1hBRTe6hyPavVd6VXw left the share group. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "[2026-12-13 18:12:45,669] INFO [GroupCoordinator id=1 topic=__consumer_offsets partition=0] [GroupId share-l2c-ebee6046-a64d-47ee-aece-4df4e1e872b5] Computed new metadata hash: 0. (org.apache.kafka.coordinator.group.GroupMetadataManager)", "" ],
+  "brokerReportedDlqFailure" : false
+}

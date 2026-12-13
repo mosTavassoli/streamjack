@@ -66,15 +66,16 @@ This is the known [#3350](https://github.com/spring-cloud/spring-cloud-stream/is
 others. Each run writes a [delivery history](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)
 that the core checks judge. [Details and versions](docs/scs-dlq-fixture.md).
 
-### Kafka 4.4: provision broker-side share-group DLQ cases
+### Kafka 4.4: what the broker-side share-group DLQ does with a rejected record
 
 ```sh
 mvn -pl share-dlq-fixture verify
 ```
 
-The [study plan](docs/share-dlq-study-plan.md) registers eight arms and its predictions before any trial. The
-tests so far provision the arms, check the broker's effective settings, and reject one record through a share
-consumer. No study results yet.
+All 24 trials matched the predictions committed in the [plan](docs/share-dlq-study-plan.md). With the DLQ topic
+missing or too small, the rejected record was archived with no DLQ row. With a record larger than the DLQ limit and
+copy on, the row had headers but no payload, and the broker logged no error.
+[Results and limits](docs/share-dlq-study-results.md).
 
 ### Without Docker
 
