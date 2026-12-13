@@ -7,13 +7,13 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Step-2 entry point; lifecycle still uses the fixed walking-skeleton milestones. */
+/** Strict config and artifact entry point for one disposable consumer trial. */
 public final class ConsumerTestCli {
     private ConsumerTestCli() {
     }
 
     public static void main(String[] args) {
-        System.exit(execute(args, System.out, System.err, config -> ConsumerDemo.run(config).history()));
+        System.exit(execute(args, System.out, System.err, config -> ConsumerDemo.run(config).evidence()));
     }
 
     static int execute(String[] args, PrintStream out, PrintStream err, Collect collect) {
@@ -32,10 +32,10 @@ public final class ConsumerTestCli {
         }
         try {
             Files.createDirectories(artifacts);
-            var history = collect.run(config);
-            var summary = TrialSummary.from(history);
+            var evidence = collect.run(config);
+            var summary = TrialSummary.from(evidence.history(), evidence.timing());
             var json = new ObjectMapper().writerWithDefaultPrettyPrinter();
-            json.writeValue(artifacts.resolve("history.json").toFile(), history);
+            json.writeValue(artifacts.resolve("history.json").toFile(), evidence.history());
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);
             out.print(summary.text());
             return summary.status() == TrialSummary.Status.CLEAN ? 0 : 1;
@@ -50,6 +50,9 @@ public final class ConsumerTestCli {
 
     @FunctionalInterface
     interface Collect {
-        History run(ConsumerConfig config) throws Exception;
+        Evidence run(ConsumerConfig config) throws Exception;
+    }
+
+    record Evidence(History history, TimedStop.Timing timing) {
     }
 }

@@ -1,0 +1,197 @@
+package io.github.mostavassoli.streamjack.consumer;
+
+import java.io.IOException;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+/** Owns only the directly launched foreground app and any stop-command subprocess. */
+final class ProcessController implements AutoCloseable {
+    private final ConsumerConfig.Stop settings;
+    private final Launcher launcher;
+    private final MonotonicClock clock;
+    private final Thread shutdown;
+    private final List<ProcessHandle> apps = new ArrayList<>();
+    private Child app;
+    private Child command;
+    private boolean closed;
+
+    ProcessController(ConsumerConfig.Stop settings, Launcher launcher, MonotonicClock clock) {
+        this.settings = settings;
+        this.launcher = launcher;
+        this.clock = clock;
+        shutdown = new Thread(this::cleanupOnShutdown, "consumer-test-cleanup");
+        Runtime.getRuntime().addShutdownHook(shutdown);
+    }
+
+    synchronized Child start(List<String> argv) throws IOException {
+        if (closed || app != null || command != null) {
+            throw new IllegalStateException("Cannot launch with a closed controller or a previous app still tracked");
+        }
+        app = launcher.start(argv);
+        var handle = app.handle();
+        if (handle != null) {
+            apps.add(handle);
+        }
+        return app;
+    }
+
+    synchronized StopResult stop() {
+        boolean wasAlive = app != null && app.alive();
+        var issues = new ArrayList<String>();
+        try {
+            if (command == null && app != null && !settings.command().isEmpty()) {
+                runStopCommand(issues);
+            }
+        } finally {
+            try {
+                if (command != null) {
+                    if (forceAndWait(command)) {
+                        command = null;
+                    } else {
+                        issues.add("Stop command did not exit after force stop");
+                    }
+                }
+            } finally {
+                if (app != null) {
+                    if (forceAndWait(app)) {
+                        app = null;
+                    } else {
+                        issues.add("Foreground app did not exit after force stop");
+                    }
+                }
+            }
+        }
+        return new StopResult(wasAlive, app == null && command == null, List.copyOf(issues));
+    }
+
+    private void runStopCommand(List<String> issues) {
+        long start = clock.now();
+        long budget = settings.timeout().toNanos();
+        try {
+            command = launcher.start(settings.command());
+            if (!command.await(Math.max(0, budget - (clock.now() - start)))) {
+                issues.add("Stop command timed out; forcing the foreground app");
+            } else if (command.exitCode() != 0) {
+                issues.add("Stop command exited with code " + command.exitCode() + "; forcing the foreground app");
+            } else if (!app.await(Math.max(0, budget - (clock.now() - start)))) {
+                issues.add("Stop command returned but the foreground app did not exit; forcing it");
+            }
+        } catch (IOException failed) {
+            issues.add("Could not launch stop command; forcing the foreground app");
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            issues.add("Interrupted while running stop command; forcing the foreground app");
+        }
+    }
+
+    /** Clean up even when this thread was interrupted, without extending the wait on each interrupt. */
+    private boolean forceAndWait(Child child) {
+        if (!child.alive()) {
+            return true;
+        }
+        child.force();
+        long start = clock.now();
+        long budget = settings.timeout().toNanos();
+        boolean interrupted = Thread.interrupted();
+        try {
+            do {
+                try {
+                    return child.await(Math.max(0, budget - (clock.now() - start)));
+                } catch (InterruptedException signal) {
+                    interrupted = true;
+                }
+            } while (clock.now() - start < budget);
+            return !child.alive();
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    synchronized List<ProcessHandle> apps() {
+        return List.copyOf(apps);
+    }
+
+    private synchronized StopResult cleanup() {
+        closed = true;
+        return stop();
+    }
+
+    private void cleanupOnShutdown() {
+        var result = cleanup();
+        result.issues().forEach(System.err::println);
+    }
+
+    @Override
+    public void close() {
+        var result = cleanup();
+        result.issues().forEach(System.err::println);
+        if (!result.gone()) {
+            // Leave the hook registered for one more cleanup attempt at JVM shutdown.
+            throw new IllegalStateException("Could not clean up the foreground app");
+        }
+        try {
+            Runtime.getRuntime().removeShutdownHook(shutdown);
+        } catch (IllegalStateException shuttingDown) {
+            // The hook acquires the same lock, so it cannot race a launch or a stop.
+        }
+    }
+
+    static Child launch(List<String> argv) throws IOException {
+        var process = new ProcessBuilder(argv)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start();
+        return new Child() {
+            @Override
+            public boolean alive() {
+                return process.isAlive();
+            }
+
+            @Override
+            public boolean await(long nanos) throws InterruptedException {
+                return process.waitFor(nanos, TimeUnit.NANOSECONDS);
+            }
+
+            @Override
+            public void force() {
+                process.destroyForcibly();
+            }
+
+            @Override
+            public int exitCode() {
+                return process.exitValue();
+            }
+
+            @Override
+            public ProcessHandle handle() {
+                return process.toHandle();
+            }
+        };
+    }
+
+    @FunctionalInterface
+    interface Launcher {
+        Child start(List<String> argv) throws IOException;
+    }
+
+    interface Child {
+        boolean alive();
+
+        boolean await(long nanos) throws InterruptedException;
+
+        void force();
+
+        int exitCode();
+
+        default ProcessHandle handle() {
+            return null;
+        }
+    }
+
+    record StopResult(boolean wasAlive, boolean gone, List<String> issues) {
+    }
+}

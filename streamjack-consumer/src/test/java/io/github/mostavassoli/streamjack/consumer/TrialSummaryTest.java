@@ -101,7 +101,8 @@ class TrialSummaryTest {
         var history = history(events);
         var stdout = new ByteArrayOutputStream();
         int exit = ConsumerTestCli.execute(new String[]{config.toString(), temp.toString()},
-                new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, ignored -> history);
+                new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err,
+                ignored -> new ConsumerTestCli.Evidence(history, null));
         assertEquals(1, exit);
         assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("NOT_CLEAN: destination=PASS, timing=INCONCLUSIVE"));
         assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("DUPLICATE_DLQ"));

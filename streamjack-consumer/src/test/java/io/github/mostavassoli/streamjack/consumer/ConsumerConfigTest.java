@@ -7,6 +7,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -26,6 +27,9 @@ class ConsumerConfigTest {
               group: {type: classic, id: demo-group}
               commands:
                 start: ['a path with spaces/java', '-cp', 'one argument with spaces', 'DemoConsumer', '']
+              stop: {command: ['java', 'Stop'], timeoutSeconds: 8}
+              schedule: {stopAfterMillis: 100, toleranceMillis: 25}
+              timeouts: {assignmentSeconds: 45}
               records:
                 - {key: 'order-{i}', count: 2, value: 'input {i} for ${key}', headers: {source: demo}}
                 - {key: poison, value: 'fail ${key}'}
@@ -37,6 +41,9 @@ class ConsumerConfigTest {
         assertEquals(List.of("a path with spaces/java", "-cp", "one argument with spaces", "DemoConsumer", ""),
                 config.start());
         assertEquals("demo-group", config.group());
+        assertEquals(new ConsumerConfig.Stop(List.of("java", "Stop"), Duration.ofSeconds(8)), config.stop());
+        assertEquals(new ConsumerConfig.Schedule(Duration.ofMillis(100), Duration.ofMillis(25)), config.schedule());
+        assertEquals(Duration.ofSeconds(45), config.assignmentTimeout());
         assertEquals(List.of(new ConsumerConfig.Input("order-1", "input 1 for order-1", Map.of("source", "demo")),
                 new ConsumerConfig.Input("order-2", "input 2 for order-2", Map.of("source", "demo")),
                 new ConsumerConfig.Input("poison", "fail poison", Map.of())), config.records());
@@ -83,6 +90,14 @@ class ConsumerConfigTest {
                 changed("key: poison", "key: order-1", ".key duplicates an input key"),
                 changed("source: demo", "source: 2", ".headers.source must be a string"),
                 changed("value: 'fail ${key}'", "value: null", ".value must be a string"),
+                changed("['java', 'Stop']", "'java Stop'", "spec.stop.command must be a non-empty argv array"),
+                changed("['java', 'Stop']", "['STOP.CMD']", "must not be a Windows batch file"),
+                changed("timeoutSeconds: 8", "timeoutSeconds: '8'", "spec.stop.timeoutSeconds must be an integer"),
+                changed("timeoutSeconds: 8", "timeoutSeconds: 0", "spec.stop.timeoutSeconds must be an integer"),
+                changed("stopAfterMillis: 100", "stopAfterMillis: -1", "spec.schedule.stopAfterMillis must be an integer"),
+                changed("toleranceMillis: 25", "toleranceMillis: 1.5", "spec.schedule.toleranceMillis must be an integer"),
+                changed("assignmentSeconds: 45", "assignmentSeconds: false", "spec.timeouts.assignmentSeconds must be an integer"),
+                changed("assignmentSeconds: 45", "assignmentSeconds: 45, extra: 1", "spec.timeouts.extra is unknown"),
                 Arguments.of(CONFIG + "---\nkind: ConsumerTest\n", "Trailing token"),
                 Arguments.of("", "config must be a mapping"));
     }

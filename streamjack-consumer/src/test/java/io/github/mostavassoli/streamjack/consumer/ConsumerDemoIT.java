@@ -2,6 +2,7 @@ package io.github.mostavassoli.streamjack.consumer;
 
 import static io.github.mostavassoli.streamjack.core.history.HistoryEvent.Type.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -17,20 +18,24 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.NewTopic;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.testcontainers.kafka.KafkaContainer;
 
 class ConsumerDemoIT {
-    @Test
-    void stopsAndRestartsAnExternalConsumerAndReplaysItsEvidence(@TempDir Path temp) throws Exception {
-        Path artifacts = Path.of("target", "consumer-demo");
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void stopsAndRestartsAnExternalConsumerAndReplaysItsEvidence(boolean userStop, @TempDir Path temp) throws Exception {
+        Path artifacts = Path.of("target", "consumer-demo", userStop ? "command" : "force");
         Path saved = artifacts.resolve("history.json");
         ConsumerDemo.Run run;
         try (var kafka = new KafkaContainer("apache/kafka:4.2.1")) {
@@ -46,13 +51,22 @@ class ConsumerDemoIT {
             }
             String java = ProcessHandle.current().info().command().orElseThrow();
             String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-            var argv = List.of(java, "-cp", classpath, DemoConsumer.class.getName(),
-                    bootstrap, input, output, dlq, group);
+            var argv = new ArrayList<>(List.of(java, "-cp", classpath, DemoConsumer.class.getName(),
+                    bootstrap, input, output, dlq, group));
+            var signal = temp.resolve("stop-request");
+            var audit = temp.resolve("stop-audit");
+            if (userStop) {
+                argv.add(signal.toString());
+            }
             var config = temp.resolve("demo.yaml");
             new ObjectMapper(new YAMLFactory()).writeValue(config.toFile(), Map.of(
                     "apiVersion", "streamjack.dev/v1alpha1", "kind", "ConsumerTest",
                     "spec", Map.of("bootstrap", bootstrap, "topics", Map.of("input", input, "output", output, "dlq", dlq),
                             "group", Map.of("id", group, "type", "classic"), "commands", Map.of("start", argv),
+                            "stop", userStop ? Map.of("timeoutSeconds", 10, "command", List.of(java, "-cp", classpath,
+                                    DemoStopCommand.class.getName(), signal.toString(), audit.toString())) : Map.of(),
+                            "schedule", Map.of("stopAfterMillis", 2500, "toleranceMillis", 1000),
+                            "timeouts", Map.of("assignmentSeconds", 45),
                             "records", List.of(Map.of("key", "ok", "value", "ok value", "headers", Map.of("demo", "yes")),
                                     Map.of("key", "fail", "value", "fail value")))));
             var actualRun = new AtomicReference<ConsumerDemo.Run>();
@@ -61,13 +75,16 @@ class ConsumerDemoIT {
                     new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, settings -> {
                         var collected = ConsumerDemo.run(settings);
                         actualRun.set(collected);
-                        return collected.history();
+                        return collected.evidence();
                     });
-            assertEquals(0, exit);
+            assertEquals(0, exit, stdout.toString(StandardCharsets.UTF_8));
             assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("CLEAN: destination=PASS, timing=INCONCLUSIVE"));
             run = actualRun.get();
             assertEquals(2, run.children().size());
             assertTrue(run.children().stream().noneMatch(ProcessHandle::isAlive), "both children must be gone");
+            if (userStop) {
+                assertEquals(List.of("stopped", "stopped"), Files.readAllLines(audit));
+            }
         }
 
         var history = run.history();
@@ -79,6 +96,11 @@ class ConsumerDemoIT {
         var commits = history.events().stream().filter(event -> event.type() == OFFSET_COMMITTED).toList();
         assertEquals(List.of(2L, 2L), commits.stream().map(HistoryEvent::offset).toList());
         assertEquals(List.of("before-stop", "restart"), commits.stream().map(HistoryEvent::phase).toList());
+        assertNotEquals(run.timing().snapshotOwner(), run.restartedOwner());
+        assertEquals(2L, run.timing().snapshotCommittedNextOffset());
+        assertTrue(run.timing().snapshotAgeNanos() >= 0);
+        assertTrue(run.timing().actualStopDelayNanos() >= Duration.ofMillis(2500).toNanos());
+        assertTrue(run.timing().actualStopDelayNanos() <= Duration.ofMillis(3500).toNanos());
 
         var destination = DeliveryChecks.missingExpectedDestination(history);
         assertEquals(Verdict.PASS, destination.verdict());
@@ -92,7 +114,8 @@ class ConsumerDemoIT {
         assertEquals(history, new HistoryReader().read(saved));
         assertEquals(destination, Histories.check(saved));
         var mapper = new ObjectMapper();
-        assertEquals(mapper.valueToTree(TrialSummary.from(history)), mapper.readTree(artifacts.resolve("summary.json").toFile()));
+        assertEquals(mapper.readTree(mapper.writeValueAsBytes(TrialSummary.from(history, run.timing()))),
+                mapper.readTree(artifacts.resolve("summary.json").toFile()));
     }
 
     private static List<String> records(History history, HistoryEvent.Type type) {

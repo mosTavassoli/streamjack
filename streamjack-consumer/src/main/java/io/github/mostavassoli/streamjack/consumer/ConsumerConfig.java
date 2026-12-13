@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -14,7 +15,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-record ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records) {
+record ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records,
+                      Stop stop, Schedule schedule, Duration assignmentTimeout) {
     private static final String VERSION = "streamjack.dev/v1alpha1";
     private static final int MAX_RECORDS = 1000;
     private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
@@ -25,7 +27,8 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         var root = object(YAML.readTree(file.toFile()), "config", "apiVersion", "kind", "spec");
         require(VERSION.equals(text(root.path("apiVersion"), "apiVersion")), "apiVersion must be " + VERSION);
         require("ConsumerTest".equals(text(root.path("kind"), "kind")), "kind must be ConsumerTest");
-        var spec = object(root.path("spec"), "spec", "bootstrap", "topics", "group", "commands", "records");
+        var spec = object(root.path("spec"), "spec", "bootstrap", "topics", "group", "commands", "records",
+                "stop", "schedule", "timeouts");
         String bootstrap = nonblank(spec.path("bootstrap"), "spec.bootstrap");
         var topics = object(spec.path("topics"), "spec.topics", "input", "output", "dlq");
         var names = new Topics(topic(topics, "input"), topic(topics, "output"), topic(topics, "dlq"));
@@ -36,14 +39,43 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         require("classic".equals(groupType), "spec.group.type must be classic");
         String groupId = nonblank(group.path("id"), "spec.group.id");
         var commands = object(spec.path("commands"), "spec.commands", "start");
-        var argv = commands.path("start");
-        require(argv.isArray() && !argv.isEmpty(), "spec.commands.start must be a non-empty argv array");
-        var start = new ArrayList<String>();
-        start.add(nonblank(argv.get(0), "spec.commands.start[0]"));
-        for (int i = 1; i < argv.size(); i++) {
-            start.add(text(argv.get(i), "spec.commands.start[" + i + "]"));
+        var start = argv(commands.path("start"), "spec.commands.start");
+        var stop = spec.has("stop") ? object(spec.path("stop"), "spec.stop", "command", "timeoutSeconds") : null;
+        var stopCommand = stop != null && stop.has("command") ? argv(stop.path("command"), "spec.stop.command")
+                : List.<String>of();
+        int stopSeconds = stop != null && stop.has("timeoutSeconds")
+                ? integer(stop.path("timeoutSeconds"), "spec.stop.timeoutSeconds", 1, 600) : 10;
+        var schedule = spec.has("schedule")
+                ? object(spec.path("schedule"), "spec.schedule", "stopAfterMillis", "toleranceMillis") : null;
+        int delay = schedule != null && schedule.has("stopAfterMillis")
+                ? integer(schedule.path("stopAfterMillis"), "spec.schedule.stopAfterMillis", 0, 3_600_000) : 4000;
+        int tolerance = schedule != null && schedule.has("toleranceMillis")
+                ? integer(schedule.path("toleranceMillis"), "spec.schedule.toleranceMillis", 0, 60_000) : 500;
+        var timeouts = spec.has("timeouts") ? object(spec.path("timeouts"), "spec.timeouts", "assignmentSeconds") : null;
+        int assignment = timeouts != null && timeouts.has("assignmentSeconds")
+                ? integer(timeouts.path("assignmentSeconds"), "spec.timeouts.assignmentSeconds", 1, 600) : 45;
+        return new ConsumerConfig(bootstrap, names, groupId, start, inputs(spec.path("records")),
+                new Stop(stopCommand, Duration.ofSeconds(stopSeconds)),
+                new Schedule(Duration.ofMillis(delay), Duration.ofMillis(tolerance)), Duration.ofSeconds(assignment));
+    }
+
+    private static List<String> argv(JsonNode node, String path) {
+        require(node.isArray() && !node.isEmpty(), path + " must be a non-empty argv array");
+        var args = new ArrayList<String>();
+        String program = nonblank(node.get(0), path + "[0]");
+        String lower = program.toLowerCase(java.util.Locale.ROOT);
+        require(!lower.endsWith(".bat") && !lower.endsWith(".cmd"), path + "[0] must not be a Windows batch file");
+        args.add(program);
+        for (int i = 1; i < node.size(); i++) {
+            args.add(text(node.get(i), path + "[" + i + "]"));
         }
-        return new ConsumerConfig(bootstrap, names, groupId, List.copyOf(start), inputs(spec.path("records")));
+        return List.copyOf(args);
+    }
+
+    private static int integer(JsonNode node, String path, int min, int max) {
+        require(node.isIntegralNumber() && node.canConvertToInt() && node.intValue() >= min && node.intValue() <= max,
+                path + " must be an integer from " + min + " to " + max);
+        return node.intValue();
     }
 
     private static List<Input> inputs(JsonNode records) {
@@ -133,5 +165,11 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
     }
 
     record Input(String key, String value, Map<String, String> headers) {
+    }
+
+    record Stop(List<String> command, Duration timeout) {
+    }
+
+    record Schedule(Duration delay, Duration tolerance) {
     }
 }

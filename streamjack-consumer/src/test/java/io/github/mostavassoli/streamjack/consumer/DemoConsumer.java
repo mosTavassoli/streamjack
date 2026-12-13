@@ -1,5 +1,7 @@
 package io.github.mostavassoli.streamjack.consumer;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +25,7 @@ public final class DemoConsumer {
         String output = args[2];
         String dlq = args[3];
         String group = args[4];
+        Path stopSignal = args.length == 6 ? Path.of(args[5]) : null;
         try (var consumer = new KafkaConsumer<String, String>(Map.of(
                 "bootstrap.servers", bootstrap, "group.id", group, "group.protocol", "classic",
                 "enable.auto.commit", false, "auto.offset.reset", "earliest",
@@ -34,7 +37,7 @@ public final class DemoConsumer {
                      "key.serializer", StringSerializer.class.getName(),
                      "value.serializer", StringSerializer.class.getName()))) {
             consumer.subscribe(List.of(input));
-            while (true) {
+            while (stopSignal == null || !Files.exists(stopSignal)) {
                 for (var record : consumer.poll(Duration.ofMillis(200))) {
                     String destination = record.value().startsWith("fail") ? dlq : output;
                     producer.send(new ProducerRecord<>(destination, record.key(), record.value()))
@@ -42,6 +45,10 @@ public final class DemoConsumer {
                     consumer.commitSync(Map.of(new TopicPartition(record.topic(), record.partition()),
                             new OffsetAndMetadata(record.offset() + 1)), Duration.ofSeconds(5));
                 }
+            }
+        } finally {
+            if (stopSignal != null) {
+                Files.deleteIfExists(stopSignal);
             }
         }
     }

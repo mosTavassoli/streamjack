@@ -10,15 +10,15 @@ You won't need a Streamjack library in your app. This measures observable delive
 
 The five-minute quickstart will ship a runnable example with exact build and launch commands, expected
 output and exit codes. The assignment timeout is how long Streamjack waits for a consumer to own the
-partition. It does not change the group's session timeout: after a hard kill, Kafka may need to wait that
-long to evict the dead member, so leave enough assignment time for eviction and reassignment.
+partition, both at startup and after restart. A member ID seen before stop cannot satisfy the restart wait.
+This runner setting does not change the group's session timeout: after a hard kill, Kafka may need to wait
+that long to evict the dead member, so allow extra time for eviction and reassignment.
 
 ## Prototype configuration
 
 Pre-create the three fresh, single-partition topics on disposable Kafka. Use a fresh classic group and
 configure the app to read from the beginning. `start` must be an argv list for a single foreground process,
-not a shell command string. The example assumes you have an `orders.jar` configured for those topics
-and group. Container commands and timed stops are not supported by this prototype.
+not a shell command string. The example assumes you have an `orders.jar` configured for those topics and group.
 
 ```yaml
 apiVersion: streamjack.dev/v1alpha1
@@ -34,6 +34,13 @@ spec:
     id: sj-orders-test
   commands:
     start: ["java", "-jar", "orders.jar"]
+  stop:
+    timeoutSeconds: 10
+  schedule:
+    stopAfterMillis: 4000
+    toleranceMillis: 500
+  timeouts:
+    assignmentSeconds: 45
   records:
     - key: 'order-{i}'
       count: 2
@@ -47,9 +54,20 @@ never point this at production. Each record supplies a string key and value, plu
 An optional integer `count` expands `{i}` in the key and value from 1 through `count`. `${key}` inserts the
 expanded key into the value. Keys must be unique after expansion; the limit is 1,000 records.
 
-The prototype waits for commits before stopping; it does not target a fault window. The planned timed stop will
-run independently of Admin calls and report the actual delay and the age of the last pre-stop snapshot.
-Use fresh topics and a fresh group on each repeat.
+Omit `stop.command` for a force stop of the directly launched process. For graceful stop, containers, or any app
+that spawns children, supply `stop.command` as an argv list that stops the whole app; Streamjack does not kill process
+trees. Use a foreground start command that exits when the target stops. If the stop command fails or times out,
+Streamjack force-stops only the foreground process and records the failure. It also attempts cleanup on Ctrl+C;
+a hard kill of Streamjack itself cannot run cleanup. `stop.timeoutSeconds` bounds the command and foreground exit
+wait; forced cleanup gets a separate bounded wait.
+
+The timer starts on the last confirmed input append. Admin lookups run separately and can't hold up the stop.
+The report records the planned and actual delay, and the age of the latest completed pre-stop snapshot, if any.
+A late stop beyond tolerance, missing snapshot, or app that exited before stop is a `MISSED_WINDOW`, not a consumer
+pass or fail. Use fresh topics and a fresh group on each repeat.
+
+The example shows the defaults. Timeouts accept 1–600 seconds, the stop delay 0–3,600,000 milliseconds,
+and tolerance 0–60,000 milliseconds.
 
 ## Read the result
 
@@ -59,7 +77,7 @@ DLQ append per input. The summary separately reports duplicate outputs, duplicat
 both destinations, even when the core destination check passes. If Kafka reports a covering commit but neither
 destination is seen, the result applies only to the observation window. An uncommitted record is unsettled;
 an observation that timed out can be inconclusive. The prototype prints a short summary and writes
-`summary.json` alongside `history.json`. Exit codes: `0` clean, `1` not clean, `2` invalid config or arguments,
+`summary.json` alongside `history.json`. Exit codes: `0` clean, `1` not clean or missed window, `2` invalid config or arguments,
 `3` runtime failure.
 This can't prove the handler ran exactly once or check DB-only effects. The public CLI supports one classic
 group; share-group studies can reuse the process and topic observers later.

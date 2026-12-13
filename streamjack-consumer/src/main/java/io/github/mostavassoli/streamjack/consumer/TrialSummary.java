@@ -12,18 +12,22 @@ import java.util.List;
 
 /** Summarizes an M6 history, in which destination events already represent distinct log positions. */
 record TrialSummary(String runId, Status status, List<Reason> reasons, History.Completeness completeness,
-                    List<Input> inputs, DeliveryChecks.Result missingExpectedDestination,
+                    List<Input> inputs, TimedStop.Timing stopTiming, DeliveryChecks.Result missingExpectedDestination,
                     DeliveryChecks.Result acknowledgedBeforeCompletion) {
-    enum Status { CLEAN, NOT_CLEAN }
+    enum Status { CLEAN, NOT_CLEAN, MISSED_WINDOW }
 
     enum Reason { DUPLICATE_OUTPUT, DUPLICATE_DLQ, BOTH_DESTINATIONS, UNSETTLED, MISSING_DESTINATION,
-        PARTIAL_EVIDENCE, NO_INPUTS }
+        PARTIAL_EVIDENCE, NO_INPUTS, MISSED_WINDOW }
 
     record Input(String recordId, boolean settled, int outputs, int dlq, boolean bothDestinations,
                  List<Reason> reasons) {
     }
 
     static TrialSummary from(History history) {
+        return from(history, null);
+    }
+
+    static TrialSummary from(History history, TimedStop.Timing stopTiming) {
         var destination = DeliveryChecks.missingExpectedDestination(history);
         var timing = DeliveryChecks.acknowledgedBeforeCompletion(history);
         var unsettled = new HashSet<>(destination.unsettledRecordIds());
@@ -39,6 +43,10 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
             }
         }
         var reasons = new LinkedHashSet<Reason>();
+        boolean missed = history.completeness().reasons().stream().anyMatch(reason -> reason.startsWith(TimedStop.MISSED_PREFIX));
+        if (missed) {
+            reasons.add(Reason.MISSED_WINDOW);
+        }
         if (history.completeness().status() == History.Status.PARTIAL) {
             reasons.add(Reason.PARTIAL_EVIDENCE);
         }
@@ -70,14 +78,21 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
             reasons.addAll(inputReasons);
             inputs.add(new Input(id, settled, outputs, dlq, both, List.copyOf(inputReasons)));
         }
-        return new TrialSummary(history.runId(), reasons.isEmpty() ? Status.CLEAN : Status.NOT_CLEAN,
-                List.copyOf(reasons), history.completeness(), List.copyOf(inputs), destination, timing);
+        Status status = missed ? Status.MISSED_WINDOW : reasons.isEmpty() ? Status.CLEAN : Status.NOT_CLEAN;
+        return new TrialSummary(history.runId(), status, List.copyOf(reasons), history.completeness(),
+                List.copyOf(inputs), stopTiming, destination, timing);
     }
 
     String text() {
-        var text = new StringBuilder("%s: destination=%s, timing=%s, evidence=%s%n".formatted(
-                status, missingExpectedDestination.verdict(), acknowledgedBeforeCompletion.verdict(),
+        var text = new StringBuilder("%s: %sdestination=%s, timing=%s, evidence=%s%n".formatted(
+                status, status == Status.MISSED_WINDOW ? "diagnostic only: " : "",
+                missingExpectedDestination.verdict(), acknowledgedBeforeCompletion.verdict(),
                 completeness.status()));
+        if (stopTiming != null) {
+            text.append("Stop: planned=%s, actual=%s, snapshot age=%s%n".formatted(
+                    millis(stopTiming.plannedStopDelayNanos()), millis(stopTiming.actualStopDelayNanos()),
+                    millis(stopTiming.snapshotAgeNanos())));
+        }
         if (!reasons.isEmpty()) {
             text.append("Reasons: ").append(reasons).append('\n');
         }
@@ -89,5 +104,9 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                     input.dlq(), input.settled(), input.reasons().isEmpty() ? "" : " " + input.reasons()));
         }
         return text.toString();
+    }
+
+    private static String millis(Long nanos) {
+        return nanos == null ? "not observed" : "%.3f ms".formatted(nanos / 1_000_000.0);
     }
 }
