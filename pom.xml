@@ -32,6 +32,8 @@
         <module>outbox-fixture</module>
         <!-- Own Boot parent: keep the Spring release graph isolated from the Quarkus BOM. -->
         <module>scs-dlq-fixture</module>
+        <!-- No parent: pinned Kafka client and broker for the KIP-1191 study. -->
+        <module>share-dlq-fixture</module>
         <!-- Opt-in cluster integration study (docs/k8s-consumer-plan.md). -->
         <module>k8s-consumer-fixture</module>
         <module>upstream-watch</module>

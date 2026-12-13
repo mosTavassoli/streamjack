@@ -66,6 +66,15 @@ This is the known [#3350](https://github.com/spring-cloud/spring-cloud-stream/is
 others. Each run writes a [delivery history](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)
 that the core checks judge. [Details and versions](docs/scs-dlq-fixture.md).
 
+### Kafka 4.4: provision broker-side share-group DLQ cases
+
+```sh
+mvn -pl share-dlq-fixture verify
+```
+
+The [study plan](docs/share-dlq-study-plan.md) registers eight arms. This test only provisions them and checks
+the broker's effective settings; it does not send records or measure delivery.
+
 ### Without Docker
 
 ```sh
