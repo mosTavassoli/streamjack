@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a [weekly status watch](docs/upstream.md#keeping-status-current) for upstream issues and pull requests.
+
 - Added a strict [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)
   and checks for lost records and early acknowledgements, tested with synthetic histories and no broker.
 - Added a [Spring Cloud Stream polled DLQ fixture](docs/scs-dlq-fixture.md) that records and replays delivery histories from disposable Kafka.

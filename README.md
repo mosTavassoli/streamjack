@@ -122,6 +122,7 @@ scs-dlq-fixture/    Spring Cloud Stream polled consumer, dead-letter write failu
 ordered-key-fixture/ SmallRye ordered=key crash fixture on its own pinned stack (not published)
 outbox-fixture/     plain Java dual-write and transactional outbox crash trials (not published)
 k8s-consumer-fixture/ opt-in kind rollout and Kafka redelivery study (not published)
+upstream-watch/       weekly GitHub status watch for the upstream reports table (not published)
 streamjack-kafka/   agent-safety Kafka runner and executable CLI
 sample-agent/       Quarkus + LangChain4j ticket agent
 crash-fixture/      test-only build of the agent for the two-JVM crash tests (not published)

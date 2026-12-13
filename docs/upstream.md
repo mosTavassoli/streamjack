@@ -36,6 +36,22 @@ Status below is what the project has said, not our opinion: **reported** (no mai
 Verification of a proposed fix covers the reproducer's scenario only, on the platforms named in the linked comment.
 The project's own review and tests decide whether the fix is complete.
 
+## Keeping status current
+
+The [weekly watch](../.github/workflows/upstream-watch.yml) checks the issues and pull requests in the Reports
+table every Monday. It keeps a snapshot in the **Upstream status watch** tracking issue and posts a comment
+when something changes. A human still checks the changes and updates the table by hand.
+
+To preview the snapshot and changes without writing to GitHub, set `GITHUB_REPOSITORY` to
+`mosTavassoli/streamjack` and, for authenticated reads, set `GITHUB_TOKEN` in your environment. From the repository root:
+
+```text
+mvn -q -pl upstream-watch -am package -DskipTests
+java -jar upstream-watch/target/upstream-watch-all.jar --dry-run
+```
+
+Dry-run is the default. The watch only writes with `--write`.
+
 ## Checked, no bug found
 
 | What | Result |

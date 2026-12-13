@@ -32,6 +32,7 @@
         <module>scs-dlq-fixture</module>
         <!-- Opt-in cluster integration study (docs/k8s-consumer-plan.md). -->
         <module>k8s-consumer-fixture</module>
+        <module>upstream-watch</module>
     </modules>
 
     <properties>
