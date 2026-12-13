@@ -65,6 +65,8 @@ final class ShareDlqTrial {
     private static void collect(Builder t, Admin admin, KafkaContainer broker, ShareDlqFixture.Arm arm)
             throws Exception {
         String bootstrap = broker.getBootstrapServers();
+        // Trials run one at a time on this broker: its log lines after this point belong to this trial.
+        int logStart = BrokerLog.lineCount(broker.getLogs());
         t.settings = ShareDlqFixture.provision(admin, broker, arm);
         List<String> setup = setupProblems(t.settings, arm);
         if (!setup.isEmpty()) {
@@ -89,13 +91,20 @@ final class ShareDlqTrial {
             t.missed("the REJECT was not applied to a single first acquisition: " + t.rejection.deliveries());
             return;
         }
-        if (t.rejection.commitResults().isEmpty()
-                || !t.rejection.commitResults().values().stream().allMatch("OK"::equals)) {
+        if (t.rejection.commitResults().isEmpty()) {
+            // No partition result is missing evidence, not a demonstrated failure.
+            t.inconclusive("the explicit REJECT commit returned no partition result");
+            return;
+        }
+        if (!t.rejection.commitResults().values().stream().allMatch("OK"::equals)) {
             t.missed("the explicit REJECT commit reported a failure: " + t.rejection.commitResults());
             return;
         }
 
         t.archive = ArchiveEvidence.await(admin, t.group, t.source, ARCHIVE_TIMEOUT);
+        // The broker's DLQ error lines for this trial, recorded separately from archival.
+        t.brokerLogBeforeRepair = BrokerLog.correlated(broker.getLogs(), logStart, List.of(t.group, dlq,
+                t.settings.source().name()));
         if (t.archive.verdict() != ArchiveEvidence.Verdict.ARCHIVED_INFERRED) {
             // Do not repair or replace: that could rescue a pending write. Keep what the DLQ shows now.
             t.inconclusive("archival not inferred: " + t.archive.verdict());
@@ -117,7 +126,10 @@ final class ShareDlqTrial {
             t.inconclusive("repair not verified: " + t.repair);
             return;
         }
-        t.replacement = replace(admin, bootstrap, t.group, t.source);
+        // The state belongs to the builder, so redeliveries and sentinels seen before a failure are kept.
+        t.replacementState = new ReplacementState();
+        replace(admin, bootstrap, t.group, t.source, t.replacementState);
+        t.replacement = t.replacementState.result(t.replacementState.assignedAt != null);
         if (!t.replacement.assigned()) {
             t.inconclusive("the replacement was not assigned the partition");
         } else if (!t.replacement.sentinelsAccepted()) {
@@ -127,6 +139,8 @@ final class ShareDlqTrial {
         if (!t.afterObservation.exists() || !t.afterObservation.drain().complete()) {
             t.inconclusive("the final DLQ drain was incomplete or the destination is missing");
         }
+        t.brokerLogFinal = BrokerLog.correlated(broker.getLogs(), logStart, List.of(t.group, dlq,
+                t.settings.source().name()));
     }
 
     /** The provisioned settings, read back via Admin, must match the arm before any record is produced. */
@@ -215,8 +229,8 @@ final class ShareDlqTrial {
      * after assignment and accepted. A redelivered original must be acknowledged in explicit mode; it is released
      * and every such release is recorded as an intervention, because releases count toward the delivery limit.
      */
-    private static Replacement replace(Admin admin, String bootstrap, String group, ShareRejector.Source source)
-            throws Exception {
+    private static void replace(Admin admin, String bootstrap, String group, ShareRejector.Source source,
+            ReplacementState state) throws Exception {
         var partition = new TopicPartition(source.topic(), source.partition());
         Map<String, Object> config = Map.of(
                 ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrap,
@@ -230,7 +244,6 @@ final class ShareDlqTrial {
                 ProducerConfig.ACKS_CONFIG, "all",
                 ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class.getName(),
                 ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class.getName());
-        var state = new ReplacementState();
         try (var consumer = new KafkaShareConsumer<byte[], byte[]>(config);
              var producer = new KafkaProducer<byte[], byte[]>(producerConfig)) {
             consumer.subscribe(List.of(source.topic()));
@@ -242,7 +255,7 @@ final class ShareDlqTrial {
                 }
             }
             if (state.assignedAt == null) {
-                return state.result(false);
+                return;
             }
             for (long sendAt : new long[] {5, 75}) {
                 long at = state.assignedAt + TimeUnit.SECONDS.toNanos(sendAt);
@@ -260,7 +273,6 @@ final class ShareDlqTrial {
                 handle(consumer.poll(Duration.ofMillis(500)), consumer, source, state);
             }
         }
-        return state.result(true);
     }
 
     /** Acknowledges this poll's records and commits only when this poll staged acknowledgements. */
@@ -352,7 +364,10 @@ final class ShareDlqTrial {
         AutoCreated autoCreated;
         Repair repair;
         Replacement replacement;
+        ReplacementState replacementState;
         DlqState afterObservation;
+        List<String> brokerLogBeforeRepair;
+        List<String> brokerLogFinal;
 
         Builder(String arm, int number) {
             this.arm = arm;
@@ -369,6 +384,10 @@ final class ShareDlqTrial {
         }
 
         Trial build() {
+            if (replacement == null && replacementState != null) {
+                // The replacement failed part-way: keep what it observed.
+                replacement = replacementState.result(replacementState.assignedAt != null);
+            }
             Status status = missed ? Status.MISSED : reasons.isEmpty() ? Status.RESULT : Status.INCONCLUSIVE;
             // Observed positives are kept even on partial trials.
             DlqState latest = afterObservation != null ? afterObservation : beforeRepair;
@@ -376,7 +395,9 @@ final class ShareDlqTrial {
                     : latest.classification().outcome();
             return new Trial(arm, number, trialId, group, source, status, List.copyOf(reasons), settings, rejection,
                     archive, beforeRepair, autoCreated, repair, replacement, afterObservation, outcome,
-                    replacement == null ? null : replacement.originalRedeliveries());
+                    replacement == null ? null : replacement.originalRedeliveries(),
+                    brokerLogBeforeRepair, brokerLogFinal,
+                    brokerLogBeforeRepair != null && BrokerLog.reportsDlqFailure(brokerLogBeforeRepair));
         }
     }
 
@@ -410,6 +431,7 @@ final class ShareDlqTrial {
                  List<String> reasons, ShareDlqFixture.Snapshot settings, ShareRejector.Rejection rejection,
                  ArchiveEvidence.Result archive, DlqState beforeRepair, AutoCreated autoCreated, Repair repair,
                  Replacement replacement, DlqState afterObservation, DlqObserver.Outcome dlqOutcome,
-                 List<ShareRejector.Delivery> sameGroupRedeliveries) {
+                 List<ShareRejector.Delivery> sameGroupRedeliveries, List<String> brokerLogBeforeRepair,
+                 List<String> brokerLogFinal, boolean brokerReportedDlqFailure) {
     }
 }

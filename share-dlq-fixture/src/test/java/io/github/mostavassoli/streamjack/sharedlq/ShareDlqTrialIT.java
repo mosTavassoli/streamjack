@@ -24,6 +24,7 @@ class ShareDlqTrialIT {
                 assertTrue(trial.sameGroupRedeliveries().isEmpty(), "no same-group redelivery");
                 assertEquals(DlqObserver.Outcome.HEADERS_ONLY, trial.beforeRepair().classification().outcome());
                 assertEquals(DlqObserver.Outcome.HEADERS_ONLY, trial.dlqOutcome());
+                assertEquals(false, trial.brokerReportedDlqFailure(), "healthy control: " + trial.brokerLogBeforeRepair());
             }
         }
     }

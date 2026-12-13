@@ -52,7 +52,7 @@ class ShareDlqStudyIT {
                     for (var arm : arms.subList(trials.size(), arms.size())) {
                         trials.add(new ShareDlqTrial.Trial(arm.name(), round, null, null, null,
                                 ShareDlqTrial.Status.INCONCLUSIVE, List.of("broker setup failure: " + brokerFailure),
-                                null, null, null, null, null, null, null, null, null, null));
+                                null, null, null, null, null, null, null, null, null, null, null, null, false));
                     }
                 }
                 for (var trial : trials) {
