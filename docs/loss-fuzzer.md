@@ -85,16 +85,15 @@ Three runs on Windows with the versions above. Cells are **output appends / DLQ 
 | 3 | Sequential | `0` / `CLEAN` | 1/0 | 1/0 | 1/0 | 1/0 | Match |
 | 3 | Concurrent | `1` / `NOT_CLEAN` | 0/0 (Missing) | 1/0 | 1/0 | 1/0 | Match |
 
-At 7 s the concurrent loss reproduced in **3/3** runs, with no missed windows. Each concurrent trial saw a
-pre-stop source commit covering `fail-slow`. This shows the same missing destination as the instrumented
-fixture, not that the CLI observed the retry commit that explains it.
+At 7 s, concurrent `fail-slow` had no observed destination despite a covering pre-stop source commit in
+**3/3** runs, with no missed windows. Only the instrumented fixture observes the retry commit that explains it.
 
 ```text
 mvn -B -pl loss-fuzzer -am "-Dit.test=BlackBoxParityIT" "-Dtest=NoSuchTest" "-Dsurefire.failIfNoSpecifiedTests=false" "-Dfailsafe.failIfNoSpecifiedTests=false" verify
 ```
 
-Each invocation saves the CLI history, summary, log and exit code alongside the app JSONL under
-`loss-fuzzer/target/loss-fuzzer/black-box/`. Copy that directory between runs to retain each set.
+Each invocation saves the CLI history, summary, log and exit code alongside the app JSONL in a fresh
+`run-*` directory under `loss-fuzzer/target/loss-fuzzer/black-box/`.
 
 ## Checking a proposed fix
 

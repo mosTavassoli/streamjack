@@ -85,7 +85,8 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 Seconds fields accept `1`–`600`. Stop delay accepts `0`–`3600000` ms and tolerance accepts `0`–`60000` ms.
 
 The stop moment determines what you can catch. In the [loss-fuzzer trials](loss-fuzzer.md#black-box-parity),
-a 4 s stop showed restart duplicates and missed the loss; a 7 s stop caught it in all three measured runs.
+a 4 s stop showed restart duplicates; at 7 s, `fail-slow` had no observed destination despite a covering
+source commit in all three concurrent runs.
 
 **Start and stop examples:**
 

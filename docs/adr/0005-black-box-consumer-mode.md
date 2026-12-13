@@ -141,17 +141,9 @@ Implementation order:
 - **Docker:** use pinned Kafka and a child JVM launched through the CLI. Cover output and DLQ success, commit
   without destination, duplicate effects across restart, and a slow or unreadable case that is inconclusive.
   Check real stop/reassignment and cleanup; exercise a container through argv commands, not a Docker adapter.
-- **Loss-fuzzer parity:** the stock app is not a valid test target: its file-only effects cannot be judged
-  under the Kafka output requirement. For parity, add an opt-in Kafka effect sink **to the
-  test fixture only**, writing a keyed effect before ack with the actual delivery coordinates. Observe its one
-  configured retry topic and retry group too: use `PRODUCED` with `retryCoordinates` for a keyed retry append,
-  not `REDELIVERED`; map effects to the correct group and position using the fixture's delivery coordinates.
-  This uses existing fields. The runner must not read the fixture's JSONL; the fixture can still use it for an
-  independent comparison on the same trials. Pin the [original workload and versions](../loss-fuzzer.md), use
-  its four inputs and approximately four-second schedule, and compare per-record **missing-destination**
-  verdicts: four passes for sequential, three passes and only `fail-slow` failing for concurrent. Verify the
-  covering retry commit before the kill for the concurrent arm; report missed windows and verdict differences,
-  including any timing shift from the sink. Do not claim parity from a source commit alone.
+- **Loss-fuzzer parity:** Compare same-trial Kafka output counts against fixture JSONL effects for all four inputs.
+  Report the exploratory 4 s result and three scheduled 7 s trials per arm. Retry-offset causality remains
+  independently tested by `LossExperimentIT`; this comparison establishes output-count parity only.
 
 **First follow-on study (not M6):** Kafka 4.4, `share.version=2`, plain `kafka-clients` app: L1 (missing DLQ)
 and L2 (single oversized copied record), with healthy controls. Provision and repair destinations outside the
