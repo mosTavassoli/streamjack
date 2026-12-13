@@ -2,9 +2,9 @@
 
 ## Unreleased
 
-- Added a [Kafka 4.4 share-group DLQ study](docs/share-dlq-study-results.md): 24 of 24 trials matched the predictions
-  committed before the first trial. A missing or too-small DLQ archives the rejected record with no DLQ row; a record
-  larger than the DLQ limit gets a headers-only row with copy on, and the broker logs no error.
+- Added a [Kafka 4.4 share-group DLQ study](docs/share-dlq-study-results.md): all 24 trials matched predictions. In
+  L1 and L2e, archival was inferred; no DLQ row or same-group redelivery was observed within 90 seconds after
+  repair. L2 produced headers without payload despite copying being enabled.
 
 - Added a [black-box consumer CLI and quickstart](docs/test-your-consumer.md) for timed stop/restart
   trials on disposable Kafka classic groups.

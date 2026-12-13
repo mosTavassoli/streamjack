@@ -72,9 +72,9 @@ that the core checks judge. [Details and versions](docs/scs-dlq-fixture.md).
 mvn -pl share-dlq-fixture verify
 ```
 
-All 24 trials matched the predictions committed in the [plan](docs/share-dlq-study-plan.md). With the DLQ topic
-missing or too small, the rejected record was archived with no DLQ row. With a record larger than the DLQ limit and
-copy on, the row had headers but no payload, and the broker logged no error.
+All 24 trials matched the predictions committed in the [plan](docs/share-dlq-study-plan.md). In L1 and L2e, archival
+was inferred; no DLQ row or same-group redelivery was observed within 90 seconds after repair. L2 produced headers
+without payload despite copying being enabled.
 [Results and limits](docs/share-dlq-study-results.md).
 
 ### Without Docker

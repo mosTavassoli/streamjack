@@ -9,16 +9,18 @@ the first trial. This page reports all 24 scheduled trials.
 
 `apache/kafka:4.4.0` (pinned digest in the plan), `kafka-clients` 4.4.0, one broker, one partition, a fresh topic
 and share group per trial. Each trial sends one record, rejects it explicitly on its first delivery, waits for the
-share coordinator to show it archived, repairs the destination, runs a same-group replacement consumer for 90 s
+coordinator lag to reach zero, from which we infer archival, repairs the destination, runs a same-group replacement consumer for 90 s
 with two progress records, and reads the DLQ topic from the start to its end. Run on Windows (Docker Desktop) on
-2026-12-13 with runner commit `1d9bf22`.
+2026-12-13 with runner commit `1d9bf22`. The header and archival evidence clarifications in the plan were committed
+before the measured trials. The C1a/C1b self-checks run while building the fixture are not counted. No deviations
+or replacement trials occurred.
 
 ## Results
 
 24 of 24 trials completed with all required evidence. None were inconclusive or missed. Every arm matched its
 prediction in 3 of 3 trials.
 
-| Arm | Setup | DLQ row after repair and 90 s | Broker logged a DLQ failure | Matched prediction |
+| Arm | Setup | DLQ row after repair and 90 s | DLQ failure found in captured logs | Matched prediction |
 |---|---|---|---|---|
 | C1a | Healthy DLQ, copy off | Headers only | No | 3/3 |
 | C1b | Healthy DLQ, copy on | Key and value match | No | 3/3 |
@@ -35,16 +37,16 @@ records were delivered and accepted.
 ## What this means
 
 1. **Missing or too-small DLQ: no row, no redelivery.** In L1 and L2e the broker logged
-   `Failed to write to DLQ, proceeding to ARCHIVED regardless.` and archived the record. After repairing the
+   `Failed to write to DLQ, proceeding to ARCHIVED regardless.` and coordinator lag indicated archival. After repairing the
    destination, no DLQ row and no same-group redelivery were observed within 90 seconds. This is the
    archive-on-error behavior that KIP-1191 documents. It is not a bug, but the record leaves the consumer's view
    without a DLQ copy.
-2. **A record too large for the DLQ loses its payload silently.** In L2, with copy enabled, the DLQ row had the
-   `__dlq.errors.*` headers but no key or value, and the broker logged no error. The 1 MiB control (L2d) copied the
-   payload, so copying itself works. This follows from the 4.4.0 source (the copy budget is the DLQ topic's
-   `max.message.bytes`). We did not find it in the 4.4 documentation or KIP-1191.
-3. **Original record headers are never copied.** In every row, only the key and value were copied (when copy was
-   on). The original `study-trial` header was absent in all rows, as the 4.4.0 source predicts.
+2. **Copy enabled, but no payload.** In L2, the DLQ row contained context headers but no key or value. We found no
+   DLQ failure in the captured broker logs. L2d copied both. The 4.4.0 source explains this size-based fallback (the
+   copy budget is the DLQ topic's `max.message.bytes`); we did not find it in the documentation listed in the plan
+   or KIP-1191.
+3. **Original application header absent.** None of the 18 observed DLQ rows contained `study-trial`, including all
+   six matching-copy rows, as the 4.4.0 source predicts.
 
 ## Limits
 
