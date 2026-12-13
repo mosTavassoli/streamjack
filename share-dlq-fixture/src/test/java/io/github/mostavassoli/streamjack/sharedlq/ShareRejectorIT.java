@@ -42,6 +42,9 @@ class ShareRejectorIT {
         assertFalse(rejection.commitResults().isEmpty(), arm + " commit reported a partition result");
         rejection.commitResults().values().forEach(result -> assertEquals("OK", result, arm + " " + rejection));
 
+        var archive = ArchiveEvidence.await(admin, snapshot.groupId(), source, Duration.ofSeconds(120));
+        assertEquals(ArchiveEvidence.Verdict.ARCHIVED_INFERRED, archive.verdict(), arm + " archival: " + archive);
+
         // The DLQ write is asynchronous on the broker: re-drain until a row appears or 60 s pass.
         DlqObserver.Classification result = null;
         long deadline = System.nanoTime() + Duration.ofSeconds(60).toNanos();
