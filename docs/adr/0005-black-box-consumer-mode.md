@@ -93,8 +93,9 @@ share group to observe it: that would change delivery.
 
 Add `streamjack-consumer` with a separate Java CLI entry (`consumer-test <file>`). It owns the strict YAML
 `streamjack.dev/v1alpha1` / `ConsumerTest` schema, commands, scheduling, correlation, collection policy and
-artifacts. Each ordered record supplies a key and a UTF-8 value template; only `${key}` expands, with keys
-limited to letters, digits, `_`, `-` and `.`. See the [full config example](../test-your-consumer.md).
+artifacts. Each ordered record supplies a string key and a UTF-8 value template, with optional string headers.
+Optional `count` expands `{i}` in the key and value, and `${key}` expands in the value. Keys are limited to
+letters, digits, `_`, `-` and `.`. See the [config example](../test-your-consumer.md).
 Validate before starting commands or contacting
 Kafka: reject unknown/duplicate fields, bad types/versions, overlapping topics, duplicate keys, invalid argv and
 nonpositive or inconsistent limits. The file is local executable configuration; don't run files from untrusted

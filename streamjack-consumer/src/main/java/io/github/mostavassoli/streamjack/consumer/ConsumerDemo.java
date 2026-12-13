@@ -2,18 +2,14 @@ package io.github.mostavassoli.streamjack.consumer;
 
 import static io.github.mostavassoli.streamjack.core.history.HistoryEvent.Type.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.github.mostavassoli.streamjack.core.check.delivery.DeliveryChecks;
 import io.github.mostavassoli.streamjack.core.history.History;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent;
 import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
 import io.github.mostavassoli.streamjack.testkit.Histories;
 import io.github.mostavassoli.streamjack.testkit.KafkaObservations;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,10 +22,11 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.GroupIdNotFoundException;
+import org.apache.kafka.common.header.internals.RecordHeader;
 import org.apache.kafka.common.serialization.StringSerializer;
 
 /** Walking skeleton for a disposable Kafka cluster with fresh demo topics and one classic group. */
-public final class ConsumerDemo {
+final class ConsumerDemo {
     private static final Duration IO_WAIT = Duration.ofSeconds(5);
     private static final Duration ASSIGNMENT_WAIT = Duration.ofSeconds(45);
     private static final String ADMIN = "kafka-admin";
@@ -38,28 +35,15 @@ public final class ConsumerDemo {
     private ConsumerDemo() {
     }
 
-    public static void main(String[] args) throws Exception {
-        if (args.length != 2) {
-            throw new IllegalArgumentException("Usage: ConsumerDemo <trusted-demo.yaml> <history.json>");
-        }
-        var run = run(Path.of(args[0]), Path.of(args[1]));
-        var destination = DeliveryChecks.missingExpectedDestination(run.history());
-        var timing = DeliveryChecks.acknowledgedBeforeCompletion(run.history());
-        System.out.printf("Destination: %s (%d pass, %d fail, %d inconclusive, %d unsettled); timing: %s%n",
-                destination.verdict(), destination.passed(), destination.failed(), destination.inconclusive(),
-                destination.unsettledCount(), timing.verdict());
-    }
-
-    static Run run(Path configFile, Path historyFile) throws Exception {
-        var config = DemoConfig.read(configFile);
-        var input = new TopicPartition(config.input(), 0);
+    static Run run(ConsumerConfig config) throws Exception {
+        var input = new TopicPartition(config.topics().input(), 0);
         var events = new ArrayList<HistoryEvent>();
         var reasons = new ArrayList<String>();
         var originals = new LinkedHashMap<String, Coordinates>();
         var children = new ArrayList<ProcessHandle>();
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()));
              var observer = new TopicObserver(config.bootstrap())) {
-            for (String topic : config.topics()) {
+            for (String topic : config.topics().all()) {
                 observer.requireFresh(topic);
             }
             String previousOwner;
@@ -71,7 +55,8 @@ public final class ConsumerDemo {
                         add(events, PRODUCED, key, "producer", coordinates, config.group(), "initial"));
 
                 // Demo milestone, not a timed fault: both confirmed destinations precede the sample's commits.
-                long committed = awaitCommit(admin, config.group(), input, originals.size(), initial);
+                long end = originals.lastEntry().getValue().offset() + 1;
+                long committed = awaitCommit(admin, config.group(), input, end, initial);
                 addCommit(events, input, config.group(), committed, "before-stop");
                 initial.requireAlive();
             }
@@ -89,25 +74,31 @@ public final class ConsumerDemo {
                 } else {
                     addCommit(events, input, config.group(), committed, "restart");
                 }
-                scan(observer, config.output(), EFFECT_RECORDED, config.group(), originals, events, reasons);
-                scan(observer, config.dlq(), DLQ_OBSERVED, config.group(), originals, events, reasons);
+                var evidence = new DestinationEvidence(originals.keySet());
+                scan(observer, config.topics().output(), EFFECT_RECORDED, config.group(),
+                        originals, evidence, events, reasons);
+                scan(observer, config.topics().dlq(), DLQ_OBSERVED, config.group(),
+                        originals, evidence, events, reasons);
+                reasons.addAll(evidence.reasons());
                 replacement.requireAlive();
             }
         }
         var history = Histories.finish(UUID.randomUUID().toString(), events, reasons);
-        new ObjectMapper().writerWithDefaultPrettyPrinter().writeValue(historyFile.toFile(), history);
         return new Run(history, List.copyOf(children));
     }
 
-    private static void publish(DemoConfig config, Map<String, Coordinates> originals) throws Exception {
+    private static void publish(ConsumerConfig config, Map<String, Coordinates> originals) throws Exception {
         try (var producer = new KafkaProducer<String, String>(Map.of(
                 "bootstrap.servers", config.bootstrap(), "acks", "all", "max.block.ms", IO_WAIT.toMillis(),
                 "key.serializer", StringSerializer.class.getName(),
                 "value.serializer", StringSerializer.class.getName()))) {
-            for (String record : List.of("ok", "fail")) {
-                var sent = producer.send(new ProducerRecord<>(config.input(), 0, record, record))
+            for (var record : config.records()) {
+                var message = new ProducerRecord<>(config.topics().input(), 0, record.key(), record.value());
+                record.headers().forEach((name, value) ->
+                        message.headers().add(new RecordHeader(name, value.getBytes(StandardCharsets.UTF_8))));
+                var sent = producer.send(message)
                         .get(IO_WAIT.toMillis(), TimeUnit.MILLISECONDS);
-                originals.put(record, new Coordinates(sent.topic(), sent.partition(), sent.offset()));
+                originals.put(record.key(), new Coordinates(sent.topic(), sent.partition(), sent.offset()));
             }
         }
     }
@@ -136,7 +127,7 @@ public final class ConsumerDemo {
         throw new IllegalStateException("Timed out waiting for a new owner of " + input);
     }
 
-    private static long awaitCommit(Admin admin, String group, TopicPartition input, int end,
+    private static long awaitCommit(Admin admin, String group, TopicPartition input, long end,
                                     ForegroundProcess child) throws Exception {
         long deadline = System.nanoTime() + ASSIGNMENT_WAIT.toNanos();
         while (System.nanoTime() < deadline) {
@@ -151,20 +142,13 @@ public final class ConsumerDemo {
     }
 
     private static void scan(TopicObserver observer, String topic, HistoryEvent.Type type, String group,
-                             Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons) {
+                             Map<String, Coordinates> originals, DestinationEvidence evidence,
+                             List<HistoryEvent> events, List<String> reasons) {
         boolean atEnd = observer.scan(new TopicPartition(topic, 0), observed -> {
-            var input = originals.entrySet().stream()
-                    .filter(entry -> Arrays.equals(entry.getKey().getBytes(StandardCharsets.UTF_8), observed.key()))
-                    .findFirst();
-            if (input.isEmpty()) {
-                String reason = "Unexpected key on " + topic;
-                if (!reasons.contains(reason)) {
-                    reasons.add(reason);
-                }
-                return;
+            String key = evidence.correlate(observed);
+            if (key != null) {
+                add(events, type, key, "topic-observer", originals.get(key), group, "restart");
             }
-            var entry = input.get();
-            add(events, type, entry.getKey(), "topic-observer", entry.getValue(), group, "restart");
         });
         if (!atEnd) {
             reasons.add("Did not reach observed end of " + topic);

@@ -1,0 +1,93 @@
+package io.github.mostavassoli.streamjack.consumer;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+class ConsumerConfigTest {
+    private static final String CONFIG = """
+            apiVersion: streamjack.dev/v1alpha1
+            kind: ConsumerTest
+            spec:
+              bootstrap: 'localhost:9092'
+              topics: {input: demo-input, output: demo-output, dlq: demo-dlq}
+              group: {type: classic, id: demo-group}
+              commands:
+                start: ['a path with spaces/java', '-cp', 'one argument with spaces', 'DemoConsumer', '']
+              records:
+                - {key: 'order-{i}', count: 2, value: 'input {i} for ${key}', headers: {source: demo}}
+                - {key: poison, value: 'fail ${key}'}
+            """;
+
+    @Test
+    void parsesArgvAndExpandsOrderedRecords(@TempDir Path temp) throws Exception {
+        var config = ConsumerConfig.read(Files.writeString(temp.resolve("test.yaml"), CONFIG));
+        assertEquals(List.of("a path with spaces/java", "-cp", "one argument with spaces", "DemoConsumer", ""),
+                config.start());
+        assertEquals("demo-group", config.group());
+        assertEquals(List.of(new ConsumerConfig.Input("order-1", "input 1 for order-1", Map.of("source", "demo")),
+                new ConsumerConfig.Input("order-2", "input 2 for order-2", Map.of("source", "demo")),
+                new ConsumerConfig.Input("poison", "fail poison", Map.of())), config.records());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalid")
+    void rejectsInvalidConfigBeforeAnySideEffects(String yaml, String message, @TempDir Path temp) throws Exception {
+        var config = Files.writeString(temp.resolve("test.yaml"), yaml);
+        var artifacts = temp.resolve("artifacts");
+        var stderr = new ByteArrayOutputStream();
+        int exit = ConsumerTestCli.execute(new String[]{config.toString(), artifacts.toString()}, System.out,
+                new PrintStream(stderr, false, StandardCharsets.UTF_8), ignored -> fail("Kafka/process fake called"));
+        assertEquals(2, exit);
+        assertTrue(stderr.toString(StandardCharsets.UTF_8).contains(message), stderr.toString(StandardCharsets.UTF_8));
+        assertFalse(Files.exists(artifacts));
+    }
+
+    static Stream<Arguments> invalid() {
+        return Stream.of(
+                changed("v1alpha1", "v2", "apiVersion must be streamjack.dev/v1alpha1"),
+                changed("kind: ConsumerTest", "kind: Scenario", "kind must be ConsumerTest"),
+                changed("kind: ConsumerTest", "kind: 17", "kind must be a string"),
+                changed("kind: ConsumerTest\n", "", "kind must be a string"),
+                changed("spec:\n", "spec:\n  extra: anything\n", "spec.extra is unknown"),
+                changed("type: classic", "type: classic, extra: true", "spec.group.extra is unknown"),
+                changed("value: 'fail ${key}'", "value: 'fail ${key}', extra: yes", ".extra is unknown"),
+                changed("kind: ConsumerTest", "kind: ConsumerTest\nkind: ConsumerTest", "Duplicate field 'kind'"),
+                changed("source: demo", "source: demo, source: another", "Duplicate field 'source'"),
+                changed("output: demo-output", "output: demo-input", "spec.topics must be distinct"),
+                changed("output: demo-output", "output: ' '", "spec.topics.output must not be blank"),
+                changed("output: demo-output", "output: ''", "spec.topics.output must not be blank"),
+                changed("dlq: demo-dlq", "dlq: false", "spec.topics.dlq must be a string"),
+                changed(", dlq: demo-dlq", "", "spec.topics.dlq must be a string"),
+                changed("type: classic", "type: share", "share is not supported yet"),
+                changed("type: classic", "type: consumer", "spec.group.type must be classic"),
+                changed("start: ['a path with spaces/java', '-cp', 'one argument with spaces', 'DemoConsumer', '']",
+                        "start: 'java -jar sample.jar'", "non-empty argv array"),
+                changed("'one argument with spaces'", "12", "spec.commands.start[2] must be a string"),
+                changed("'a path with spaces/java'", "' '", "spec.commands.start[0] must not be blank"),
+                changed("count: 2", "count: '2'", ".count must be an integer"),
+                changed("count: 2", "count: 1001", ".count must be an integer"),
+                changed("order-{i}", "order", ".key must include {i}"),
+                changed("key: poison", "key: order-1", ".key duplicates an input key"),
+                changed("source: demo", "source: 2", ".headers.source must be a string"),
+                changed("value: 'fail ${key}'", "value: null", ".value must be a string"),
+                Arguments.of(CONFIG + "---\nkind: ConsumerTest\n", "Trailing token"),
+                Arguments.of("", "config must be a mapping"));
+    }
+
+    private static Arguments changed(String target, String replacement, String message) {
+        return Arguments.of(CONFIG.replace(target, replacement), message);
+    }
+}
