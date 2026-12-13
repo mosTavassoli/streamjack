@@ -73,8 +73,9 @@ output: the loss window was missed. The instrumented fixture waits about 3 s aft
 The CLI trials below used 7 s to allow a roughly 5 s commit tick after fast acknowledgements while the slow
 retry was still running.
 
-Three runs on Windows with the versions above. Cells are **output appends / DLQ appends**. `Missing` means
-`MISSING_DESTINATION`; unmarked cells had no per-record reasons. All six trials had `COMPLETE` evidence.
+Three runs with the final assertions on Windows with the versions above. Cells are **output appends / DLQ
+appends**. `Missing` means `MISSING_DESTINATION`; unmarked cells had no per-record reasons. All six trials
+had `COMPLETE` evidence.
 
 | Run | Arm | CLI exit / status | `fail-slow` | `fail-fast` | `fast-ok` | `slow-ok` | Count parity |
 |---|---|---|---|---|---|---|---|
