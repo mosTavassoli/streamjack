@@ -15,6 +15,11 @@ public final class UpstreamWatch {
     private UpstreamWatch() {
     }
 
+    /** Token formats change, so only reject characters that could break the Authorization header. */
+    static boolean isHeaderSafe(String token) {
+        return token.chars().allMatch(c -> c > 0x20 && c < 0x7f);
+    }
+
     public static void main(String[] args) throws IOException, InterruptedException {
         boolean write = Arrays.equals(args, new String[]{"--write"});
         if (!write && args.length != 0 && !Arrays.equals(args, new String[]{"--dry-run"})) {
@@ -22,7 +27,7 @@ public final class UpstreamWatch {
         }
         String repository = Snapshot.repository(System.getenv("GITHUB_REPOSITORY"));
         String token = System.getenv("GITHUB_TOKEN");
-        if (token != null && !token.isBlank() && !token.matches("[a-zA-Z0-9_]+")) {
+        if (token != null && !token.isBlank() && !isHeaderSafe(token)) {
             throw new IllegalArgumentException("Invalid GITHUB_TOKEN");
         }
         if (write && (token == null || token.isBlank())) {

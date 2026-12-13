@@ -17,6 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UpstreamWatchTest {
+
+    @Test
+    void acceptsTokenFormatsButRejectsHeaderBreakingCharacters() {
+        assertTrue(UpstreamWatch.isHeaderSafe("ghs_abcDEF123"));
+        assertTrue(UpstreamWatch.isHeaderSafe("ghs_abc.def-ghi/jkl+mn="));
+        assertFalse(UpstreamWatch.isHeaderSafe("ghs_abc\r\nX-Injected: 1"));
+        assertFalse(UpstreamWatch.isHeaderSafe("ghs abc"));
+        assertFalse(UpstreamWatch.isHeaderSafe("ghs_é"));
+    }
     private static final String ONE_REPORT = """
             ## Reports
             | Issue |
