@@ -61,6 +61,12 @@ fallback is **not documented** in the [4.4 upgrade notes][upgrade], [group][grou
 [topic][topic] DLQ configuration references, or [KIP-1191]. The KIP describes copy on/off and fallback when
 source data is unavailable (for example after compaction or retention), not the oversized-copy case.
 
+**Headers (added 2026-12-13, before any trial):** the [DLQ builder][builder] copies only the original key and
+value. It writes its own [`__dlq.errors.*` headers][headers] (`topic`, `partition`, `offset`, `group`, and when
+available `delivery.count` and `message`) and does **not** copy the original application headers. So for C1b
+and L2d, a "matching" row means exact key and value. The prediction for the original `study-trial` header is
+**absent** in every arm (source-based). Headers are scored separately, as stated in the trial procedure.
+
 **L2e:** `100` is valid (`max.message.bytes` [accepts nonnegative integers][validator]). The
 [record batch header][format] is 61 bytes before the record; just the mandatory ASCII names
 `__dlq.errors.topic`, `__dlq.errors.partition`, and `__dlq.errors.offset` add 59 more bytes, before their
@@ -96,8 +102,8 @@ in [KIP-1191]; the specific L2e outcome is a source-based prediction.
    successful `ACCEPT` results for both. Bound the final drain to 30 seconds.
 4. Correlate by source topic/partition/offset and group in `__dlq.errors.*`, not by key; require valid single
    coordinate headers and tolerate an omitted group only for the dedicated destination. Classify no row,
-   headers-only row (no key, value or original headers), matching row (exact key/value and original
-   non-reserved headers), and duplicate rows by distinct DLQ offsets. Record a nonmatching row separately;
+   headers-only row (no key or value), matching row (exact key and value; original headers scored
+   separately, see "Headers" above), and duplicate rows by distinct DLQ offsets. Record a nonmatching row separately;
    never treat it as no row. Record same-group redelivery independently. Keep observed positives even on
    partial trials. Missing terminal evidence, assignment, a failed observation or sentinel means
    `INCONCLUSIVE`; an ineffective fault is `MISSED`, never loss. Report every scheduled trial, including
@@ -127,6 +133,7 @@ these one-node, first-`REJECT` outcomes to crashes, other triggers, or later win
 [budget]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQStateManager.java#L868-L892
 [fetcher]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQRecordFetcher.java#L326-L349
 [builder]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQStateManager.java#L436-L495
+[headers]: https://github.com/apache/kafka/blob/4.4.0/server/src/main/java/org/apache/kafka/server/share/dlq/ShareGroupDLQStateManager.java#L581-L595
 [validator]: https://github.com/apache/kafka/blob/4.4.0/storage/src/main/java/org/apache/kafka/storage/internals/log/LogConfig.java#L214
 [format]: https://kafka.apache.org/44/implementation/message-format/#record-batch
 [append]: https://github.com/apache/kafka/blob/4.4.0/storage/src/main/java/org/apache/kafka/storage/internals/log/UnifiedLog.java#L1563-L1570
