@@ -12,7 +12,7 @@ class ConsumerTestCliTest {
     void helpDoesNotLaunchAndListsTheExitCodes() {
         var out = new ByteArrayOutputStream();
         int exit = ConsumerTestCli.execute(new String[]{"--help"}, new PrintStream(out, false, StandardCharsets.UTF_8),
-                System.err, ignored -> fail("help must not collect"));
+                System.err, (ignored, log) -> fail("help must not collect"));
         assertEquals(0, exit);
         String text = out.toString(StandardCharsets.UTF_8);
         for (String line : new String[]{"run <config.yaml> [output-folder]", "0  CLEAN or help",
@@ -26,7 +26,7 @@ class ConsumerTestCliTest {
     void badArgumentsNeverCollect() {
         var err = new ByteArrayOutputStream();
         int exit = ConsumerTestCli.execute(new String[]{"other", "config.yaml"}, System.out,
-                new PrintStream(err, false, StandardCharsets.UTF_8), ignored -> fail("invalid args must not collect"));
+                new PrintStream(err, false, StandardCharsets.UTF_8), (ignored, log) -> fail("invalid args must not collect"));
         assertEquals(2, exit);
         assertTrue(err.toString(StandardCharsets.UTF_8).contains("Usage:"));
     }

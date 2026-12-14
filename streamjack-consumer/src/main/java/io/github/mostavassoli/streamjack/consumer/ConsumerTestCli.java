@@ -16,7 +16,8 @@ public final class ConsumerTestCli {
 
             Run one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
             Topics must be pre-created. Only run config files you trust: they launch local commands.
-            Writes history.json and summary.json to the output folder (default: streamjack-results/<id>).
+            Writes history.json, summary.json and app.log (your app's own output) to the output folder
+            (default: streamjack-results/<id>).
 
             Exit codes:
               0  CLEAN or help
@@ -31,7 +32,7 @@ public final class ConsumerTestCli {
     }
 
     public static void main(String[] args) {
-        System.exit(execute(args, System.out, System.err, config -> ConsumerDemo.run(config).evidence()));
+        System.exit(execute(args, System.out, System.err, (config, appLog) -> ConsumerDemo.run(config, appLog).evidence()));
     }
 
     static int execute(String[] args, PrintStream out, PrintStream err, Collect collect) {
@@ -56,13 +57,17 @@ public final class ConsumerTestCli {
         }
         try {
             Files.createDirectories(artifacts);
-            var evidence = collect.run(config);
+            var appLog = artifacts.resolve("app.log");
+            var evidence = collect.run(config, appLog);
             var summary = TrialSummary.from(evidence.history(), evidence.timing());
             var json = new ObjectMapper().writerWithDefaultPrettyPrinter();
             json.writeValue(artifacts.resolve("history.json").toFile(), evidence.history());
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);
             out.print(summary.text());
             out.println("Output folder: " + artifacts);
+            if (Files.exists(appLog)) {
+                out.println("App stdout and stderr: " + appLog);
+            }
             if (summary.status() == TrialSummary.Status.MISSED_WINDOW
                     || summary.completeness().status() == History.Status.PARTIAL) {
                 return 5;
@@ -82,7 +87,8 @@ public final class ConsumerTestCli {
 
     @FunctionalInterface
     interface Collect {
-        Evidence run(ConsumerConfig config) throws Exception;
+        /** Runs one trial; the app's stdout and stderr go to {@code appLog}. */
+        Evidence run(ConsumerConfig config, Path appLog) throws Exception;
     }
 
     record Evidence(History history, TimedStop.Timing timing) {

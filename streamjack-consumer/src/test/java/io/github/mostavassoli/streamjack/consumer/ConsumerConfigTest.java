@@ -58,7 +58,7 @@ class ConsumerConfigTest {
         var artifacts = temp.resolve("artifacts");
         var stderr = new ByteArrayOutputStream();
         int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), artifacts.toString()}, System.out,
-                new PrintStream(stderr, false, StandardCharsets.UTF_8), ignored -> fail("Kafka/process fake called"));
+                new PrintStream(stderr, false, StandardCharsets.UTF_8), (ignored, log) -> fail("Kafka/process fake called"));
         assertEquals(2, exit);
         assertTrue(stderr.toString(StandardCharsets.UTF_8).contains(message), stderr.toString(StandardCharsets.UTF_8));
         assertFalse(Files.exists(artifacts));

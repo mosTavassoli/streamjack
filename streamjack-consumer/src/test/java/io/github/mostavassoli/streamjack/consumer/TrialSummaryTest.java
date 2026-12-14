@@ -17,6 +17,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -102,21 +105,31 @@ class TrialSummaryTest {
         var stdout = new ByteArrayOutputStream();
         int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()},
                 new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err,
-                ignored -> new ConsumerTestCli.Evidence(history, null));
+                (ignored, log) -> new ConsumerTestCli.Evidence(history, null));
         assertEquals(1, exit);
-        assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("NOT_CLEAN: destination=PASS, timing=INCONCLUSIVE"));
-        assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("DUPLICATE_DLQ"));
+        String text = stdout.toString(StandardCharsets.UTF_8);
+        assertTrue(text.contains("Result: NOT CLEAN."), text);
+        assertTrue(text.contains("a: DUPLICATED. Seen 2 times (output topic: 0, DLQ: 2)."), text);
+        assertTrue(text.contains("Technical: status=NOT_CLEAN, destination=PASS, timing=INCONCLUSIVE"), text);
+        assertTrue(text.contains("DUPLICATE_DLQ"), text);
         assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("Output folder: " + temp.toAbsolutePath().normalize()));
 
         var replay = TrialSummary.from(new HistoryReader().read(temp.resolve("history.json")));
         assertEquals(TrialSummary.from(history), replay);
         assertEquals(2, replay.inputs().getFirst().dlq());
         var mapper = new ObjectMapper();
-        assertEquals(mapper.valueToTree(replay), mapper.readTree(temp.resolve("summary.json").toFile()));
+        var json = mapper.readTree(temp.resolve("summary.json").toFile());
+        assertEquals(mapper.valueToTree(replay), json);
+        assertEquals(Set.of("runId", "status", "reasons", "completeness", "inputs", "stopTiming",
+                "missingExpectedDestination", "acknowledgedBeforeCompletion"), json.properties().stream()
+                .map(Map.Entry::getKey).collect(Collectors.toSet()));
+        assertEquals(Set.of("recordId", "settled", "outputs", "dlq", "bothDestinations", "reasons"),
+                json.path("inputs").get(0).properties().stream()
+                        .map(Map.Entry::getKey).collect(Collectors.toSet()));
     }
 
     @Test
-    void partialEvidenceTakesExitPrecedenceWithoutHidingObservedDuplicates(@TempDir Path temp) throws Exception {
+    void partialEvidenceTakesExitPrecedenceAndKeepsObservedCountsInJson(@TempDir Path temp) throws Exception {
         var config = config(temp);
         var events = initial();
         commit(events, "group", 0, 11);
@@ -126,9 +139,13 @@ class TrialSummaryTest {
         var stdout = new ByteArrayOutputStream();
         int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()},
                 new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err,
-                ignored -> new ConsumerTestCli.Evidence(history, null));
+                (ignored, log) -> new ConsumerTestCli.Evidence(history, null));
         assertEquals(5, exit);
-        assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("DUPLICATE_OUTPUT"));
+        String text = stdout.toString(StandardCharsets.UTF_8);
+        assertTrue(text.contains("Result: NOT VERIFIED.") && text.contains("DLQ scan timed out"), text);
+        assertFalse(text.contains("a: DUPLICATED."), text);
+        assertTrue(text.contains("Technical: not verified, evidence=PARTIAL."), text);
+        assertFalse(text.contains("NOT_CLEAN") || text.contains("DUPLICATE_OUTPUT") || text.contains("reasons="), text);
         var summary = new ObjectMapper().readTree(temp.resolve("summary.json").toFile());
         assertEquals("PARTIAL", summary.path("completeness").path("status").asText());
         assertEquals(2, summary.path("inputs").get(0).path("outputs").asInt());
@@ -137,11 +154,41 @@ class TrialSummaryTest {
     }
 
     @Test
+    void describesEachRecordOutcomeInPlainWordsWithoutOverclaimingLoss() {
+        assertEquals("OK. Committed and seen once, in the output topic.",
+                TrialSummary.describe(new TrialSummary.Input("a", true, 1, 0, false, List.of())));
+        assertEquals("OK. Committed and seen once, in the DLQ.",
+                TrialSummary.describe(new TrialSummary.Input("a", true, 0, 1, false, List.of())));
+        assertEquals("POSSIBLE LOSS. A committed offset covered this record, but it was not seen in the output topic or the DLQ "
+                        + "while streamjack watched after the restart.",
+                TrialSummary.describe(new TrialSummary.Input("a", true, 0, 0, false, List.of(MISSING_DESTINATION))));
+        assertEquals("NOT SETTLED. No committed offset covered this record; it may be read again.",
+                TrialSummary.describe(new TrialSummary.Input("a", false, 0, 0, false, List.of())));
+        assertEquals("NOT SETTLED. Seen once, in the output topic, but no committed offset covered this record.",
+                TrialSummary.describe(new TrialSummary.Input("a", false, 1, 0, false, List.of())));
+        assertEquals("DUPLICATED. Seen 2 times (output topic: 2, DLQ: 0).",
+                TrialSummary.describe(new TrialSummary.Input("a", true, 2, 0, false, List.of())));
+        assertEquals("DUPLICATED. Seen twice, once in the output topic and once in the DLQ.",
+                TrialSummary.describe(new TrialSummary.Input("a", true, 1, 1, true, List.of())));
+    }
+
+    @Test
+    void partialEvidenceDoesNotReportPossibleLossEvenWithACoveringCommit() {
+        var events = initial();
+        commit(events, "group", 0, 11);
+        var text = TrialSummary.from(Histories.finish("test", events, List.of("DLQ scan timed out"))).text();
+        assertTrue(text.contains("Evidence: PARTIAL. Details: [DLQ scan timed out]"), text);
+        assertTrue(text.contains("Record outcomes not verified"), text);
+        assertFalse(text.contains("POSSIBLE LOSS"), text);
+        assertFalse(text.contains("NOT_CLEAN") || text.contains("MISSING_DESTINATION"), text);
+    }
+
+    @Test
     void distinguishesRuntimeFailureFromInvalidConfig(@TempDir Path temp) throws Exception {
         var config = config(temp);
         var stderr = new ByteArrayOutputStream();
         int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()}, System.out,
-                new PrintStream(stderr, false, StandardCharsets.UTF_8), ignored -> {
+                new PrintStream(stderr, false, StandardCharsets.UTF_8), (ignored, log) -> {
                     throw new IllegalStateException("fake recovery failure");
                 });
         assertEquals(3, exit);

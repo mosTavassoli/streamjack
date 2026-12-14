@@ -203,7 +203,7 @@ class EvidenceCompletenessIT {
             }
             var stderr = new ByteArrayOutputStream();
             int exit = ConsumerTestCli.execute(new String[]{"run", testConfig.toString(), temp.toString()}, System.out,
-                    new PrintStream(stderr, false, StandardCharsets.UTF_8), settings -> ConsumerDemo.run(settings).evidence());
+                    new PrintStream(stderr, false, StandardCharsets.UTF_8), (settings, log) -> ConsumerDemo.run(settings, log).evidence());
             assertEquals(4, exit, stderr.toString(StandardCharsets.UTF_8));
             assertTrue(stderr.toString(StandardCharsets.UTF_8).contains(expected), stderr.toString(StandardCharsets.UTF_8));
             assertFalse(Files.exists(temp.resolve("history.json")));

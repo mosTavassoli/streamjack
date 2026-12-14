@@ -82,7 +82,8 @@ class LifecycleTest {
             var summary = TrialSummary.from(Histories.finish("test", List.of(), stopped.reasons()), stopped.timing());
             assertEquals(TrialSummary.Status.MISSED_WINDOW, summary.status());
             assertTrue(summary.reasons().contains(TrialSummary.Reason.MISSED_WINDOW));
-            assertTrue(summary.text().contains("diagnostic only"));
+            assertTrue(summary.text().contains("Result: NOT VERIFIED."));
+            assertFalse(summary.text().contains("then restarted"));
         }
     }
 
@@ -140,6 +141,26 @@ class LifecycleTest {
             assertEquals(TrialSummary.Status.MISSED_WINDOW,
                     TrialSummary.from(Histories.finish("test", List.of(), stopped.reasons()), stopped.timing()).status());
         }
+    }
+
+    @Test
+    void stopCommandUsesItsOwnLauncherSoItsOutputStaysOutOfTheAppLog() throws Exception {
+        var clock = new FakeClock();
+        var app = new FakeChild(clock);
+        var command = new FakeChild(clock);
+        command.exitsAt = 10 * MS;
+        app.exitsAt = 20 * MS;
+        var appLaunches = new ArrayList<List<String>>();
+        var commandLaunches = new ArrayList<List<String>>();
+        var policy = new ConsumerConfig.Stop(STOP, Duration.ofSeconds(1));
+        try (var controller = new ProcessController(policy,
+                argv -> { appLaunches.add(argv); return app; },
+                argv -> { commandLaunches.add(argv); return command; }, clock)) {
+            controller.start(START);
+            assertTrue(controller.stop().targetShutdownConfirmed());
+        }
+        assertEquals(List.of(START), appLaunches);
+        assertEquals(List.of(STOP), commandLaunches);
     }
 
     @Test
@@ -287,7 +308,7 @@ class LifecycleTest {
                     """);
             var stdout = new ByteArrayOutputStream();
             int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), temp.toString()},
-                    new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, ignored -> {
+                    new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, (ignored, log) -> {
                         RestartObservation.run(stopped, controller, START, wait -> {
                             if (failure == RestartFailure.ASSIGNMENT_ERROR) {
                                 throw new IOException("fake Admin failure");
@@ -303,7 +324,10 @@ class LifecycleTest {
                         return new ConsumerTestCli.Evidence(Histories.finish("test", List.of(input), reasons), stopped.timing());
                     });
             assertEquals(5, exit);
-            assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("MISSED_WINDOW: diagnostic only"));
+            String text = stdout.toString(StandardCharsets.UTF_8);
+            assertTrue(text.contains("Result: NOT VERIFIED.") && text.contains("Record outcomes not verified"), text);
+            assertTrue(text.contains("Technical: not verified, evidence=PARTIAL."), text);
+            assertFalse(text.contains("status=") || text.contains("reasons="), text);
             var history = new HistoryReader().read(temp.resolve("history.json"));
             assertEquals(History.Status.PARTIAL, history.completeness().status());
             assertEquals(List.of(TimedStop.MISSED_PREFIX + failure.reason), history.completeness().reasons());

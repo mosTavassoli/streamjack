@@ -5,7 +5,8 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 ## What you need
 
-- Java 21 and Maven 3.9+ to build from a checkout.
+- Java 21. Maven 3.9+ only if you build the jar from a checkout; with a ready `streamjack-consumer-cli.jar`,
+  start at [Test your own consumer](#test-your-own-consumer).
 - Docker running Linux containers for the sample. Leave local port `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
   trust: they launch commands on your machine.
@@ -32,17 +33,22 @@ The topic tool runs **inside** the Kafka container, so the same commands work in
 without installing Kafka tools. The runner never creates topics. Connection warnings while the broker starts
 are normal if the command goes on to say `Created topic`.
 
-Output from a real Windows PowerShell run (Linux CI also exercises the packaged jar):
+Example output (paths abbreviated):
 
 ```text
-CLEAN: destination=PASS, timing=INCONCLUSIVE, evidence=COMPLETE
-Stop: planned=6000.000 ms, actual=6001.605 ms, snapshot age=75.794 ms
-ok: output=1, dlq=0, settled=true
-fail: output=0, dlq=1, settled=true
-Output folder: F:\streamjack-m6\streamjack-consumer\target\sample-run
+Result: CLEAN. Every test record was covered by a commit and seen once, in the output topic or the DLQ.
+Evidence: complete. Committed offsets, the output topic and the DLQ were all read.
+Stop: initiated 6.0 s after the last test record was written.
+Records:
+  ok: OK. Committed and seen once, in the output topic.
+  fail: OK. Committed and seen once, in the DLQ.
+Technical: status=CLEAN, destination=PASS, timing=INCONCLUSIVE, evidence=COMPLETE
+Output folder: ...\streamjack-consumer\target\sample-run
+App stdout and stderr: ...\streamjack-consumer\target\sample-run\app.log
 ```
 
-The folder contains `history.json` (the evidence) and `summary.json` (counts, verdicts and stop timing).
+The folder contains `history.json` (the evidence), `summary.json` (counts, verdicts and stop timing) and
+`app.log` (the app's stdout and stderr from its initial launch and, if it restarted, from its restart).
 Without the last argument, the CLI creates a fresh `streamjack-results/<id>/` directory.
 Use `java -jar streamjack-consumer/target/streamjack-consumer-cli.jar --help` for usage.
 
@@ -51,12 +57,54 @@ sample, start a new container and recreate the topics; the old group and input c
 
 ## Test your own consumer
 
-Copy the sample YAML. Pre-create three distinct, single-partition topics, with an empty input, and pick a
-fresh classic group. Configure your app with the same broker, topics and group. Point `run` at your YAML
-instead of the sample file.
+You need a disposable Kafka, the jar, your app, and one YAML file. Pre-create three distinct,
+single-partition topics (input, output, DLQ), with an empty input, and pick a fresh classic group. Configure
+your app with the same broker, topics and group. Use new topics and a new group for every run.
 
 Set `spec.commands.start` to the command that runs your app in the foreground. Do not start it yourself.
 Configure it to read from the beginning and to keep each input's Kafka key on its output or DLQ record.
+
+A complete example, `orders-test.yaml`, for a Java app that reads `orders-in`, writes successes to
+`orders-out` and sends failures to `orders-dlq`. Replace the example flags and record values with ones your
+app accepts:
+
+```yaml
+apiVersion: streamjack.dev/v1alpha1
+kind: ConsumerTest
+spec:
+  bootstrap: "localhost:9092"
+  topics: {input: orders-in, output: orders-out, dlq: orders-dlq}
+  group: {type: classic, id: orders-test-1}
+  commands:
+    start: ["java", "-jar", "orders.jar", "--kafka=localhost:9092", "--group=orders-test-1",
+            "--input=orders-in", "--output=orders-out", "--dlq=orders-dlq"]
+  records:
+    - {key: good-1, value: "an order your app handles"}
+    - {key: bad-1, value: "an order your app rejects to the DLQ"}
+  schedule: {stopAfterMillis: 7000}
+  timeouts: {assignmentSeconds: 60, recoverySeconds: 20}
+```
+
+If you don't already have disposable Kafka, start a broker with Docker (port `9092` must be free):
+
+```text
+docker run --rm -d --name kafka -p 127.0.0.1:9092:9092 apache/kafka:4.2.1
+```
+
+Once the broker is ready, create the topics (here inside that container) and run the CLI:
+
+```text
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders-in --partitions 1 --replication-factor 1
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders-out --partitions 1 --replication-factor 1
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders-dlq --partitions 1 --replication-factor 1
+java -jar streamjack-consumer-cli.jar run orders-test.yaml orders-run-1
+```
+
+If you started the container above, run `docker stop kafka` when finished.
+
+To test what happens when writing to the DLQ fails, create the DLQ topic with a size limit that your
+app's DLQ records exceed, for example `--config max.message.bytes=512`, and check `app.log` for the
+producer error.
 
 ### Configuration reference
 
@@ -106,12 +154,31 @@ itself cannot run cleanup.
 
 ## What a result means
 
-- **`CLEAN`:** complete evidence, a covering commit for every input, and exactly one output **or** DLQ append
-  per input.
-- **`NOT_CLEAN`:** one or more conditions were not met. See per-input counts and reasons.
-- **`MISSED_WINDOW`:** the planned stop or recovery could not be verified. Core verdicts are diagnostic only.
-- **`PARTIAL`:** an evidence status, not a trial verdict. Examples include an unreadable or replaced topic,
-  no covering commit by the recovery deadline, and an open transaction blocking the read-committed drain.
+The `Result:` line summarizes what the trial verified:
+
+- **CLEAN:** the group's committed offset covered every test record, and each record was seen once in the
+  output topic **or** the DLQ during the trial.
+- **NOT CLEAN:** at least one record needs attention. Read its line under `Records`.
+- **NOT VERIFIED:** the evidence was incomplete, or the planned stop or recovery could not be confirmed.
+  The CLI does not show per-record outcomes; see `summary.json` for the observed counts.
+
+When shown, each record line summarizes the observation:
+
+| Status | Meaning |
+|---|---|
+| **OK** | Committed and seen once, in the output topic or the DLQ. |
+| **POSSIBLE LOSS** | The group's committed offset covered the input, but no matching record was observed in either destination during the trial. A later write is not ruled out. |
+| **DUPLICATED** | More than one matching record was observed across the output topic and DLQ. This is not a count of handler executions. |
+| **NOT SETTLED** | No committed offset covered the input, so it may be read again. |
+
+A rejecting DLQ run can show a line like this:
+
+```text
+  fail-1: POSSIBLE LOSS. A committed offset covered this record, but it was not seen in the output topic or the DLQ while streamjack watched after the restart.
+```
+
+`Evidence: PARTIAL` means streamjack could not read everything it needs (for example an unreadable topic or
+no covering commit by the deadline). Check `app.log` for errors your app printed, such as a failed DLQ write.
 
 Core destination `PASS` means a settled record reached an expected destination; it can still have duplicate
 outputs, duplicate DLQ rows, or both destinations. The summary counts those separately. A destination `FAIL`
@@ -141,4 +208,4 @@ It cannot establish exactly-once processing.
 | `2` | Invalid YAML, config, or arguments. |
 | `3` | Runtime failure. |
 | `4` | Preflight rejected before the app was launched. |
-| `5` | `MISSED_WINDOW` or `PARTIAL` evidence. Observed duplicates are still reported. |
+| `5` | `MISSED_WINDOW` or `PARTIAL` evidence. Observed counts remain in `summary.json`. |

@@ -8,6 +8,8 @@ import io.github.mostavassoli.streamjack.core.history.HistoryEvent.Coordinates;
 import io.github.mostavassoli.streamjack.testkit.Histories;
 import io.github.mostavassoli.streamjack.testkit.KafkaObservations;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,6 +41,12 @@ final class ConsumerDemo {
     }
 
     static Run run(ConsumerConfig config) throws Exception {
+        return run(config, null);
+    }
+
+    /** Like {@link #run(ConsumerConfig)}, appending the app's output (both launches) to {@code appLog} if set. */
+    static Run run(ConsumerConfig config, Path appLog) throws Exception {
+        ProcessController.Launcher launcher = argv -> ProcessController.launch(argv, appLog);
         var input = new TopicPartition(config.topics().input(), 0);
         var events = new ArrayList<HistoryEvent>();
         var reasons = new ArrayList<String>();
@@ -50,7 +58,7 @@ final class ConsumerDemo {
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
             var baseline = TrialPreflight.capture(admin, config);
             try (var observer = new TopicObserver(config.bootstrap(), baseline.destinationEnds());
-                 var processes = new ProcessController(config.stop(), ProcessController::launch, clock)) {
+                 var processes = new ProcessController(config.stop(), launcher, ProcessController::launch, clock)) {
                 var snapshots = new TimedStop.Snapshots(clock);
                 AssignmentObserver.Owners initialOwners = wait -> {
                     var group = groupView(admin, config.group(), input, wait);
@@ -58,6 +66,9 @@ final class ConsumerDemo {
                     return group.owners();
                 };
                 try {
+                    if (appLog != null) {
+                        Files.writeString(appLog, "");
+                    }
                     var initial = processes.start(config.start());
                     var first = AssignmentObserver.await(initialOwners, Set.of(), initial::alive,
                             config.assignmentTimeout(), clock);

@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 
 /** Summarizes an M6 history, in which destination events already represent distinct log positions. */
 record TrialSummary(String runId, Status status, List<Reason> reasons, History.Completeness completeness,
@@ -83,30 +84,63 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                 List.copyOf(inputs), stopTiming, destination, timing);
     }
 
+    /** Plain-language report. The labels in summary.json stay unchanged; the last line repeats them. */
     String text() {
-        var text = new StringBuilder("%s: %sdestination=%s, timing=%s, evidence=%s%n".formatted(
-                status, status == Status.MISSED_WINDOW ? "diagnostic only: " : "",
-                missingExpectedDestination.verdict(), acknowledgedBeforeCompletion.verdict(),
-                completeness.status()));
-        if (stopTiming != null) {
-            text.append("Stop: planned=%s, actual=%s, snapshot age=%s%n".formatted(
-                    millis(stopTiming.plannedStopDelayNanos()), millis(stopTiming.actualStopDelayNanos()),
-                    millis(stopTiming.snapshotAgeNanos())));
+        boolean partial = completeness.status() == History.Status.PARTIAL;
+        boolean missed = status == Status.MISSED_WINDOW;
+        var text = new StringBuilder("Result: ").append(missed
+                ? "NOT VERIFIED. The planned stop or recovery could not be confirmed."
+                : partial ? "NOT VERIFIED. The evidence is incomplete."
+                : status == Status.CLEAN
+                        ? "CLEAN. Every test record was covered by a commit and seen once, in the output topic or the DLQ."
+                        : "NOT CLEAN. At least one test record needs attention.").append('\n');
+        text.append(partial
+                ? "Evidence: PARTIAL. Details: " + completeness.reasons() + "\n"
+                : "Evidence: complete. Committed offsets, the output topic and the DLQ were all read.\n");
+        if (stopTiming != null && stopTiming.actualStopDelayNanos() != null && !inputs.isEmpty()) {
+            text.append(String.format(Locale.ROOT, "Stop: initiated %.1f s after the last test record was written.%n",
+                    stopTiming.actualStopDelayNanos() / 1_000_000_000.0));
         }
-        if (!reasons.isEmpty()) {
-            text.append("Reasons: ").append(reasons).append('\n');
+        if (inputs.isEmpty()) {
+            text.append("No test records were written, so nothing was checked.\n");
+        } else if (partial || missed) {
+            text.append("Record outcomes not verified; see summary.json for observed counts.\n");
+        } else {
+            text.append("Records:\n");
+            for (var input : inputs) {
+                text.append("  %s: %s%n".formatted(input.recordId(), describe(input)));
+            }
         }
-        if (!completeness.reasons().isEmpty()) {
-            text.append("Evidence: ").append(completeness.reasons()).append('\n');
-        }
-        for (var input : inputs) {
-            text.append("%s: output=%d, dlq=%d, settled=%s%s%n".formatted(input.recordId(), input.outputs(),
-                    input.dlq(), input.settled(), input.reasons().isEmpty() ? "" : " " + input.reasons()));
+        if (partial || missed) {
+            text.append("Technical: not verified, evidence=%s. Diagnostic details are in summary.json.%n"
+                    .formatted(completeness.status()));
+        } else {
+            text.append("Technical: status=%s, destination=%s, timing=%s, evidence=%s%s%n".formatted(status,
+                    missingExpectedDestination.verdict(), acknowledgedBeforeCompletion.verdict(),
+                    completeness.status(), reasons.isEmpty() ? "" : ", reasons=" + reasons));
         }
         return text.toString();
     }
 
-    private static String millis(Long nanos) {
-        return nanos == null ? "not observed" : "%.3f ms".formatted(nanos / 1_000_000.0);
+    /** One plain sentence per record. A covering commit with nothing observed is only a possible loss. */
+    static String describe(Input input) {
+        String counts = "output topic: %d, DLQ: %d".formatted(input.outputs(), input.dlq());
+        if (input.outputs() == 0 && input.dlq() == 0) {
+            return input.settled()
+                    ? "POSSIBLE LOSS. A committed offset covered this record, but it was not seen in the output topic or the DLQ "
+                            + "while streamjack watched after the restart."
+                    : "NOT SETTLED. No committed offset covered this record; it may be read again.";
+        }
+        if (input.outputs() > 1 || input.dlq() > 1) {
+            return "DUPLICATED. Seen %d times (%s).".formatted(input.outputs() + input.dlq(), counts);
+        }
+        if (input.bothDestinations()) {
+            return "DUPLICATED. Seen twice, once in the output topic and once in the DLQ.";
+        }
+        String where = input.outputs() == 1 ? "the output topic" : "the DLQ";
+        return input.settled()
+                ? "OK. Committed and seen once, in " + where + "."
+                : "NOT SETTLED. Seen once, in " + where + ", but no committed offset covered this record.";
     }
+
 }

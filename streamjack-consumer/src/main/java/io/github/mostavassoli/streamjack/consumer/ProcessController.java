@@ -10,6 +10,7 @@ import java.util.concurrent.TimeUnit;
 final class ProcessController implements AutoCloseable {
     private final ConsumerConfig.Stop settings;
     private final Launcher launcher;
+    private final Launcher commandLauncher;
     private final MonotonicClock clock;
     private final Thread shutdown;
     private final List<ProcessHandle> apps = new ArrayList<>();
@@ -18,8 +19,14 @@ final class ProcessController implements AutoCloseable {
     private boolean closed;
 
     ProcessController(ConsumerConfig.Stop settings, Launcher launcher, MonotonicClock clock) {
+        this(settings, launcher, launcher, clock);
+    }
+
+    /** {@code launcher} starts the app; {@code commandLauncher} starts the stop command, so its output stays apart. */
+    ProcessController(ConsumerConfig.Stop settings, Launcher launcher, Launcher commandLauncher, MonotonicClock clock) {
         this.settings = settings;
         this.launcher = launcher;
+        this.commandLauncher = commandLauncher;
         this.clock = clock;
         shutdown = new Thread(this::cleanupOnShutdown, "consumer-test-cleanup");
         Runtime.getRuntime().addShutdownHook(shutdown);
@@ -72,7 +79,7 @@ final class ProcessController implements AutoCloseable {
         long start = clock.now();
         long budget = settings.timeout().toNanos();
         try {
-            command = launcher.start(settings.command());
+            command = commandLauncher.start(settings.command());
             if (!command.await(Math.max(0, budget - (clock.now() - start)))) {
                 issues.add("Stop command timed out; forcing the foreground app");
             } else if (command.exitCode() != 0) {
@@ -146,10 +153,18 @@ final class ProcessController implements AutoCloseable {
     }
 
     static Child launch(List<String> argv) throws IOException {
-        var process = new ProcessBuilder(argv)
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .redirectError(ProcessBuilder.Redirect.DISCARD)
-                .start();
+        return launch(argv, null);
+    }
+
+    /** Appends the app's stdout and stderr to {@code log}; discards them when {@code log} is null. */
+    static Child launch(List<String> argv, java.nio.file.Path log) throws IOException {
+        var builder = new ProcessBuilder(argv);
+        if (log == null) {
+            builder.redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD);
+        } else {
+            builder.redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile()));
+        }
+        var process = builder.start();
         return new Child() {
             @Override
             public boolean alive() {

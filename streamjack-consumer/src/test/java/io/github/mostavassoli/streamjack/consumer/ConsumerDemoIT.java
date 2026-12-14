@@ -73,13 +73,18 @@ class ConsumerDemoIT {
             var actualRun = new AtomicReference<ConsumerDemo.Run>();
             var stdout = new ByteArrayOutputStream();
             int exit = ConsumerTestCli.execute(new String[]{"run", config.toString(), artifacts.toString()},
-                    new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, settings -> {
-                        var collected = ConsumerDemo.run(settings);
+                    new PrintStream(stdout, false, StandardCharsets.UTF_8), System.err, (settings, log) -> {
+                        var collected = ConsumerDemo.run(settings, log);
                         actualRun.set(collected);
                         return collected.evidence();
                     });
             assertEquals(0, exit, stdout.toString(StandardCharsets.UTF_8));
-            assertTrue(stdout.toString(StandardCharsets.UTF_8).contains("CLEAN: destination=PASS, timing=INCONCLUSIVE"));
+            String text = stdout.toString(StandardCharsets.UTF_8);
+            assertTrue(text.contains("Result: CLEAN."), text);
+            assertTrue(text.contains("ok: OK. Committed and seen once, in the output topic."), text);
+            assertTrue(text.contains("fail: OK. Committed and seen once, in the DLQ."), text);
+            assertTrue(text.contains("Technical: status=CLEAN, destination=PASS, timing=INCONCLUSIVE"), text);
+            assertTrue(Files.exists(artifacts.resolve("app.log")), "the app's output must be kept");
             run = actualRun.get();
             assertEquals(2, run.children().size());
             assertTrue(run.children().stream().noneMatch(ProcessHandle::isAlive), "both children must be gone");

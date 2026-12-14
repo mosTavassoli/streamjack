@@ -8,6 +8,8 @@
 
 - Added a [black-box consumer CLI and quickstart](docs/test-your-consumer.md) for timed stop/restart
   trials on disposable Kafka classic groups.
+- The consumer CLI explains record outcomes in plain language and saves app stdout and stderr to `app.log`.
+  The quickstart now includes jar-only instructions.
 - Added [same-trial loss-fuzzer parity](docs/loss-fuzzer.md#black-box-parity): the CLI's Kafka output counts
   matched the fixture's app observations. In three out of three concurrent 7 s trials, `fail-slow` had no
   observed destination despite a covering source commit.
