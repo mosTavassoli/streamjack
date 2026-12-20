@@ -2,6 +2,12 @@
 
 Registered 2026-12-20, before any Dapr Agents or DBOS run. This is a plan, not a result.
 
+**Clarified before qualification (2026-12-20):** separated sidecar retry, subscription-handler entry,
+dedup marking and Kafka redelivery in D2; defined checkpointed and uncheckpointed kills in D1a/D1b;
+specified that B2 tests durable step recovery, not pre-commit redelivery; fixed qualification criteria,
+timing tolerances, denominators, and when a durable-dedup follow-up may run. No qualification or measured
+trials have been run.
+
 ## What is being tested
 
 For one synthetic Kafka record, count accepted calls to a fake `/refund` tool. Track Kafka delivery and
@@ -57,30 +63,70 @@ an arbitrary model argument, and POSTs `{"cloudEventId":"<id>"}` to `STREAMJACK_
 
 ## Schedule and predictions
 
-Five independent trials per row (40 total), one message per trial. Run the rows in the order below,
-once per round, for five rounds. Record every attempt, including missed windows; no replacing attempts
-in the primary denominator. Use a two-minute recovery observation window after the final resume and a
-10-second quiet window before shutting down the counter. Record callback start/response, sidecar or
-process exit, broker commit snapshots, original and retried delivery identity, workflow ID and terminal
-status, and counter rows. Retain the broker partition and offset, not just the CloudEvent ID.
+Five scheduled attempts per row (40 total), one message per trial. Run the rows in the order below, once
+per round, for five rounds. The primary denominator stays **five per row**, including inconclusive
+attempts; no replacement attempts. Use a 120-second recovery observation window after the final resume
+or final fault gate release, then require 10 seconds of quiet within an additional 20-second budget.
+Record subscription handler entry/outcome, sidecar attempts, Kafka delivery and commit observations,
+workflow ID and terminal status, durable step state and counter rows. Retain broker topic/partition/offset,
+not just the CloudEvent ID.
 
 | Row | Injected condition | Prediction |
 |---|---|---|
 | D0 | Healthy; no fault, immediate model reply | One settled input, one workflow and one action; otherwise investigate the fixture before fault trials. |
-| D1a | Kill the **app** immediately after the tool receives `204` but before the subscriber success reaches Dapr, then restart | Same-offset retry can start a second workflow (cache is lost); predict two actions if the first workflow's tool result was durable. If the activity itself is replayed, distinguish that from a second workflow. |
-| D1b | Kill **only the sidecar** in the same window, keeping the app alive, then restart the sidecar | With the callback still unmarked, predict a second workflow on retry; if the terminal result was already marked and the retry was within the TTL, predict one action instead. Report which boundary was hit. |
-| D2 | Delay the first model response 15 s, beyond a 5 s effective callback timeout, with one immediate retry; don't delay the retry's first model turn | Predict a retry while the original is not marked. Predict two workflow IDs and two actions if both durable workflows finish; a timed-out wrapper with no retried delivery is not evidence for the hypothesis. |
+| D1a | Kill the **app** after the tool receives `204` but before subscriber success reaches the sidecar or a covering commit, then restart | Same-offset redelivery can start a second workflow (cache is lost); predict two actions if the original result was checkpointed and both workflows finish. Classify any replay of the original activity separately. |
+| D1b | Kill **only the sidecar** in the same window, keeping the app alive, then restart the sidecar | Predict a second workflow if same-offset redelivery enters before the first dedup mark. An already-marked delivery with the same live cache and within the TTL is expected to be suppressed. Classify activity replay separately. |
+| D2 | Delay the first model response 15 s, beyond a 5 s effective streaming acknowledgement timeout; allow one immediate sidecar retry and do not delay the retry's first model turn | Within the same stream, predict the retry cannot enter while the first handler is still running. If the first marks before retry entry within the TTL, expect suppression. If a retry reaches a handler before a mark or after an unmarked outcome, predict it can schedule another workflow. Two actions require evidence of both actions, not just a timeout. |
 | D3 | Keep app and cache alive, withhold the first successful callback response from the sidecar; allow same-event redelivery 75 s after that local response | Predict a new workflow and a second action after TTL expiry. Verify the app received the same ID and stayed up. This is not a Dapr bug if expiry matches the documented best-effort scope. |
 | B0 | DBOS healthy | One workflow identity and one action. |
 | B1 | DBOS: kill after the action step result checkpoints but before the covering commit; restart with the same DB and group | Predict same-offset redelivery, exactly one workflow ID and one action. Use a post-checkpoint barrier in the next step and `auto.commit.interval.ms=60000` to give the fault window room; verify Kafka did not commit first. |
-| B2 | DBOS: kill after the HTTP step receives `204` but before returning and checkpointing; restart with the same DB/group | Predict one workflow ID with a repeated HTTP step and two actions. This calibrates the distinction between unique workflow identity and external effect atomicity, not a violation of the Kafka workflow-ID claim. |
+| B2 | DBOS: kill after the HTTP step receives `204` but before it returns or checkpoints; restart with the same DB/group and recover the unfinished workflow | Predict one workflow ID with a repeated HTTP step and two actions. Neither a pre-commit kill nor Kafka redelivery is required: offset storage follows durable enqueue, independently of step completion. Record commit and redelivery whether or not they occur; don't force redelivery. |
 
-Use a fixture-owned gate around the Dapr callback to observe the real handler's status and delay forwarding
-or return a retryable failure to the sidecar when specified. It must not replace subscription handling,
-modify the event ID, or create a second Kafka input. For D2, qualify that the callback deadline really
-triggers a retry on the pinned Kafka component (a long model response alone is not proof). For D3, set
-the verified retry/backoff path so redelivery is 75 s after the local success without restarting the app;
-measure both times. For B1/B2, check DBOS step state and the broker offset independently.
+**Dapr boundaries.** In 1.3.0 the streaming consumer handles each message in the loop before taking the
+next one, and in `sync`/`await_result` mode this includes waiting for the workflow. A sidecar timeout is
+not evidence that the retry entered the handler before deduplication. For D2 capture the entry times of
+the initial and retried handlers (or record that one did not enter), the first successful dedup mark
+(or its absence), outcomes, and the subscription stream identity. Report a sidecar retry even when it
+never enters the handler; call it Kafka redelivery only with a broker-side same-offset read after the
+first delivery. Do not infer either event from duplicate tool calls.
+
+Use an observer/gate on the native streaming acknowledgement path, not an HTTP callback substitute. It
+may delay the response or produce the scheduled retryable outcome, but must not change the handler,
+deduper, workflow state or envelope, or create a second Kafka input. For D1a/D1b classify each valid kill
+as **checkpointed** only if a durable record confirms completion of that specific activity before the kill;
+as **uncheckpointed** only if there is evidence the activity was still gated before returning its result or
+the durable state confirms it had no result at that boundary; otherwise classify checkpoint status as
+unknown and the attempt as inconclusive. An HTTP `204` alone confirms only the counter accepted the call.
+Within either stratum, distinguish another activity attempt in the same workflow from a second workflow.
+For D1b also record when the mark occurred, since app/cache survival does not prove a mark existed.
+
+### Frozen qualification and timing
+
+- On the pinned, egress-disabled fixture, qualify with one separately labeled attempt per row before
+  scheduling measured trials. Require trace correlation of a single produced record, the same CloudEvent
+  ID at the subscriber, the expected tool endpoint and workflow identity; valid counter log; observable
+  durable activity/step state and Kafka delivery/commit state; and a healthy control for each runtime
+  with one accepted action and a covering commit. Qualification for fault rows is about evidence and
+  reaching the fault boundary, not obtaining the predicted action count. Preserve all qualification data
+  separately; do not tune timing against measured results. If a boundary cannot be qualified, do not
+  claim results for it; record why and pre-register any revised fixture or schedule before measuring.
+- Time the gates with a fixture monotonic clock. For D1a/D1b, B1 and B2, require observed process exit
+  within 2 seconds of opening the kill gate (after tool `204` for D1/B2, after the next-step barrier for B1),
+  and restart initiation within 5 seconds of exit. Confirm the covering commit had not occurred at the kill
+  for D1/B1, and verify same-offset broker redelivery in those rows. No pre-commit requirement for B2.
+- For D2 qualify the effective **streaming** timeout on the pinned stack: observe timeout 4–6 seconds
+  after initial dispatch and one retry initiated within 2 seconds of timeout. The scripted first model
+  reply is held 14–16 seconds from its request. Qualification and measurement distinguish a retry that
+  queues or never enters the handler from a retry that actually overlaps; an observed non-entry with
+  complete traces is evidence, not automatically a missed window. A timeout without an observed sidecar
+  retry misses this row's fault boundary.
+- For D3 require a successful first mark and an unchanged app/cache; target the next same-offset broker
+  delivery and corresponding handler entry 70–80 seconds after that mark, with the first success held away
+  from the sidecar. Verify that neither a different CloudEvent ID nor a process restart explains admission.
+  For B1/B2 independently verify the durable checkpoint state at the kill; for B2 verify recovery ran
+  the same unfinished step in the same workflow after restart, or capture terminal evidence showing why it did not.
+- Missing required timings, state or boundary evidence during measurement means **inconclusive**,
+  not a replacement run. Report `outcome / 5 scheduled` for every measured row.
 
 ## Decision and limits
 
@@ -100,6 +146,8 @@ measure both times. For B1/B2, check DBOS step state and the broker offset indep
   same-offset retry is not feasible, mark the affected rows unsupported and register any revised fixture
   before proceeding. A new publish with the same CloudEvent ID is not a substitute for broker redelivery.
   This study does not test real model behavior, real side effects, or managed-cloud failure modes.
+- A durable-deduplication comparison is a separate follow-up with its own pre-registered predictions,
+  after the registered default-Dapr trials are published. It is not part of this matrix or denominator.
 
 Estimate with cached dependencies and qualified wiring: **60–110 minutes** for the 25 Dapr trials and
 **35–60 minutes** for DBOS, sequentially. Budget a separate half day to build and qualify the fixture.
