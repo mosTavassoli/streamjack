@@ -34,6 +34,7 @@ class ActionCounterTest {
         try (var counter = new ActionCounter(log, config.action(), Set.of("event-1"));
              var client = HttpClient.newHttpClient()) {
             assertEquals("127.0.0.1", URI.create(counter.url()).getHost());
+            counter.beginPublish("event-1");
             for (int i = 0; i < count; i++) {
                 var request = HttpRequest.newBuilder(URI.create(counter.url())).header("X-Test", "event-1")
                         .header("Idempotency-Key", "test/key:1").POST(HttpRequest.BodyPublishers.noBody()).build();
@@ -71,6 +72,7 @@ class ActionCounterTest {
         var log = temp.resolve(ActionCounter.FILE);
         try (var counter = new ActionCounter(log, config.action(), Set.of("event-1"));
              var client = HttpClient.newHttpClient()) {
+            counter.beginPublish("event-1");
             for (String json : List.of("{\"cloudEventId\":\"event-1\",\"cloudEventId\":\"event-1\"}",
                     "{\"cloudEventId\":\"unknown\"}", "{\"cloudEventId\":1}",
                     "{\"cloudEventId\":\"event-1\"} {}", " ".repeat(4097))) {
@@ -83,6 +85,22 @@ class ActionCounterTest {
         assertFalse(evidence.complete());
         assertEquals(1, evidence.calls().size());
         assertNull(evidence.calls().getFirst().idempotencyKey());
+    }
+
+    @Test
+    void rejectsCallForAnInputThatHasNotStartedPublishing() throws Exception {
+        var config = config("action: {path: /email, correlationField: cloudEventId}");
+        var log = temp.resolve(ActionCounter.FILE);
+        try (var counter = new ActionCounter(log, config.action(), Set.of("earlier-input", "event-1"));
+             var client = HttpClient.newHttpClient()) {
+            counter.beginPublish("earlier-input");
+            assertEquals(409, sendJson(client, counter.url(), "{\"cloudEventId\":\"event-1\"}"));
+            assertTrue(counter.hadPrematureCall());
+            counter.beginPublish("event-1");
+            assertEquals(204, sendJson(client, counter.url(), "{\"cloudEventId\":\"event-1\"}"));
+        }
+        assertEquals(new TrialSummary.ActionResult(1, TrialSummary.ActionVerdict.INCONCLUSIVE),
+                summarize(config, log).inputs().getFirst().action());
     }
 
     @Test

@@ -14,6 +14,7 @@ import java.nio.file.StandardOpenOption;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,9 +39,12 @@ final class ActionCounter implements AutoCloseable {
     private final ConsumerConfig.Action config;
     private final HttpServer server;
     private final Set<String> allowed;
+    private final Map<String, Long> publishOrder = new HashMap<>();
+    private long order;
     private int count;
     private int inFlight;
     private boolean incomplete;
+    private boolean premature;
     private boolean closed;
 
     ActionCounter(Path log, ConsumerConfig.Action config, Set<String> allowed) throws IOException {
@@ -58,12 +62,23 @@ final class ActionCounter implements AutoCloseable {
         return "http://127.0.0.1:" + server.getAddress().getPort() + config.path();
     }
 
+    synchronized void beginPublish(String correlation) {
+        publishOrder.put(correlation, ++order);
+    }
+
+    synchronized boolean hadPrematureCall() {
+        return premature;
+    }
+
     private void handle(HttpExchange exchange) throws IOException {
         try (exchange) {
+            long arrival;
             synchronized (this) {
                 if (closed) {
                     return;
                 }
+                // Order receipt against publication before reading a possibly slow request body.
+                arrival = ++order;
                 inFlight++;
             }
             Call call;
@@ -75,7 +90,7 @@ final class ActionCounter implements AutoCloseable {
                     exchange.sendResponseHeaders(400, -1);
                     return;
                 }
-                exchange.sendResponseHeaders(record(call) ? 204 : 503, -1);
+                exchange.sendResponseHeaders(record(call, arrival), -1);
             } finally {
                 synchronized (this) {
                     inFlight--;
@@ -133,18 +148,24 @@ final class ActionCounter implements AutoCloseable {
         return values.getFirst();
     }
 
-    private synchronized boolean record(Call call) {
+    private synchronized int record(Call call, long arrival) {
+        Long publishing = publishOrder.get(call.correlation());
+        if (publishing == null || arrival < publishing) {
+            premature = true;
+            incomplete = true;
+            return 409;
+        }
         if (closed || count >= MAX_CALLS) {
             incomplete = true;
-            return false;
+            return 503;
         }
         try {
             append(call);
             count++;
-            return true;
+            return 204;
         } catch (IOException failed) {
             incomplete = true;
-            return false;
+            return 503;
         }
     }
 

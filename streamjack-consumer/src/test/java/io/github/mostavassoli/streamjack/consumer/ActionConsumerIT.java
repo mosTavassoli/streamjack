@@ -25,13 +25,15 @@ import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.testcontainers.kafka.KafkaContainer;
 
 class ActionConsumerIT {
+    enum Mode { HEALTHY, CRASH, PREMATURE }
+
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    void countsActionsAcrossTheStop(boolean crash, @TempDir Path temp) throws Exception {
+    @EnumSource(Mode.class)
+    void countsOnlyEligibleActionsAcrossTheStop(Mode mode, @TempDir Path temp) throws Exception {
         try (var kafka = new KafkaContainer("apache/kafka:4.2.1")) {
             kafka.start();
             String bootstrap = kafka.getBootstrapServers();
@@ -42,7 +44,7 @@ class ActionConsumerIT {
             String java = ProcessHandle.current().info().command().orElseThrow();
             String cp = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
             var marker = temp.resolve("first-action-before-commit");
-            var argv = List.of(java, "-cp", cp, Fixture.class.getName(), bootstrap, Boolean.toString(crash), marker.toString());
+            var argv = List.of(java, "-cp", cp, Fixture.class.getName(), bootstrap, mode.name(), marker.toString());
             var yaml = temp.resolve("trial.yaml");
             new ObjectMapper(new YAMLFactory()).writeValue(yaml.toFile(), Map.of(
                     "apiVersion", "streamjack.dev/v1alpha1", "kind", "ConsumerTest",
@@ -62,25 +64,43 @@ class ActionConsumerIT {
                         return run.evidence();
                     });
             String report = stdout.toString(StandardCharsets.UTF_8);
-            assertEquals(crash ? 1 : 0, exit, report);
-            assertTrue(report.contains(crash ? "kafka-key: DUPLICATED ACTION." : "kafka-key: OK."), report);
-            if (crash) {
+            assertEquals(switch (mode) {
+                case HEALTHY -> 0;
+                case CRASH -> 1;
+                case PREMATURE -> 5;
+            }, exit, report);
+            assertTrue(report.contains(switch (mode) {
+                case HEALTHY -> "kafka-key: OK.";
+                case CRASH -> "kafka-key: DUPLICATED ACTION.";
+                case PREMATURE -> "Action arrived before publication began for its matching input";
+            }), report);
+            if (mode == Mode.CRASH) {
                 assertTrue(Files.exists(marker), "the first action finished before the forced stop");
                 assertNull(actual.get().timing().snapshotCommittedNextOffset());
             } else {
                 assertEquals(1L, actual.get().timing().snapshotCommittedNextOffset());
             }
             var log = ActionCounter.read(temp.resolve(ActionCounter.FILE), "/refund");
-            assertTrue(log.complete());
-            assertEquals(crash ? 2 : 1, log.calls().size());
+            assertEquals(mode != Mode.PREMATURE, log.complete());
+            assertEquals(switch (mode) {
+                case HEALTHY -> 1;
+                case CRASH -> 2;
+                case PREMATURE -> 0;
+            }, log.calls().size());
             assertTrue(log.calls().stream().allMatch(call -> "event-123".equals(call.correlation())));
+            if (mode == Mode.PREMATURE) {
+                assertEquals("409", Files.readString(marker));
+                var summary = new ObjectMapper().readTree(temp.resolve("summary.json").toFile());
+                assertEquals("INCONCLUSIVE", summary.at("/inputs/0/action/verdict").asText());
+            }
         }
     }
 
     public static final class Fixture {
         public static void main(String[] args) throws Exception {
             Path marker = Path.of(args[2]);
-            boolean blockFirst = Boolean.parseBoolean(args[1]) && Files.notExists(marker);
+            Mode mode = Mode.valueOf(args[1]);
+            boolean blockFirst = mode == Mode.CRASH && Files.notExists(marker);
             try (var client = HttpClient.newHttpClient();
                  var consumer = new KafkaConsumer<String, String>(Map.of(
                          "bootstrap.servers", args[0], "group.id", "test-actions",
@@ -88,14 +108,15 @@ class ActionConsumerIT {
                          "session.timeout.ms", "6000",
                          "key.deserializer", StringDeserializer.class.getName(),
                          "value.deserializer", StringDeserializer.class.getName()))) {
+                if (mode == Mode.PREMATURE && Files.notExists(marker)) {
+                    // This is the only POST in this arm; it finishes before Kafka assignment or publication.
+                    Files.writeString(marker, Integer.toString(post(client, "event-123")));
+                }
                 consumer.subscribe(List.of("input"));
                 while (true) {
                     for (var record : consumer.poll(Duration.ofMillis(200))) {
                         String correlation = new String(record.headers().lastHeader("ce_id").value(), StandardCharsets.UTF_8);
-                        var request = HttpRequest.newBuilder(URI.create(System.getenv("STREAMJACK_ACTION_URL")))
-                                .timeout(Duration.ofSeconds(5)).header("X-Streamjack-Correlation", correlation)
-                                .header("Idempotency-Key", correlation).POST(HttpRequest.BodyPublishers.noBody()).build();
-                        if (client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() != 204) {
+                        if (mode != Mode.PREMATURE && post(client, correlation) != 204) {
                             throw new IllegalStateException("Action not accepted");
                         }
                         if (blockFirst) {
@@ -106,6 +127,13 @@ class ActionConsumerIT {
                     }
                 }
             }
+        }
+
+        private static int post(HttpClient client, String correlation) throws Exception {
+            var request = HttpRequest.newBuilder(URI.create(System.getenv("STREAMJACK_ACTION_URL")))
+                    .timeout(Duration.ofSeconds(5)).header("X-Streamjack-Correlation", correlation)
+                    .header("Idempotency-Key", correlation).POST(HttpRequest.BodyPublishers.noBody()).build();
+            return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
         }
     }
 }

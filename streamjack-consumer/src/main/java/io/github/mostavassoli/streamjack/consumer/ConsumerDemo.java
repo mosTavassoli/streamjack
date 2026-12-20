@@ -60,10 +60,11 @@ final class ConsumerDemo {
         var timing = TimedStop.notStarted(config.schedule());
         String restartedOwner = null;
         List<ProcessHandle> children;
+        ActionCounter counter;
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
             var baseline = TrialPreflight.capture(admin, config);
-            try (var counter = actionLog == null ? null
-                         : new ActionCounter(actionLog, config.action(), correlationToId.keySet());
+            counter = actionLog == null ? null : new ActionCounter(actionLog, config.action(), correlationToId.keySet());
+            try (counter;
                  var observer = new TopicObserver(config.bootstrap(), baseline.destinationEnds());
                  var processes = new ProcessController(config.stop(), argv -> ProcessController.launch(argv, appLog,
                          counter == null ? Map.of() : Map.of(ActionCounter.ENV, counter.url())),
@@ -86,7 +87,7 @@ final class ConsumerDemo {
                                 ? "App exited before initial assignment" : "Timed out waiting for initial assignment"));
                     } else {
                         var stopped = publishAndStop(config, input, admin, processes, initial, first.owner(),
-                                originals, events, clock, snapshots);
+                                originals, events, clock, snapshots, counter);
                         timing = stopped.timing();
                         reasons.addAll(stopped.reasons());
                         if (timing.snapshotCommittedNextOffset() != null) {
@@ -106,7 +107,10 @@ final class ConsumerDemo {
                 children = processes.apps();
             }
         }
-        if (actionLog != null) {
+        if (counter != null) {
+            if (counter.hadPrematureCall()) {
+                reasons.add("Action arrived before publication began for its matching input");
+            }
             collectActions(actionLog, config, correlationToId, originals, events, reasons);
         }
         var history = Histories.finish(UUID.randomUUID().toString(), events, reasons);
@@ -166,7 +170,8 @@ final class ConsumerDemo {
                                                    ProcessController processes,
                                                    ProcessController.Child initial, String owner,
                                                    Map<String, Coordinates> originals, List<HistoryEvent> events,
-                                                   MonotonicClock clock, TimedStop.Snapshots snapshots) throws Exception {
+                                                   MonotonicClock clock, TimedStop.Snapshots snapshots,
+                                                   ActionCounter counter) throws Exception {
         try (var producer = new KafkaProducer<String, String>(Map.of(
                 "bootstrap.servers", config.bootstrap(), "acks", "all", "max.block.ms", IO_WAIT.toMillis(),
                 "key.serializer", StringSerializer.class.getName(),
@@ -181,6 +186,9 @@ final class ConsumerDemo {
                         message.headers().add(new RecordHeader(name, value.getBytes(StandardCharsets.UTF_8))));
                 final RecordMetadata sent;
                 try {
+                    if (counter != null) {
+                        counter.beginPublish(record.correlation(config.correlationHeader()));
+                    }
                     sent = producer.send(message).get(IO_WAIT.toMillis(), TimeUnit.MILLISECONDS);
                 } catch (ExecutionException | TimeoutException failed) {
                     if (!initial.alive()) {

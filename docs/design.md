@@ -230,7 +230,11 @@ An action trial exposes one fake `POST` endpoint on a free loopback port and sup
 or one top-level JSON string field (4 KiB body limit) as the correlation token, plus an optional
 `Idempotency-Key` header. Tokens must match registered input identifiers. The service records the mock
 effect before replying `204`; it neither deduplicates nor performs external actions. It is not authenticated
-or intended for use outside a disposable fixture. Rejected requests and storage errors make evidence partial.
+or intended for use outside a disposable fixture. At HTTP handler entry, a call is ordered against the start
+of each Kafka send, not its acknowledgement: an app can consume and act before the producer sees the ack.
+A call that enters before its matched send begins is rejected with `409` and is not an effect; the history
+and summary explain why the trial is inconclusive. An accepted call is projected only if the broker
+confirmed its input append. Rejected requests and storage errors make evidence partial.
 
 `actions.jsonl` is a new artifact (`streamjack.dev/action-log/v1alpha1`), owned by the runner. It uses UTF-8
 newline-delimited JSON: one `{"apiVersion":"streamjack.dev/action-log/v1alpha1"}` line, up to 10,000 call

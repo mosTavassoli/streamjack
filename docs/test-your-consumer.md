@@ -190,6 +190,8 @@ ID in the header and envelope yourself when the app needs both. The Kafka key re
 Use synthetic correlation IDs of 1–128 characters (ASCII letters, digits, `_`, `-`, `.`). Idempotency keys
 can use 1–128 printable ASCII characters without spaces. The HTTP action path is a single
 segment, like `/refund` or `/email`. Requests that do not match the contract make the evidence incomplete.
+Call the tool only after reading its input. A request received before Streamjack starts sending that input
+is rejected with `409`, is not counted, and makes the trial inconclusive even if a later call succeeds.
 Use a fresh artifact folder: the counter will not overwrite `actions.jsonl`.
 
 Action mode still checks for a covering commit and observes the output/DLQ, but a Kafka destination append
