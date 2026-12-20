@@ -158,7 +158,12 @@ final class ProcessController implements AutoCloseable {
 
     /** Appends the app's stdout and stderr to {@code log}; discards them when {@code log} is null. */
     static Child launch(List<String> argv, java.nio.file.Path log) throws IOException {
+        return launch(argv, log, java.util.Map.of());
+    }
+
+    static Child launch(List<String> argv, java.nio.file.Path log, java.util.Map<String, String> environment) throws IOException {
         var builder = new ProcessBuilder(argv);
+        builder.environment().putAll(environment);
         if (log == null) {
             builder.redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD);
         } else {

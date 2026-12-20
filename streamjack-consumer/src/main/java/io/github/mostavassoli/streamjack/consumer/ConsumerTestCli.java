@@ -17,7 +17,7 @@ public final class ConsumerTestCli {
             Run one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
             Topics must be pre-created. Only run config files you trust: they launch local commands.
             Writes history.json, summary.json and app.log (your app's own output) to the output folder
-            (default: streamjack-results/<id>).
+            (default: streamjack-results/<id>). Action trials also write actions.jsonl.
 
             Exit codes:
               0  CLEAN or help
@@ -59,7 +59,7 @@ public final class ConsumerTestCli {
             Files.createDirectories(artifacts);
             var appLog = artifacts.resolve("app.log");
             var evidence = collect.run(config, appLog);
-            var summary = TrialSummary.from(evidence.history(), evidence.timing());
+            var summary = TrialSummary.from(evidence.history(), evidence.timing(), config.action() != null);
             var json = new ObjectMapper().writerWithDefaultPrettyPrinter();
             json.writeValue(artifacts.resolve("history.json").toFile(), evidence.history());
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);

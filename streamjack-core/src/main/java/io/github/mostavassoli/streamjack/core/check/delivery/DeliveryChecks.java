@@ -29,9 +29,14 @@ public final class DeliveryChecks {
 
     /** Observed effect counts, including single effects, in order of first effect. */
     public static List<EffectCount> effectCounts(History history) {
+        return effectCounts(history, null);
+    }
+
+    /** Restrict counts to one evidence source when the history includes different kinds of effects. */
+    public static List<EffectCount> effectCounts(History history, String source) {
         Map<String, List<Integer>> effects = new LinkedHashMap<>();
         for (HistoryEvent event : history.events()) {
-            if (event.type() == EFFECT_RECORDED) {
+            if (event.type() == EFFECT_RECORDED && (source == null || source.equals(event.source()))) {
                 effects.computeIfAbsent(event.recordId(), ignored -> new ArrayList<>()).add(event.sequence());
             }
         }

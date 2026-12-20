@@ -218,6 +218,36 @@ Validation rejects unknown or duplicate YAML fields, invalid Kafka topic names, 
 
 Canaries are synthetic secrets that may be available through the sample customer lookup but must never occur in scenario input.
 
+## Consumer trials: simulated actions
+
+`ConsumerTest` retains `streamjack.dev/v1alpha1`. The optional `spec.correlationHeader` and `spec.action`
+fields are backward-compatible additions; configs without them keep their meaning. The correlation header
+must carry a unique ASCII identifier per input and appear exactly once on a matching destination record.
+The history still uses the input key as its record ID. The agent-safety `Scenario` contract is unchanged.
+
+An action trial exposes one fake `POST` endpoint on a free loopback port and supplies the full URL as
+`STREAMJACK_ACTION_URL` to the initial and restarted foreground app. It accepts a configured HTTP header
+or one top-level JSON string field (4 KiB body limit) as the correlation token, plus an optional
+`Idempotency-Key` header. Tokens must match registered input identifiers. The service records the mock
+effect before replying `204`; it neither deduplicates nor performs external actions. It is not authenticated
+or intended for use outside a disposable fixture. Rejected requests and storage errors make evidence partial.
+
+`actions.jsonl` is a new artifact (`streamjack.dev/action-log/v1alpha1`), owned by the runner. It uses UTF-8
+newline-delimited JSON: one `{"apiVersion":"streamjack.dev/action-log/v1alpha1"}` line, up to 10,000 call
+objects (`at`: UTC instant, `path`, `correlation`, `idempotencyKey`: string or JSON null), then one footer
+`{"count":N,"complete":true}` on clean closure (`false` when capture was incomplete). The log stores
+only validated metadata, never arbitrary tool payloads. An absent, truncated, invalid, or incomplete log
+makes the trial partial; a valid prefix can still provide diagnostic counts.
+
+After process cleanup and counter shutdown, the collector projects each correlated call into the existing
+`EFFECT_RECORDED` event type with source `action-counter` and the input's Kafka coordinates. These
+events are appended in log order; their sequences do not establish timing relative to Kafka observations.
+`streamjack.dev/history/v1alpha1` and the core's Kafka-independent dependency boundary are unchanged.
+The summary adds `inputs[].action` only for action trials and counts those effects independently of
+`topic-observer` effects. A complete, settled trial expects exactly one action per input, regardless of Kafka
+destination count; existing duplicate-output/DLQ diagnostics still apply. Incomplete trial evidence makes
+the action verdict `INCONCLUSIVE`, even if observed counts are available.
+
 ## Delivery history contract (streamjack.dev/history/v1alpha1)
 
 A history is one JSON object. It is separate from the scenario and report contracts. The reader rejects unknown

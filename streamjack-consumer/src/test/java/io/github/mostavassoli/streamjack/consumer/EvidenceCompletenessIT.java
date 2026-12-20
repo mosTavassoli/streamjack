@@ -233,7 +233,7 @@ class EvidenceCompletenessIT {
         return new ConsumerConfig(KAFKA.getBootstrapServers(), topics, group, argv, records,
                 new ConsumerConfig.Stop(List.of(), Duration.ofSeconds(10)),
                 new ConsumerConfig.Schedule(Duration.ofSeconds(mode.equals("duplicate") ? 20 : 8), Duration.ofSeconds(5)),
-                Duration.ofSeconds(60), Duration.ofSeconds(7), Duration.ofSeconds(1));
+                Duration.ofSeconds(60), Duration.ofSeconds(7), Duration.ofSeconds(1), null, null);
     }
 
     private static void create(List<String> topics) throws Exception {

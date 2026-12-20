@@ -46,7 +46,12 @@ final class ConsumerDemo {
 
     /** Like {@link #run(ConsumerConfig)}, appending the app's output (both launches) to {@code appLog} if set. */
     static Run run(ConsumerConfig config, Path appLog) throws Exception {
-        ProcessController.Launcher launcher = argv -> ProcessController.launch(argv, appLog);
+        if (config.action() != null && appLog == null) {
+            throw new IllegalArgumentException("Action trials require an artifact folder");
+        }
+        Path actionLog = config.action() == null ? null : appLog.resolveSibling(ActionCounter.FILE);
+        Map<String, String> correlationToId = new LinkedHashMap<>();
+        config.records().forEach(record -> correlationToId.put(record.correlation(config.correlationHeader()), record.key()));
         var input = new TopicPartition(config.topics().input(), 0);
         var events = new ArrayList<HistoryEvent>();
         var reasons = new ArrayList<String>();
@@ -57,8 +62,12 @@ final class ConsumerDemo {
         List<ProcessHandle> children;
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
             var baseline = TrialPreflight.capture(admin, config);
-            try (var observer = new TopicObserver(config.bootstrap(), baseline.destinationEnds());
-                 var processes = new ProcessController(config.stop(), launcher, ProcessController::launch, clock)) {
+            try (var counter = actionLog == null ? null
+                         : new ActionCounter(actionLog, config.action(), correlationToId.keySet());
+                 var observer = new TopicObserver(config.bootstrap(), baseline.destinationEnds());
+                 var processes = new ProcessController(config.stop(), argv -> ProcessController.launch(argv, appLog,
+                         counter == null ? Map.of() : Map.of(ActionCounter.ENV, counter.url())),
+                         ProcessController::launch, clock)) {
                 var snapshots = new TimedStop.Snapshots(clock);
                 AssignmentObserver.Owners initialOwners = wait -> {
                     var group = groupView(admin, config.group(), input, wait);
@@ -89,7 +98,7 @@ final class ConsumerDemo {
                         restartedOwner = RestartObservation.run(stopped, processes, config.start(),
                                 wait -> groupView(admin, config.group(), input, wait).owners(), config.assignmentTimeout(),
                                 clock, reasons, owner -> observeRestart(config, input, admin, baseline, observer,
-                                        originals, events, reasons, clock));
+                                        originals, events, reasons, clock, correlationToId));
                     }
                 } finally {
                     reasons.addAll(processes.stop().issues());
@@ -97,14 +106,35 @@ final class ConsumerDemo {
                 children = processes.apps();
             }
         }
+        if (actionLog != null) {
+            collectActions(actionLog, config, correlationToId, originals, events, reasons);
+        }
         var history = Histories.finish(UUID.randomUUID().toString(), events, reasons);
         return new Run(history, children, timing, restartedOwner);
+    }
+
+    static void collectActions(Path log, ConsumerConfig config, Map<String, String> correlationToId,
+                               Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons) {
+        var actions = ActionCounter.read(log, config.action().path());
+        if (!actions.complete()) {
+            reasons.add("Action log is missing, invalid or incomplete");
+        }
+        for (var call : actions.calls()) {
+            String id = correlationToId.get(call.correlation());
+            if (id == null || !originals.containsKey(id)) {
+                if (!reasons.contains("Action did not match a published input")) {
+                    reasons.add("Action did not match a published input");
+                }
+            } else {
+                add(events, EFFECT_RECORDED, id, ActionCounter.SOURCE, originals.get(id), config.group(), "action-window");
+            }
+        }
     }
 
     private static void observeRestart(ConsumerConfig config, TopicPartition input, Admin admin,
                                        TrialPreflight.Baseline baseline, TopicObserver observer,
                                        Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons,
-                                       MonotonicClock clock)
+                                       MonotonicClock clock, Map<String, String> correlationToId)
             throws InterruptedException {
         transition(events, RESTARTED, originals, config.group(), "restart");
         long end = originals.values().stream().mapToLong(Coordinates::offset).max().orElse(-1) + 1;
@@ -114,7 +144,9 @@ final class ConsumerDemo {
         if (end > 0 && !covered) {
             reasons.add("Recovery deadline expired without a commit covering all published inputs");
         }
-        var evidence = new DestinationEvidence(originals.keySet());
+        var published = new LinkedHashMap<>(correlationToId);
+        published.entrySet().removeIf(entry -> !originals.containsKey(entry.getValue()));
+        var evidence = new DestinationEvidence(config.correlationHeader(), published);
         String incomplete = EvidenceBarrier.quietAndDrain(config.quiet(), clock, baseline.destinationEnds(),
                 wait -> TrialPreflight.currentEnds(admin, baseline, wait),
                 (ends, deadline) -> observer.drain(ends, deadline, record -> {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The consumer CLI can correlate by a Kafka header and count missing or duplicate calls to a
+  [loopback-only simulated action](docs/test-your-consumer.md#count-simulated-http-actions).
+
 - Added a [Kafka 4.4 share-group DLQ study](docs/share-dlq-study-results.md): all 24 trials matched predictions. In
   L1 and L2e, archival was inferred; no DLQ row or same-group redelivery was observed within 90 seconds after
   repair. L2 produced headers without payload despite copying being enabled.

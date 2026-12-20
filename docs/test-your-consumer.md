@@ -62,7 +62,8 @@ single-partition topics (input, output, DLQ), with an empty input, and pick a fr
 your app with the same broker, topics and group. Use new topics and a new group for every run.
 
 Set `spec.commands.start` to the command that runs your app in the foreground. Do not start it yourself.
-Configure it to read from the beginning and to keep each input's Kafka key on its output or DLQ record.
+Configure it to read from the beginning and to keep each input's Kafka key on its output or DLQ record,
+unless you configure header correlation.
 
 A complete example, `orders-test.yaml`, for a Java app that reads `orders-in`, writes successes to
 `orders-out` and sends failures to `orders-dlq`. Replace the example flags and record values with ones your
@@ -121,6 +122,8 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 | `spec.commands.start` | Non-empty argv list for the foreground app. The same command is used at restart. |
 | `spec.records[].key`, `.value` | Ordered UTF-8 test inputs. Each key must be unique after expansion and use only ASCII letters and digits, `_`, `-`, or `.`. `${key}` in the value inserts the expanded key. |
 | `spec.records[].headers` | Optional map of string header names to string values; default empty. |
+| `spec.correlationHeader` | Optional exact Kafka header name shared by input and observed output/DLQ. Default: match by Kafka key. |
+| `spec.action` | Optional fake HTTP action. When set, expect one accepted call per input. See below. |
 | `spec.records[].count` | Default `1`. When supplied, expands `{i}` in key and value from `1` through `count`. For more than one record, the key must contain `{i}`. Max 1,000 inputs per trial. |
 | `spec.stop.command` | Optional stop argv. Without it, Streamjack force-stops the direct foreground process. |
 | `spec.stop.timeoutSeconds` | Default `10`; bounds the user stop command and foreground exit wait. Forced cleanup has its own bounded wait. |
@@ -151,6 +154,50 @@ source commit in all three concurrent runs.
 If a stop command fails, Streamjack force-stops only the foreground launcher, marks the window missed, and
 does not restart. Check whether the target is still running. Ctrl+C attempts cleanup; hard-killing Streamjack
 itself cannot run cleanup.
+
+### Count simulated HTTP actions
+
+Point your test tool at the URL in the app's `STREAMJACK_ACTION_URL` environment variable. Streamjack starts
+the counter on `127.0.0.1` with a free port, before launching the app. It supplies the same full URL, including
+the action path, to both launches. The app must share the runner's loopback interface; starting a pre-created
+container does not inject the environment variable into that container or make the runner's loopback reachable.
+
+Add these settings under `spec` to use a CloudEvent-style ID instead of the Kafka key:
+
+```yaml
+correlationHeader: ce_id
+records:
+  - key: kafka-key
+    headers: {ce_id: event-123}
+    value: '{"id":"event-123","operation":"test-refund"}'
+action:
+  path: /refund
+  correlationField: cloudEventId
+```
+
+In this example, the app sends `POST` to `STREAMJACK_ACTION_URL`, with `Content-Type: application/json` and
+body `{"cloudEventId":"event-123"}`. This is a top-level string field, not a JSON path. Alternatively set
+`action.correlationHeader: X-Test-ID` and send that HTTP header with an empty body. If neither source is set,
+send `X-Streamjack-Correlation` with an empty body. Either way, optionally send `Idempotency-Key`. The counter
+records the key but **counts every accepted call**, including repeated keys. It returns `204` after recording
+and never issues a refund, sends an email, or contacts another service.
+
+Header names on Kafka are case-sensitive. The selected input header must have a unique value for each input;
+it supports `{i}` with `count` and `${key}` expansion. Output and DLQ records must carry exactly one matching
+header when this option is enabled. The runner does not parse the Kafka payload for a CloudEvent ID: put the same
+ID in the header and envelope yourself when the app needs both. The Kafka key remains the record ID in reports.
+
+Use synthetic correlation IDs of 1–128 characters (ASCII letters, digits, `_`, `-`, `.`). Idempotency keys
+can use 1–128 printable ASCII characters without spaces. The HTTP action path is a single
+segment, like `/refund` or `/email`. Requests that do not match the contract make the evidence incomplete.
+Use a fresh artifact folder: the counter will not overwrite `actions.jsonl`.
+
+Action mode still checks for a covering commit and observes the output/DLQ, but a Kafka destination append
+is not required. Every input is expected to make exactly one action; don't include intentional no-action
+inputs in such a trial. `summary.json` reports `inputs[].action` with a `count` and `verdict`: **OK** (one),
+**DUPLICATED ACTION** (two or more), **MISSING** (zero), or **INCONCLUSIVE** (incomplete observation or missed
+window). Kafka destination counts and anomalies stay separate. Missing or incomplete logs are not treated
+as zero-action evidence. Counts cover only the bounded trial, not arbitrary future calls.
 
 ## What a result means
 
@@ -187,9 +234,10 @@ usually `INCONCLUSIVE`: separate Kafka observations do not prove when the handle
 
 ## Limits
 
-Classic groups only; one partition per topic and one timed stop per trial. Correlation is by **exact Kafka key**.
-The runner observes Kafka output and the DLQ, not handler execution, database writes, or other side effects.
-It cannot establish exactly-once processing.
+Classic groups only; one partition per topic and one timed stop per trial. Correlation is by exact Kafka key
+or a single configured Kafka header. The runner observes output and DLQ appends and, if enabled, accepted
+calls at the fake action counter. It does not observe handler execution, database writes, or real side effects,
+and cannot establish exactly-once processing.
 
 ## Troubleshooting
 

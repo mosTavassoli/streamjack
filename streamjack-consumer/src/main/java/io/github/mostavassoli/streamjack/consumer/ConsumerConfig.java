@@ -16,7 +16,8 @@ import java.util.Map;
 import java.util.Set;
 
 record ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records,
-                      Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet) {
+                      Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet,
+                      String correlationHeader, Action action) {
     private static final String VERSION = "streamjack.dev/v1alpha1";
     private static final int MAX_RECORDS = 1000;
     private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
@@ -28,7 +29,10 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         require(VERSION.equals(text(root.path("apiVersion"), "apiVersion")), "apiVersion must be " + VERSION);
         require("ConsumerTest".equals(text(root.path("kind"), "kind")), "kind must be ConsumerTest");
         var spec = object(root.path("spec"), "spec", "bootstrap", "topics", "group", "commands", "records",
-                "stop", "schedule", "timeouts");
+                "stop", "schedule", "timeouts", "correlationHeader", "action");
+        String correlationHeader = spec.has("correlationHeader")
+                ? name(spec.path("correlationHeader"), "spec.correlationHeader") : null;
+        Action action = spec.has("action") ? action(spec.path("action")) : null;
         String bootstrap = nonblank(spec.path("bootstrap"), "spec.bootstrap");
         var topics = object(spec.path("topics"), "spec.topics", "input", "output", "dlq");
         var names = new Topics(topic(topics, "input"), topic(topics, "output"), topic(topics, "dlq"));
@@ -53,11 +57,46 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                 ? integer(schedule.path("toleranceMillis"), "spec.schedule.toleranceMillis", 0, 60_000) : 500;
         var timeouts = spec.has("timeouts")
                 ? object(spec.path("timeouts"), "spec.timeouts", "assignmentSeconds", "recoverySeconds", "quietSeconds") : null;
-        return new ConsumerConfig(bootstrap, names, groupId, start, inputs(spec.path("records")),
+        var records = inputs(spec.path("records"), correlationHeader);
+        if (action != null) {
+            for (var record : records) {
+                require(identifier(record.correlation(correlationHeader)),
+                        "Action correlation requires 1–128 ASCII letters, digits, _, - or .");
+            }
+        }
+        return new ConsumerConfig(bootstrap, names, groupId, start, records,
                 new Stop(stopCommand, Duration.ofSeconds(stopSeconds)),
                 new Schedule(Duration.ofMillis(delay), Duration.ofMillis(tolerance)),
                 seconds(timeouts, "assignmentSeconds", 45), seconds(timeouts, "recoverySeconds", 15),
-                seconds(timeouts, "quietSeconds", 2));
+                seconds(timeouts, "quietSeconds", 2), correlationHeader, action);
+    }
+
+    private static Action action(JsonNode node) {
+        var settings = object(node, "spec.action", "path", "correlationHeader", "correlationField");
+        String path = text(settings.path("path"), "spec.action.path");
+        require(actionPath(path), "spec.action.path must be / followed by a simple action name");
+        require(!(settings.has("correlationHeader") && settings.has("correlationField")),
+                "spec.action accepts at most one correlationHeader or correlationField");
+        String field = settings.has("correlationField")
+                ? name(settings.path("correlationField"), "spec.action.correlationField") : null;
+        String header = field != null ? null : settings.has("correlationHeader")
+                ? name(settings.path("correlationHeader"), "spec.action.correlationHeader") : "X-Streamjack-Correlation";
+        require(!"Idempotency-Key".equalsIgnoreCase(header), "Action correlation cannot use Idempotency-Key");
+        return new Action(path, header, field);
+    }
+
+    static boolean actionPath(String path) {
+        return path != null && path.matches("/[A-Za-z][A-Za-z0-9_-]{0,63}");
+    }
+
+    static boolean identifier(String value) {
+        return value != null && value.matches("[A-Za-z0-9_.-]{1,128}");
+    }
+
+    private static String name(JsonNode node, String path) {
+        String value = text(node, path);
+        require(identifier(value), path + " must use 1–128 ASCII letters, digits, _, - or .");
+        return value;
     }
 
     private static Duration seconds(JsonNode timeouts, String field, int fallback) {
@@ -84,10 +123,11 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         return node.intValue();
     }
 
-    private static List<Input> inputs(JsonNode records) {
+    private static List<Input> inputs(JsonNode records, String correlationHeader) {
         require(records.isArray() && !records.isEmpty(), "spec.records must be a non-empty array");
         var expanded = new ArrayList<Input>();
         var keys = new HashSet<String>();
+        var correlations = new HashSet<String>();
         for (int row = 0; row < records.size(); row++) {
             String path = "spec.records[" + row + "]";
             var item = object(records.get(row), path, "key", "value", "headers", "count");
@@ -111,7 +151,17 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                 require(keys.add(expandedKey), path + ".key duplicates an input key: " + expandedKey);
                 String expandedValue = (repeat ? value.replace("{i}", Integer.toString(i)) : value)
                         .replace("${key}", expandedKey);
-                expanded.add(new Input(expandedKey, expandedValue, headers));
+                var inputHeaders = new LinkedHashMap<>(headers);
+                if (correlationHeader != null) {
+                    String correlation = headers.get(correlationHeader);
+                    require(correlation != null, path + " is missing the configured correlation header");
+                    correlation = (repeat ? correlation.replace("{i}", Integer.toString(i)) : correlation)
+                            .replace("${key}", expandedKey);
+                    require(identifier(correlation) && correlations.add(correlation),
+                            path + " requires a valid, unique correlation header value after expansion");
+                    inputHeaders.put(correlationHeader, correlation);
+                }
+                expanded.add(new Input(expandedKey, expandedValue, Map.copyOf(inputHeaders)));
             }
         }
         return List.copyOf(expanded);
@@ -171,6 +221,12 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
     }
 
     record Input(String key, String value, Map<String, String> headers) {
+        String correlation(String header) {
+            return header == null ? key : headers.get(header);
+        }
+    }
+
+    record Action(String path, String correlationHeader, String correlationField) {
     }
 
     record Stop(List<String> command, Duration timeout) {
