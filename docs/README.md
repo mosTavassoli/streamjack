@@ -13,6 +13,7 @@ Where to look, by question. Each page links to the tests and data behind it.
 | Why does streamjack lead with consumer failures? | [ADR-0003](adr/0003-kafka-consumer-failure-testing-first.md) |
 | What can the runner and experiment fixtures observe? | [ADR-0004](adr/0004-runner-and-experiment-evidence-boundaries.md) |
 | How do I test my own consumer? | [Consumer quickstart](test-your-consumer.md) |
+| Do Kafka-triggered agents repeat or lose actions after a crash? | [Dapr Agents and DBOS study plan](dapr-agents-study-plan.md) (not run) |
 
 ## Use the agent-safety runner
 
