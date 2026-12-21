@@ -5,8 +5,9 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 ## What you need
 
-- Java 21. Maven 3.9+ only if you build the jar from a checkout; with a ready `streamjack-consumer-cli.jar`,
-  start at [Test your own consumer](#test-your-own-consumer).
+- Java 21. Maven 3.9+ only if you build the jar from a checkout. To skip the build, download
+  `streamjack-consumer-cli.jar` from a [release](https://github.com/mosTavassoli/streamjack/releases/latest)
+  (0.5.0 or later) and start at [Test your own consumer](#test-your-own-consumer).
 - Docker running Linux containers for the sample. Leave local port `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
   trust: they launch commands on your machine.

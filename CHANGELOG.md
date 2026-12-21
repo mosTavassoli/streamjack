@@ -2,31 +2,59 @@
 
 ## Unreleased
 
-- The consumer CLI can correlate by a Kafka header and count missing or duplicate calls to a
-  [loopback-only simulated action](docs/test-your-consumer.md#count-simulated-http-actions).
+## 0.5.0
 
-- Added a [Kafka 4.4 share-group DLQ study](docs/share-dlq-study-results.md): all 24 trials matched predictions. In
-  L1 and L2e, archival was inferred; no DLQ row or same-group redelivery was observed within 90 seconds after
-  repair. L2 produced headers without payload despite copying being enabled.
+streamjack can now test your own Kafka consumer as a black box: start it, stop it at a set time, restart it, and
+report which records were lost, duplicated, or committed before they were handled. The agent-safety runner,
+scenarios, and report formats are unchanged.
 
-- Added a [black-box consumer CLI and quickstart](docs/test-your-consumer.md) for timed stop/restart
-  trials on disposable Kafka classic groups.
-- The consumer CLI explains record outcomes in plain language and saves app stdout and stderr to `app.log`.
-  The quickstart now includes jar-only instructions.
-- Added [same-trial loss-fuzzer parity](docs/loss-fuzzer.md#black-box-parity): the CLI's Kafka output counts
-  matched the fixture's app observations. In three out of three concurrent 7 s trials, `fail-slow` had no
-  observed destination despite a covering source commit.
-- Added an internal [consumer testkit](docs/consumer-testkit.md) shared by the polled DLQ fixture and loss fuzzer.
-- Added a [weekly status watch](docs/upstream.md#keeping-status-current) for upstream issues and pull requests.
+### Try it
 
-- Added a strict [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1)
-  and checks for lost records and early acknowledgements, tested with synthetic histories and no broker.
-- Added a [Spring Cloud Stream polled DLQ fixture](docs/scs-dlq-fixture.md) that records and replays delivery histories from disposable Kafka.
-- The [loss fuzzer](docs/loss-fuzzer.md) now saves and replays delivery histories and uses the shared missing-destination check.
+- **Test your own consumer:** download `streamjack-consumer-cli.jar` from this release (Java 21, Docker for a
+  disposable Kafka) and follow the [quickstart](docs/test-your-consumer.md). Each trial writes `summary.json`,
+  a delivery history, and the app's stdout and stderr to `app.log`, and the CLI explains each record outcome in
+  plain language.
+- **Count side effects, not just Kafka output:** point your app at a
+  [loopback-only simulated action](docs/test-your-consumer.md#count-simulated-http-actions) (for example
+  `POST /refund`). Each input reports **OK** (one call), **DUPLICATED ACTION**, **MISSING**, or **INCONCLUSIVE**.
+  Records can be matched by Kafka key or by a header such as a CloudEvent ID. A call received before its input
+  is sent is rejected and makes the trial inconclusive. The action log has its own versioned format,
+  `streamjack.dev/action-log/v1alpha1`.
+
+### Findings
+
+- [Kafka 4.4 share-group DLQ study](docs/share-dlq-study-results.md): all 24 trials matched predictions. In L1 and
+  L2e, archival was inferred; no DLQ row or same-group redelivery was observed within 90 seconds after repair. L2
+  produced headers without payload despite copying being enabled.
+- [Same-trial loss-fuzzer parity](docs/loss-fuzzer.md#black-box-parity): the CLI's Kafka output counts matched the
+  fixture's app observations. In three out of three concurrent 7 s trials, `fail-slow` had no observed destination
+  despite a covering source commit.
+- [Upstream reports](docs/upstream.md): new reports Spring for Apache Kafka #5090 and Spring Cloud Stream #3373
+  (with fix PR #3374). Now fixed in a release: Micronaut Kafka #1449 (our fix PR #1450, in 6.3.2) and Spring for
+  Apache Kafka #5012 (in 4.2.1).
+
+### Project
+
 - [ADR-0003](docs/adr/0003-kafka-consumer-failure-testing-first.md): streamjack tests whether Kafka consumers,
-  including AI agents, lose or process records more than once when things go wrong. The agent-safety runner,
-  scenarios, and report formats are unchanged.
-- [Upstream reports](docs/upstream.md): Spring for Apache Kafka #5090 and Spring Cloud Stream #3373 (with fix PR #3374).
+  including AI agents, lose or process records more than once when things go wrong.
+- A strict [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1) with
+  checks for lost records and early acknowledgements, tested with synthetic histories and no broker.
+- A [Spring Cloud Stream polled DLQ fixture](docs/scs-dlq-fixture.md) that records and replays delivery histories;
+  the [loss fuzzer](docs/loss-fuzzer.md) now saves and replays histories too. Both share an internal
+  [consumer testkit](docs/consumer-testkit.md).
+- A [weekly status watch](docs/upstream.md#keeping-status-current) for upstream issues and pull requests.
+- The share-group DLQ fixture now waits until a group's settings are visible before recording them. One local build
+  read them back as broker defaults right after setting them; all 24 published trials recorded the applied settings.
+- A [pre-registered study plan](docs/dapr-agents-study-plan.md) for Kafka-triggered Dapr Agents and DBOS
+  actions. No trials have run; there are no results yet.
+
+### Known limitations
+
+- The consumer CLI supports classic consumer groups only, one partition per topic, and one timed stop per trial.
+  A clean result covers only the tested stop and is not proof that the consumer cannot lose or repeat work.
+- The action counter counts accepted HTTP calls at a fake loopback service. It does not observe real side effects
+  or database writes and cannot establish exactly-once processing.
+- Not published to Maven Central; download the attached JARs or build from source.
 
 ## 0.4.0
 

@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.mostavassoli.streamjack</groupId>
     <artifactId>share-dlq-fixture</artifactId>
-    <version>0.5.0-SNAPSHOT</version>
+    <version>0.5.0</version>
     <name>streamjack Kafka share-group DLQ fixture</name>
     <description>Disposable Kafka 4.4 broker provisioning for the KIP-1191 study. Never published.</description>
 
