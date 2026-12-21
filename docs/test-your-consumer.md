@@ -192,6 +192,8 @@ can use 1–128 printable ASCII characters without spaces. The HTTP action path 
 segment, like `/refund` or `/email`. Requests that do not match the contract make the evidence incomplete.
 Call the tool only after reading its input. A request received before Streamjack starts sending that input
 is rejected with `409`, is not counted, and makes the trial inconclusive even if a later call succeeds.
+The boundary is when the counter's handler accepts the request, not proof that the app consumed the record:
+a call that enters after sending starts, or that was queued earlier but handled later, still counts.
 Use a fresh artifact folder: the counter will not overwrite `actions.jsonl`.
 
 Action mode still checks for a covering commit and observes the output/DLQ, but a Kafka destination append
