@@ -11,8 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # The forked-process crash tests (crash-fixture) add several minutes to verify.
-    timeout-minutes: 30
+    # The forked-process crash tests (crash-fixture) and the Kafka action-counter tests
+    # take the job to about 30 minutes; leave headroom so a slow runner is not cancelled.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
