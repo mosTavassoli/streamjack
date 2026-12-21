@@ -48,6 +48,7 @@ final class ShareDlqFixture {
     static final String MAX_BYTES = "max.message.bytes";
     private static final ConfigResource CLUSTER_DEFAULTS = new ConfigResource(ConfigResource.Type.BROKER, "");
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Duration CONFIG_VISIBLE_TIMEOUT = Duration.ofSeconds(15);
 
     enum Arm {
         C1a(false, false, 1_048_576),
@@ -174,6 +175,36 @@ final class ShareDlqFixture {
                 .map(e -> new AlterConfigOp(new ConfigEntry(e.getKey(), e.getValue()), AlterConfigOp.OpType.SET))
                 .toList();
         await(admin.incrementalAlterConfigs(Map.of(resource, ops)).all());
+        awaitVisible(admin, resource, values);
+    }
+
+    /**
+     * An accepted change can reach {@code describeConfigs} a moment later: one local build read a new share group's
+     * settings back as broker defaults right after setting them. Wait until every value is visible and not a default,
+     * so a snapshot never records settings the broker has not applied yet.
+     */
+    private static void awaitVisible(Admin admin, ConfigResource resource, Map<String, String> values)
+            throws Exception {
+        long deadline = System.nanoTime() + CONFIG_VISIBLE_TIMEOUT.toNanos();
+        while (true) {
+            Config config = await(admin.describeConfigs(List.of(resource)).values().get(resource));
+            Map<String, String> pending = new TreeMap<>();
+            values.forEach((key, expected) -> {
+                ConfigEntry entry = config.get(key);
+                if (entry == null || !expected.equals(entry.value())
+                        || entry.source() == ConfigEntry.ConfigSource.DEFAULT_CONFIG) {
+                    pending.put(key, entry == null ? "missing" : entry.value() + " (" + entry.source() + ")");
+                }
+            });
+            if (pending.isEmpty()) {
+                return;
+            }
+            if (System.nanoTime() - deadline >= 0) {
+                throw new IllegalStateException("Settings for " + resource + " not visible after "
+                        + CONFIG_VISIBLE_TIMEOUT.toSeconds() + " s: " + pending);
+            }
+            Thread.sleep(100);
+        }
     }
 
     private static Map<String, Setting> readSettings(Admin admin, ConfigResource resource, List<String> keys)
