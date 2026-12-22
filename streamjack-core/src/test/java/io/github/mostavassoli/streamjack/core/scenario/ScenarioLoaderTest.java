@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 class ScenarioLoaderTest {
 
-    private static final Path SCENARIOS = Path.of("..", "scenarios");
+    private static final Path SCENARIOS = Path.of("..", "agent", "scenarios");
 
     private final ScenarioLoader loader = new ScenarioLoader();
 

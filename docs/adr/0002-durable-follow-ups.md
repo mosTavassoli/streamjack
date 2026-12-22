@@ -2,8 +2,8 @@
 
 - **Status:** Accepted (opt-in; the default stays as in ADR-0001)
 - **Date:** 2026-11-30
-- **Evidence:** [crash-recovery plan](../follow-up-crash-plan.md) (registered in `0221b86` before any code) and
-  [results](../follow-up-crash-results.md)
+- **Evidence:** [crash-recovery plan](../../studies/follow-up-crash/follow-up-crash-plan.md) (registered in `0221b86` before any code) and
+  [results](../../studies/follow-up-crash/follow-up-crash-results.md)
 
 ## Context
 

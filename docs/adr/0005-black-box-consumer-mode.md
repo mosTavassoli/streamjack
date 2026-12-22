@@ -131,7 +131,7 @@ Implementation order:
 5. Quickstart: runnable bundled example, exact build and launch commands, expected output and exit
    codes. Explain that the runner's assignment timeout is its wait budget; the group's session timeout
    determines when Kafka can evict a dead member.
-6. Done: [loss-fuzzer parity](../loss-fuzzer.md#black-box-parity) compares same-trial output counts at 7 s; retry-offset analysis stays in the instrumented fixture.
+6. Done: [loss-fuzzer parity](../../studies/loss-fuzzer/README.md#black-box-parity) compares same-trial output counts at 7 s; retry-offset analysis stays in the instrumented fixture.
 
 ## How to verify it
 

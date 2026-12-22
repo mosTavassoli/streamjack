@@ -25,8 +25,8 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Build the watch
-        run: mvn -B -ntp -pl upstream-watch -am package -DskipTests
+        run: mvn -B -ntp -Pall -pl :upstream-watch -am package -DskipTests
       - name: Check upstream status
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: java -jar upstream-watch/target/upstream-watch-all.jar --write
+        run: java -jar tools/upstream-watch/target/upstream-watch-all.jar --write

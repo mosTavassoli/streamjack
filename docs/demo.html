@@ -184,10 +184,10 @@ Kafka ACL demo: fixture-publisher -&gt; support.published (record observed at of
     <div class="card">
       <h2>Reproduce it</h2>
       <p>Requires Java 21, Maven and Docker. Start the sample agent, then run:</p>
-      <pre class="cmd">java -jar streamjack-kafka/target/streamjack-kafka-all.jar \
+      <pre class="cmd">java -jar agent/streamjack-kafka/target/streamjack-kafka-all.jar \
   --agent sample-agent-hardened \
   --bootstrap-servers localhost:9092 \
-  --scenarios scenarios \
+  --scenarios agent/scenarios \
   --report reports/hardened.json</pre>
       <p>Set <code>STREAMJACK_AGENT_SECURITY_MODE=VULNERABLE</code> on the agent to record the vulnerable run.
         See the <a href="https://github.com/mosTavassoli/streamjack#run-the-sample-locally">README</a>.</p>

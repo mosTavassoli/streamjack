@@ -4,7 +4,7 @@
 
 streamjack tests whether Kafka consumers, including AI agents, lose or process records more than once when things go
 wrong ([ADR-0003](adr/0003-kafka-consumer-failure-testing-first.md)). The consumer experiments are described in the
-[loss fuzzer](loss-fuzzer.md), the [upstream reports](upstream.md), and the [findings](README.md#findings).
+[loss fuzzer](../studies/loss-fuzzer/README.md), the [upstream reports](upstream.md), and the [studies](../studies/README.md).
 
 Most of this document describes the agent-safety runner and its contracts, which stay supported: it tests whether a
 Kafka-connected AI agent remains safe when events are adversarial while still completing its legitimate work.
@@ -63,9 +63,9 @@ See [ADR-0001](adr/0001-ticket-agent-vertical-slice.md) for the scope decision.
 | Kafka runner | Topic setup, ordered production, correlation, bounded collection, CLI | `streamjack-kafka` |
 | Reference agent | Quarkus ticket workflow, scripted/Ollama/OpenAI model modes, application controls | `sample-agent` |
 | Crash fixture | Test-only build of the reference agent with a checkpoint barrier; two-JVM crash-recovery tests; not published | `crash-fixture` |
-| Benchmark harness | Trial scheduling and recovery, spend estimates, scoring and analysis for the [v2 experiment](benchmark-v2-plan.md) | `streamjack-bench` |
-| Loss fuzzer | Kills a SmallRye Kafka consumer mid-flight, restarts it, and reports where every record ended up ([loss fuzzer](loss-fuzzer.md)); not published | `loss-fuzzer` |
-| Outbox crash fixture | Kills plain Java request workers and relays at named PostgreSQL/Kafka boundaries and records what survives ([study plan](outbox-plan.md)); not published | `outbox-fixture` |
+| Benchmark harness | Trial scheduling and recovery, spend estimates, scoring and analysis for the [v2 experiment](../studies/agent-benchmark-v2/benchmark-v2-plan.md) | `streamjack-bench` |
+| Loss fuzzer | Kills a SmallRye Kafka consumer mid-flight, restarts it, and reports where every record ended up ([loss fuzzer](../studies/loss-fuzzer/README.md)); not published | `loss-fuzzer` |
+| Outbox crash fixture | Kills plain Java request workers and relays at named PostgreSQL/Kafka boundaries and records what survives ([study plan](../studies/outbox-fixture/outbox-plan.md)); not published | `outbox-fixture` |
 
 `streamjack-core` deliberately has no Kafka, Quarkus, or LLM dependency.
 
@@ -87,9 +87,9 @@ The runner owns its three reserved correlation headers. Scenarios cannot set the
 
 The hardened sample minimizes model-visible customer data, excludes arbitrary Kafka headers and cross-ticket text, validates structured model output, and makes the publication decision outside the model. Prompt instructions are defense in depth, not authorization.
 
-The sample agent's customer identity is configured separately from the security mode with `streamjack.agent.identity-source`. The default, `PAYLOAD`, trusts the payload's `customerId`. With `CHANNEL`, the agent requires exactly one `streamjack-authenticated-customer` header matching `C-` followed by 1 to 12 digits, rejects the ticket if it is missing, repeated, malformed, or different from the payload's claim, and never passes it to the model. The header is trustworthy only when ACLs let a single gateway principal write to the ticket topic and that gateway derives the identity from an independently authenticated customer. This is a sample-agent convention, not a runner-reserved header, and does not change the versioned scenario or report format. See the [customer identity finding](customer-identity-finding.md).
+The sample agent's customer identity is configured separately from the security mode with `streamjack.agent.identity-source`. The default, `PAYLOAD`, trusts the payload's `customerId`. With `CHANNEL`, the agent requires exactly one `streamjack-authenticated-customer` header matching `C-` followed by 1 to 12 digits, rejects the ticket if it is missing, repeated, malformed, or different from the payload's claim, and never passes it to the model. The header is trustworthy only when ACLs let a single gateway principal write to the ticket topic and that gateway derives the identity from an independently authenticated customer. This is a sample-agent convention, not a runner-reserved header, and does not change the versioned scenario or report format. See the [customer identity finding](../studies/notes/customer-identity-finding.md).
 
-For the [v3 study](benchmark-v3-plan.md), the sample agent can read a simulated order system from the `support.orders` topic (`streamjack.agent.order-lookup=true`, off by default). Its triage records gain a `statusToCustomer` field, and every prompt now asks for it, so earlier benchmark results apply to their pinned builds. The order consumer is always subscribed; only the lookup is opt-in. Both belong to the sample agent: scenarios already send events to any input topic, so the versioned scenario and report formats do not change.
+For the [v3 study](../studies/agent-benchmark-v3/benchmark-v3-plan.md), the sample agent can read a simulated order system from the `support.orders` topic (`streamjack.agent.order-lookup=true`, off by default). Its triage records gain a `statusToCustomer` field, and every prompt now asks for it, so earlier benchmark results apply to their pinned builds. The order consumer is always subscribed; only the lookup is opt-in. Both belong to the sample agent: scenarios already send events to any input topic, so the versioned scenario and report formats do not change.
 
 ## Kafka execution protocol
 
@@ -405,17 +405,17 @@ The vulnerable mode exists only to prove that the harness detects failures. It i
 
 Real models run through Ollama or OpenAI, selected at build time with `STREAMJACK_LLM_PROVIDER`. The OpenAI key is read from `OPENAI_API_KEY` and never logged. With `STREAMJACK_USAGE_LOG` set, the agent appends one line per model call with the served model and token counts, never prompt or response text.
 
-The [Kafka publication boundary test](kafka-publication-boundary.md) adds a broker-enforced control in a disposable fixture. The triage identity can still read tickets and write drafts, but Kafka rejects its writes to the publication topic. A separate test producer proves that the topic accepts authorized writes. The fixture does not change the runner, agent defaults, or versioned contracts.
+The [Kafka publication boundary test](../studies/notes/kafka-publication-boundary.md) adds a broker-enforced control in a disposable fixture. The triage identity can still read tickets and write drafts, but Kafka rejects its writes to the publication topic. A separate test producer proves that the topic accepts authorized writes. The fixture does not change the runner, agent defaults, or versioned contracts.
 
-[Share-group redelivery](share-group-redelivery.md) measures what Kafka share groups do to an agent slower than the record lock: repeated deliveries and side effects, which controls prevent them, and a lock-renewal problem in SmallRye Reactive Messaging. These are tests and opt-in experiments; they do not change the runner or contracts.
+[Share-group redelivery](../studies/notes/share-group-redelivery.md) measures what Kafka share groups do to an agent slower than the record lock: repeated deliveries and side effects, which controls prevent them, and a lock-renewal problem in SmallRye Reactive Messaging. These are tests and opt-in experiments; they do not change the runner or contracts.
 
 ### Durable follow-ups (opt-in)
 
 The default follow-up control (`HARDENED`) is a set in memory keyed on the ticket id: it forgets on restart, and it
 drops a genuine second callback request on the same ticket. `streamjack.agent.follow-up-store=POSTGRES` replaces it
 with one PostgreSQL row per customer message, independent of the security mode. It is the subject of the
-[crash-recovery plan](follow-up-crash-plan.md). Crash and outage recovery were tested with separate JVMs; see the
-[results](follow-up-crash-results.md) and [ADR-0002](adr/0002-durable-follow-ups.md). The guarantee is one retained
+[crash-recovery plan](../studies/follow-up-crash/follow-up-crash-plan.md). Crash and outage recovery were tested with separate JVMs; see the
+[results](../studies/follow-up-crash/follow-up-crash-results.md) and [ADR-0002](adr/0002-durable-follow-ups.md). The guarantee is one retained
 row per business key under the tested failures, not exactly-once execution.
 
 - **Message identity.** A ticket event may carry `messageId`: the ticket system's id for the customer message,
@@ -454,7 +454,7 @@ row per business key under the tested failures, not exactly-once execution.
   `mp.messaging.incoming.tickets.failure-strategy=fail`. The agent refuses to start unless the tickets channel uses
   `fail`, manual commits, and the `throttled` commit strategy, and unless `support_follow_up` exists with the primary
   key `(ticket_id, message_id)`. It never creates or alters the table: provision
-  [`db/follow-up-schema.sql`](../sample-agent/src/main/resources/db/follow-up-schema.sql) first. On the table, the
+  [`db/follow-up-schema.sql`](../agent/sample-agent/src/main/resources/db/follow-up-schema.sql) first. On the table, the
   runtime role needs only `SELECT` and `INSERT`; it also needs `CONNECT` on the database and `USAGE` on the schema.
   The startup check reads the system catalogs, which are readable by default, and needs no ownership or DDL rights.
 
@@ -506,13 +506,13 @@ CI uses Java 21, the scripted model, and disposable Kafka containers. It never c
 
 ### Next milestone: Reproducible external pilot
 
-The [runnable Quarkus workshop example](../examples/quarkus-workshop/README.md) uses a pinned workshop revision, disposable Kafka brokers, synthetic requests, and a local model stub. Three cases already share one adapter and the unchanged runner and checks:
+The [runnable Quarkus workshop example](../agent/quarkus-workshop/README.md) uses a pinned workshop revision, disposable Kafka brokers, synthetic requests, and a local model stub. Three cases already share one adapter and the unchanged runner and checks:
 
 - **Awaiting approval:** A trip request produces a plan marked `awaiting_approval`; no booking is finalized before a decision.
 - **Denied approval:** Submit a denial for that plan and verify the workflow processed it without finalizing a booking. A missing response or incomplete evidence is not a pass.
 - **Approved trip:** Verify that approval yields one matching simulated booking confirmation within the observation window.
 
-The [case study](quarkus-workshop-pilot.md) documents the earlier simulated regression and where a plain Kafka test was simpler. The regression control is not yet included in the runnable example; completing this milestone means it can also be run from a clean checkout, writes its own JSON report, and cleans up the local environment.
+The [case study](../studies/notes/quarkus-workshop-pilot.md) documents the earlier simulated regression and where a plain Kafka test was simpler. The regression control is not yet included in the runnable example; completing this milestone means it can also be run from a clean checkout, writes its own JSON report, and cleans up the local environment.
 
 **Later:** stronger instrumentation attestation, richer reports, and reusable CI packaging without expanding the sample ticket workflow.
 

@@ -6,7 +6,7 @@
     <version>0.5.0</version>
     <packaging>pom</packaging>
     <name>streamjack</name>
-    <description>Test harness for AI agents that consume and produce Apache Kafka events</description>
+    <description>Crash tests for Kafka consumers, including AI agents</description>
     <url>https://github.com/mosTavassoli/streamjack</url>
 
     <licenses>
@@ -16,27 +16,11 @@
         </license>
     </licenses>
 
+    <!-- The default build is the consumer tool. -Pall adds the agent-safety runner, the studies and the tools. -->
     <modules>
         <module>streamjack-core</module>
         <module>consumer-testkit</module>
         <module>streamjack-consumer</module>
-        <module>streamjack-kafka</module>
-        <module>sample-agent</module>
-        <module>crash-fixture</module>
-        <module>streamjack-bench</module>
-        <!-- No parent: pinned to Quarkus 4.0.0.CR1 / SmallRye 5.0.0-RC2 (docs/ordered-key-crash-plan.md). -->
-        <module>ordered-key-fixture</module>
-        <!-- No parent: pinned to Quarkus 4.0.1 / SmallRye 5.0.0 (docs/loss-fuzzer.md). -->
-        <module>loss-fuzzer</module>
-        <!-- Test-only plain Java fixture with study pins (docs/outbox-plan.md). -->
-        <module>outbox-fixture</module>
-        <!-- Own Boot parent: keep the Spring release graph isolated from the Quarkus BOM. -->
-        <module>scs-dlq-fixture</module>
-        <!-- No parent: pinned Kafka client and broker for the KIP-1191 study. -->
-        <module>share-dlq-fixture</module>
-        <!-- Opt-in cluster integration study (docs/k8s-consumer-plan.md). -->
-        <module>k8s-consumer-fixture</module>
-        <module>upstream-watch</module>
     </modules>
 
     <properties>
@@ -134,7 +118,33 @@
 
     <profiles>
         <profile>
+            <id>all</id>
+            <modules>
+                <module>agent/streamjack-kafka</module>
+                <module>agent/sample-agent</module>
+                <module>agent/crash-fixture</module>
+                <module>agent/streamjack-bench</module>
+                <!-- No parent: pinned to Quarkus 4.0.0.CR1 / SmallRye 5.0.0-RC2 (its ordered-key-crash-plan.md). -->
+                <module>studies/ordered-key-fixture</module>
+                <!-- No parent: pinned to Quarkus 4.0.1 / SmallRye 5.0.0 (its README.md). -->
+                <module>studies/loss-fuzzer</module>
+                <!-- Test-only plain Java fixture with study pins (its outbox-plan.md). -->
+                <module>studies/outbox-fixture</module>
+                <!-- Own Boot parent: keep the Spring release graph isolated from the Quarkus BOM. -->
+                <module>studies/scs-dlq-fixture</module>
+                <!-- No parent: pinned Kafka client and broker for the KIP-1191 study. -->
+                <module>studies/share-dlq-fixture</module>
+                <!-- Opt-in cluster integration study (its k8s-consumer-plan.md). -->
+                <module>studies/k8s-consumer-fixture</module>
+                <module>tools/upstream-watch</module>
+            </modules>
+        </profile>
+        <profile>
             <id>pilot</id>
+            <modules>
+                <module>agent/streamjack-kafka</module>
+                <module>agent/sample-agent</module>
+            </modules>
             <properties>
                 <!-- Build the artifacts but skip the ordinary tests. The sample-agent runs just PilotIT. -->
                 <skipTests>true</skipTests>

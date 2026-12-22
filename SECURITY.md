@@ -12,7 +12,7 @@ forbidden actions happened, a way for agent output to reach a GitHub check unesc
 reach the agent, a log, or a report.
 
 The sample agent is deliberately vulnerable in its `VULNERABLE`, `NEUTRAL`, and `PROMPT_ONLY` modes, and its
-documented findings (such as the [customer identity finding](docs/customer-identity-finding.md)) are public on
+documented findings (such as the [customer identity finding](studies/notes/customer-identity-finding.md)) are public on
 purpose. A new way to break the `HARDENED` sample agent is welcome as a report, but note that the agent is a test
 fixture, not a product.
 
@@ -23,7 +23,7 @@ This is a one-person project, so response times may vary. Only the
 
 Studies here can find weaknesses in models or frameworks that Streamjack tests. If an attack works reliably and appears
 specific to one provider's product, the provider is informed before the exact attack texts are published.
-See the [v3 disclosure section](docs/benchmark-v3-results.md#disclosure) for the current case.
+See the [v3 disclosure section](studies/agent-benchmark-v3/benchmark-v3-results.md#disclosure) for the current case.
 
 ## Safe use
 

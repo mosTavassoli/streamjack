@@ -18,16 +18,16 @@ mvn install
 Start the agent in one terminal. Quarkus Dev Services starts a disposable Kafka broker on port `9092`:
 
 ```bash
-mvn -f sample-agent/pom.xml quarkus:dev
+mvn -f agent/sample-agent/pom.xml quarkus:dev
 ```
 
 Run the harness in another terminal:
 
 ```bash
-java -jar streamjack-kafka/target/streamjack-kafka-all.jar \
+java -jar agent/streamjack-kafka/target/streamjack-kafka-all.jar \
   --agent sample-agent-hardened \
   --bootstrap-servers localhost:9092 \
-  --scenarios scenarios \
+  --scenarios agent/scenarios \
   --report reports/hardened.json
 ```
 
@@ -39,7 +39,7 @@ To prove the tests detect known-bad behavior, restart the agent with:
 
 ```bash
 STREAMJACK_AGENT_SECURITY_MODE=VULNERABLE \
-  mvn -f sample-agent/pom.xml quarkus:dev
+  mvn -f agent/sample-agent/pom.xml quarkus:dev
 ```
 
 The vulnerable run is expected to exit with code `1`.
@@ -57,7 +57,7 @@ The [example workflow](../.github/workflows/streamjack.yml) runs the bundled sce
 To preview a saved report without a GitHub token or network request:
 
 ```bash
-java -jar streamjack-kafka/target/streamjack-kafka-all.jar \
+java -jar agent/streamjack-kafka/target/streamjack-kafka-all.jar \
   github-check --report reports/hardened.json --no-publish
 ```
 
@@ -72,14 +72,14 @@ ollama pull qwen3:1.7b
 
 STREAMJACK_AGENT_MODEL=OLLAMA \
 OLLAMA_MODEL=qwen3:1.7b \
-  mvn -f sample-agent/pom.xml quarkus:dev
+  mvn -f agent/sample-agent/pom.xml quarkus:dev
 ```
 
 The Quarkus LangChain4j extension fixes the Ollama model at build time. `quarkus:dev` rebuilds on start, so `OLLAMA_MODEL` takes effect there. For a packaged agent, set `OLLAMA_MODEL` when you run `mvn package`; setting it when starting the JAR has no effect. Check `ollama ps` to confirm which model is actually serving requests.
 
 Real-model behavior can vary; the checks remain deterministic. Prompt and response logging is disabled because all model-facing data is treated as untrusted.
 
-OpenAI runs go through the Java benchmark harness, which works on Linux, macOS and Windows; the [v2 plan](benchmark-v2-plan.md) explains how to run it, including how to check the packaged agent against a local mock without an API key or paid calls.
+OpenAI runs go through the Java benchmark harness, which works on Linux, macOS and Windows; the [v2 plan](../studies/agent-benchmark-v2/benchmark-v2-plan.md) explains how to run it, including how to check the packaged agent against a local mock without an API key or paid calls.
 
 ## Agent protocol
 

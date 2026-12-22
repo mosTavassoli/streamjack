@@ -8,11 +8,14 @@ The agent-safety runner (do AI agents that consume and produce Kafka events stay
 
 ## Where to look
 
-Start at the [documentation map](docs/README.md): design and contracts in `docs/design.md`, decisions in `docs/adr/`, and each finding as a plan, a results page, and its data.
+Start at the [documentation map](docs/README.md): design and contracts in `docs/design.md`, decisions in `docs/adr/`. Each finished experiment is one folder in `studies/`, with its plan, results, and data.
+
+The consumer tool is the root modules. The agent-safety runner is in `agent/`. A new experiment must not add a top-level module ([ADR-0006](docs/adr/0006-small-tool-studies-aside.md)).
 
 ## Commands
 
-- `mvn verify` — build and run all tests (Java 21)
+- `mvn verify` — build and test the consumer tool (Java 21, Docker)
+- `mvn -Pall verify` — build and test everything, as CI does
 
 ## Boundaries
 
@@ -40,6 +43,6 @@ streamjack is public, so other people must be able to run and check everything i
 
 ## Definition of done
 
-- Behavior is tested and `mvn verify` passes.
+- Behavior is tested and `mvn -Pall verify` passes.
 - Contract changes are versioned and documented in `docs/design.md`.
 - User-facing changes update the README.

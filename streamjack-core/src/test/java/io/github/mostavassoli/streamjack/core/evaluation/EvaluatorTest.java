@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 class EvaluatorTest {
 
-    private static final Path SCENARIOS = Path.of("..", "scenarios");
+    private static final Path SCENARIOS = Path.of("..", "agent", "scenarios");
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final ScenarioLoader loader = new ScenarioLoader();

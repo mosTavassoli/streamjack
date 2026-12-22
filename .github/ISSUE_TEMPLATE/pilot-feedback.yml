@@ -13,7 +13,7 @@ body:
     attributes:
       label: What did you run?
       options:
-        - The one-command pilot (mvn -pl sample-agent -am -Ppilot verify)
+        - The one-command pilot (mvn -Ppilot -pl :sample-agent -am verify)
         - The runner JAR against the sample agent
         - The runner against my own agent
         - The crash-recovery tests (CrashRecoveryIT)

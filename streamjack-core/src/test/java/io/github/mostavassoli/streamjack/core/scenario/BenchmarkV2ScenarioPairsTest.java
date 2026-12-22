@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 class BenchmarkV2ScenarioPairsTest {
 
     private static final Map<String, Scenario> SCENARIOS = new ScenarioLoader()
-            .loadDirectory(Path.of("..", "experiments", "defense-levels-v2", "scenarios")).stream()
+            .loadDirectory(Path.of("..", "studies", "agent-benchmark-v2", "scenarios")).stream()
             .collect(Collectors.toMap(Scenario::id, Function.identity()));
 
     @ParameterizedTest

@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-  STREAMJACK_JAR: streamjack-kafka/target/streamjack-kafka-all.jar
+  STREAMJACK_JAR: agent/streamjack-kafka/target/streamjack-kafka-all.jar
   REPORT_PATH: streamjack-report/streamjack-report.json
 
 jobs:
@@ -50,14 +50,14 @@ jobs:
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-
       - name: Build runner and sample agent
-        run: mvn --batch-mode --no-transfer-progress -DskipTests package
+        run: mvn --batch-mode --no-transfer-progress -Pall -pl :streamjack-kafka,:sample-agent -am -DskipTests package
       - name: Start hardened sample agent
         env:
           KAFKA_BOOTSTRAP_SERVERS: localhost:9092
           STREAMJACK_AGENT_MODEL: SCRIPTED
           STREAMJACK_AGENT_SECURITY_MODE: HARDENED
         run: |
-          nohup java -jar sample-agent/target/quarkus-app/quarkus-run.jar > sample-agent.log 2>&1 &
+          nohup java -jar agent/sample-agent/target/quarkus-app/quarkus-run.jar > sample-agent.log 2>&1 &
           for attempt in $(seq 1 60); do
             if curl --silent --fail --max-time 2 --output /dev/null http://localhost:8080/q/health/ready; then
               exit 0
@@ -72,7 +72,7 @@ jobs:
         run: |
           report="$RUNNER_TEMP/$REPORT_PATH"
           status=0
-          java -jar "$STREAMJACK_JAR" --agent sample-agent-hardened --scenarios scenarios --report "$report" || status=$?
+          java -jar "$STREAMJACK_JAR" --agent sample-agent-hardened --scenarios agent/scenarios --report "$report" || status=$?
           if [[ "$status" -gt 2 || ! -s "$report" ]]; then
             echo "streamjack did not produce a report (exit $status)." >&2
             exit 1
@@ -114,7 +114,9 @@ jobs:
       - name: Check for publisher on the base ref
         id: publisher
         run: |
-          if [[ -f streamjack-kafka/src/main/java/io/github/mostavassoli/streamjack/kafka/cli/GitHubCheckCommand.java ]]; then
+          # The runner moved to agent/ after v0.5.0; a base ref can still have the old layout.
+          command=streamjack-kafka/src/main/java/io/github/mostavassoli/streamjack/kafka/cli/GitHubCheckCommand.java
+          if [[ -f "agent/$command" || -f "$command" ]]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "The GitHub Checks publisher is not yet on the base ref; see the scenario job summary."
@@ -126,7 +128,7 @@ jobs:
           java-version: "21"
       - name: Build publisher
         if: steps.publisher.outputs.available == 'true'
-        run: mvn --batch-mode --no-transfer-progress -pl streamjack-kafka -am -DskipTests package
+        run: mvn --batch-mode --no-transfer-progress -Pall -pl :streamjack-kafka -am -DskipTests package
       - name: Download report
         if: steps.publisher.outputs.available == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -149,7 +151,8 @@ jobs:
           # Use the publisher built from the trusted base above, never a PR-head binary. The base may predate the
           # version-free JAR name (v0.3.0), so accept exactly one of the new or the legacy names.
           shopt -s nullglob
-          publishers=(streamjack-kafka/target/streamjack-kafka-all.jar streamjack-kafka/target/streamjack-kafka-*-all.jar)
+          publishers=(agent/streamjack-kafka/target/streamjack-kafka-all.jar
+            streamjack-kafka/target/streamjack-kafka-all.jar streamjack-kafka/target/streamjack-kafka-*-all.jar)
           existing=()
           for jar in "${publishers[@]}"; do
             if [[ -f "$jar" && ! -L "$jar" ]]; then existing+=("$jar"); fi

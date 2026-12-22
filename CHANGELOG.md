@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Tidier repository ([ADR-0006](docs/adr/0006-small-tool-studies-aside.md)):** the consumer tool stays at the root, the
+  agent-safety runner moved to `agent/`, and each experiment moved to `studies/` with its plan, results, and data.
+  `mvn verify` now builds only the consumer tool; use `mvn -Pall verify` for everything. No behavior, contract, or
+  artifact name changed.
+
 ## 0.5.0
 
 streamjack can now test your own Kafka consumer as a black box: start it, stop it at a set time, restart it, and
@@ -23,10 +28,10 @@ scenarios, and report formats are unchanged.
 
 ### Findings
 
-- [Kafka 4.4 share-group DLQ study](docs/share-dlq-study-results.md): all 24 trials matched predictions. In L1 and
+- [Kafka 4.4 share-group DLQ study](studies/share-dlq-fixture/share-dlq-study-results.md): all 24 trials matched predictions. In L1 and
   L2e, archival was inferred; no DLQ row or same-group redelivery was observed within 90 seconds after repair. L2
   produced headers without payload despite copying being enabled.
-- [Same-trial loss-fuzzer parity](docs/loss-fuzzer.md#black-box-parity): the CLI's Kafka output counts matched the
+- [Same-trial loss-fuzzer parity](studies/loss-fuzzer/README.md#black-box-parity): the CLI's Kafka output counts matched the
   fixture's app observations. In three out of three concurrent 7 s trials, `fail-slow` had no observed destination
   despite a covering source commit.
 - [Upstream reports](docs/upstream.md): new reports Spring for Apache Kafka #5090 and Spring Cloud Stream #3373
@@ -39,13 +44,13 @@ scenarios, and report formats are unchanged.
   including AI agents, lose or process records more than once when things go wrong.
 - A strict [delivery history contract](docs/design.md#delivery-history-contract-streamjackdevhistoryv1alpha1) with
   checks for lost records and early acknowledgements, tested with synthetic histories and no broker.
-- A [Spring Cloud Stream polled DLQ fixture](docs/scs-dlq-fixture.md) that records and replays delivery histories;
-  the [loss fuzzer](docs/loss-fuzzer.md) now saves and replays histories too. Both share an internal
-  [consumer testkit](docs/consumer-testkit.md).
+- A [Spring Cloud Stream polled DLQ fixture](studies/scs-dlq-fixture/README.md) that records and replays delivery histories;
+  the [loss fuzzer](studies/loss-fuzzer/README.md) now saves and replays histories too. Both share an internal
+  [consumer testkit](consumer-testkit/README.md).
 - A [weekly status watch](docs/upstream.md#keeping-status-current) for upstream issues and pull requests.
 - The share-group DLQ fixture now waits until a group's settings are visible before recording them. One local build
   read them back as broker defaults right after setting them; all 24 published trials recorded the applied settings.
-- A [pre-registered study plan](docs/dapr-agents-study-plan.md) for Kafka-triggered Dapr Agents and DBOS
+- A [pre-registered study plan](studies/notes/dapr-agents-study-plan.md) for Kafka-triggered Dapr Agents and DBOS
   actions. No trials have run; there are no results yet.
 
 ### Known limitations
@@ -68,18 +73,18 @@ runner, scenarios, and report formats are unchanged.
   same groups, and writes per-record evidence (expected and observed destination, attempts, offsets, dead-letter
   topic, logs). The sequential control processes all four records; the concurrent case loses `fail-slow`
   (smallrye-reactive-messaging#3655). Set `-Dsmallrye-reactive-messaging.version` to check a SmallRye build, such
-  as a proposed fix. See [the loss fuzzer](docs/loss-fuzzer.md).
+  as a proposed fix. See [the loss fuzzer](studies/loss-fuzzer/README.md).
 
 ### Findings
 
 - [Upstream reports](docs/upstream.md): how reports are made and fixes verified, with SmallRye #3655 (fix proposed and
   verified before/after), Spring for Apache Kafka #5012 (fix proposed and verified), and SmallRye #3636 (confirmed by
   a maintainer).
-- [Ordered-by-key processing across a crash](docs/ordered-key-crash-results.md): 40 of 40 attempts on Windows and
+- [Ordered-by-key processing across a crash](studies/ordered-key-fixture/ordered-key-crash-results.md): 40 of 40 attempts on Windows and
   Linux confirmed documented SmallRye behavior; no new bug.
-- [One row, wrong decision](docs/stale-decision.md): after share-group redelivery, a "no duplicates" check passed
+- [One row, wrong decision](studies/notes/stale-decision.md): after share-group redelivery, a "no duplicates" check passed
   while upsert and insert-if-absent each kept the stale decision in one write order.
-- [v3 disclosure decision](docs/benchmark-v3-results.md#disclosure): the exact tested inputs stay private.
+- [v3 disclosure decision](studies/agent-benchmark-v3/benchmark-v3-results.md#disclosure): the exact tested inputs stay private.
 
 ### Project
 
@@ -121,7 +126,7 @@ The first tagged release. Earlier work was unreleased; this entry summarizes wha
   and OpenAI opt-in.
 - Opt-in customer identity from a trusted gateway header (`streamjack.agent.identity-source=CHANNEL`).
 - Opt-in durable follow-ups (`STREAMJACK_FOLLOW_UP_STORE=POSTGRES`): at most one retained PostgreSQL row per
-  `(ticketId, messageId)` for a requested callback, crash-tested with two JVMs. See [the results](docs/follow-up-crash-results.md) and
+  `(ticketId, messageId)` for a requested callback, crash-tested with two JVMs. See [the results](studies/follow-up-crash/follow-up-crash-results.md) and
   [ADR-0002](docs/adr/0002-durable-follow-ups.md).
 
 ### Findings published with this release
