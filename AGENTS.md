@@ -46,4 +46,8 @@ streamjack is public, so other people must be able to run and check everything i
 - Behavior is tested and `mvn -Pall verify` passes.
 - Contract changes are versioned and documented in `docs/design.md`.
 - User-facing changes update the README.
-- Every pull request has an OpenSpec change that says what was done and why. Follow [`openspec/README.md`](openspec/README.md).
+- Every pull request has an OpenSpec change that says what was done and why.
+
+## Order of work
+
+Always: OpenSpec, apply it, read the code, review, then the pull request. Do not write code before the maintainer approves the OpenSpec change, and do not push or open a pull request before the reviews are done. Reviewers and details are in [`openspec/README.md`](openspec/README.md).
