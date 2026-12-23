@@ -2,7 +2,6 @@ package io.github.mostavassoli.streamjack.consumer;
 
 import java.io.IOException;
 import java.io.PrintStream;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +28,11 @@ import org.apache.kafka.common.errors.GroupIdNotFoundException;
 final class DisposableKafka implements ConsumerTestCli.Kafka {
     static final String IMAGE = "apache/kafka:4.2.1";
     static final String NAME_PREFIX = "streamjack-kafka-";
-    private static final Pattern LOOPBACK = Pattern.compile("(localhost|127\\.0\\.0\\.1):([0-9]{1,5})");
+    /** Not "localhost": the app could resolve it to IPv6 and reach a different broker than the runner does. */
+    private static final String HOST = "127.0.0.1";
+    private static final Pattern BOOTSTRAP = Pattern.compile("127\\.0\\.0\\.1:([0-9]{1,5})");
+    /** Older engines let machines on the local network reach ports published on loopback. */
+    private static final int MIN_DOCKER = 28;
     private static final Duration COMMAND = Duration.ofSeconds(60);
     private static final Duration PULL = Duration.ofMinutes(10);
     private static final Duration READY = Duration.ofSeconds(90);
@@ -59,6 +62,7 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
             throws InterruptedException, TrialPreflight.Rejected {
         var address = Address.parse(config.bootstrap());
         requireFreePort(address);
+        requireDocker();
         requireImage(out);
         var kafka = new DisposableKafka(address, err);
         Runtime.getRuntime().addShutdownHook(kafka.shutdown);
@@ -83,35 +87,44 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
 
     @Override
     public String description() {
-        return "disposable " + IMAGE + " on " + address.host() + ":" + address.port();
+        return "disposable " + IMAGE + " on " + HOST + ":" + address.port();
     }
 
-    /** A listener on any address behind the name may be the broker the app would reach, so all must be free. */
     static void requireFreePort(Address address) throws TrialPreflight.Rejected {
-        final InetAddress[] candidates;
-        try {
-            candidates = InetAddress.getAllByName(address.host());
-        } catch (IOException unresolved) {
-            throw new TrialPreflight.Rejected("Could not resolve " + address.host(), unresolved);
+        try (var socket = new Socket()) {
+            socket.connect(new InetSocketAddress(HOST, address.port()), 1000);
+        } catch (IOException nothingListening) {
+            return;
         }
-        for (var candidate : candidates) {
-            try (var socket = new Socket()) {
-                socket.connect(new InetSocketAddress(candidate, address.port()), 1000);
-            } catch (IOException nothingListening) {
-                continue;
-            }
-            throw new TrialPreflight.Rejected("Port " + address.port() + " is already in use. Stop what is using it, or "
-                    + "change the port in spec.bootstrap and in your app's settings");
+        throw new TrialPreflight.Rejected("Port " + address.port() + " is already in use. Stop what is using it, or "
+                + "change the port in spec.bootstrap and in your app's settings");
+    }
+
+    private static void requireDocker() throws InterruptedException, TrialPreflight.Rejected {
+        var server = docker(COMMAND, "version", "--format", "{{.Server.Version}}");
+        if (server.exit() != 0) {
+            throw new TrialPreflight.Rejected("--disposable-kafka needs a running Docker: " + server.output());
         }
+        requireSupported(server.output());
+    }
+
+    static void requireSupported(String version) throws TrialPreflight.Rejected {
+        // Docker can print warnings before the version.
+        var major = Pattern.compile("^([0-9]{1,4})\\.[0-9].*$").matcher(lastLine(version));
+        if (!major.matches() || Integer.parseInt(major.group(1)) < MIN_DOCKER) {
+            throw new TrialPreflight.Rejected("--disposable-kafka needs Docker Engine " + MIN_DOCKER + ".0 or later, found: "
+                    + version + ". Older versions can expose the broker to your local network. Update Docker, or use your "
+                    + "own Kafka without this flag");
+        }
+    }
+
+    private static String lastLine(String text) {
+        return text.lines().reduce("", (previous, line) -> line).strip();
     }
 
     private static void requireImage(PrintStream out) throws InterruptedException, TrialPreflight.Rejected {
         if (docker(COMMAND, "image", "inspect", "--format", "{{.Id}}", IMAGE).exit() == 0) {
             return;
-        }
-        var server = docker(COMMAND, "version", "--format", "{{.Server.Version}}");
-        if (server.exit() != 0) {
-            throw new TrialPreflight.Rejected("--disposable-kafka needs a running Docker: " + server.output());
         }
         out.println("Downloading " + IMAGE + " (first run only)");
         var pull = docker(PULL, "pull", "--quiet", IMAGE);
@@ -131,11 +144,9 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
         state = State.UNCERTAIN;
         var create = docker(COMMAND, createArguments(name, clusterId, address).toArray(String[]::new));
         // Docker can print warnings before the ID.
-        String last = create.output().lines().reduce("", (previous, line) -> line).strip();
+        String last = lastLine(create.output());
         if (create.exit() != 0 || !last.matches("[0-9a-f]{64}")) {
-            if (create.output().contains("Error response from daemon")) {
-                state = State.ABSENT;
-            }
+            // Even an error from the daemon does not prove that nothing was created, so cleanup still looks for it.
             throw new TrialPreflight.Rejected("Could not create disposable Kafka: " + create.output());
         }
         containerId = last;
@@ -158,8 +169,7 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
                 "KAFKA_NODE_ID=1",
                 "KAFKA_PROCESS_ROLES=broker,controller",
                 "KAFKA_LISTENERS=PLAINTEXT://:" + port + ",CONTROLLER://localhost:" + controller,
-                // Only IPv4 is published, so do not send clients back to a name that may resolve to IPv6.
-                "KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://127.0.0.1:" + port,
+                "KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://" + HOST + ":" + port,
                 "KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER",
                 "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT",
                 "KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:" + controller,
@@ -295,7 +305,7 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
 
     private String leftover(String reason) {
         return "Could not confirm that disposable Kafka was removed (" + reason
-                + "). Run: docker rm --force --volumes " + name;
+                + "). Run: docker rm --force --volumes " + (containerId == null ? name : containerId);
     }
 
     /** Output goes through a file so that a full pipe cannot block the command. */
@@ -332,15 +342,15 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
     private record Result(int exit, String output) {
     }
 
-    record Address(String host, int port) {
+    record Address(int port) {
         static Address parse(String bootstrap) {
-            var match = LOOPBACK.matcher(bootstrap);
-            int port = match.matches() ? Integer.parseInt(match.group(2)) : 0;
+            var match = BOOTSTRAP.matcher(bootstrap);
+            int port = match.matches() ? Integer.parseInt(match.group(1)) : 0;
             if (port < 1 || port > 65_535) {
-                throw new IllegalArgumentException(
-                        "--disposable-kafka needs spec.bootstrap to be localhost:<port> or 127.0.0.1:<port>");
+                throw new IllegalArgumentException("--disposable-kafka needs spec.bootstrap to be 127.0.0.1:<port>. "
+                        + "Use the same address in your app's settings");
             }
-            return new Address(match.group(1), port);
+            return new Address(port);
         }
     }
 }

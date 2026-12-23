@@ -102,7 +102,7 @@ class DisposableKafkaIT {
     }
 
     private static Path config(Path temp, int port) throws Exception {
-        String bootstrap = "localhost:" + port;
+        String bootstrap = "127.0.0.1:" + port;
         String java = ProcessHandle.current().info().command().orElseThrow();
         var file = temp.resolve("config.yaml");
         new ObjectMapper(new YAMLFactory()).writeValue(file.toFile(), Map.of(

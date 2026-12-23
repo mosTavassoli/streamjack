@@ -9,7 +9,7 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
   `streamjack-consumer-cli.jar` from a [release](https://github.com/mosTavassoli/streamjack/releases/latest)
   (0.5.0 or later). With 0.5.0, use the example below but follow
   [Use your own disposable Kafka](#use-your-own-disposable-kafka) to run it.
-- Docker running Linux containers, for the sample and for `--disposable-kafka`. Leave local port `9092` free.
+- Docker running Linux containers, for the sample and for `--disposable-kafka` (Engine 28.0+). Leave local port `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
   trust: they launch commands on your machine.
 
@@ -28,7 +28,7 @@ trial. The first run downloads the Kafka image. The flag is not in the 0.5.0 rel
 Example output (paths abbreviated):
 
 ```text
-Kafka: disposable apache/kafka:4.2.1 on localhost:9092
+Kafka: disposable apache/kafka:4.2.1 on 127.0.0.1:9092
 Result: CLEAN. Every test record was covered by a commit and seen once, in the output topic or the DLQ.
 Evidence: complete. Committed offsets, the output topic and the DLQ were all read.
 Stop: initiated 6.0 s after the last test record was written.
@@ -85,12 +85,13 @@ java -jar streamjack-consumer-cli.jar run orders-test.yaml orders-run-1 --dispos
 
 With this flag:
 
-- `spec.bootstrap` must be `127.0.0.1:<port>` or `localhost:<port>`, and the port must be free. Prefer `127.0.0.1`,
-  also in your app's settings: the broker is on IPv4 only, and some clients try IPv6 first for `localhost`.
+- `spec.bootstrap` must be `127.0.0.1:<port>`, and the port must be free. Use the same address in your app's
+  settings, not `localhost`: some clients try IPv6 first for that name and could reach a different broker.
+- Docker Engine 28.0 or later is required. Older versions can expose the broker to your local network.
 - Before creating topics, Streamjack checks that the broker answering is the one it started.
 - The broker has no password. Its port is published on `127.0.0.1`, but other containers on Docker's default network
-  can reach it, and so can machines on your local network if Docker Engine is older than 28.0. Use synthetic data.
-- An app running in its own container cannot reach this broker through `localhost`. Use your own Kafka for that.
+  can reach it. Use synthetic data.
+- An app running in its own container cannot reach this broker through `127.0.0.1`. Use your own Kafka for that.
 - Topics are created with default settings.
 - If you force-kill Streamjack itself, the container stays. Find it with
   `docker ps --all --filter name=streamjack-kafka-` and remove it with `docker rm --force --volumes <name>`.

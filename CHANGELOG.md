@@ -21,7 +21,7 @@ scenarios, and report formats are unchanged.
 ### Try it
 
 - **Test your own consumer:** download `streamjack-consumer-cli.jar` from this release (Java 21, Docker for a
-  disposable Kafka) and follow the [quickstart](docs/test-your-consumer.md). Each trial writes `summary.json`,
+  disposable Kafka) and follow the [guide](docs/test-your-consumer.md#use-your-own-disposable-kafka). Each trial writes `summary.json`,
   a delivery history, and the app's stdout and stderr to `app.log`, and the CLI explains each record outcome in
   plain language.
 - **Count side effects, not just Kafka output:** point your app at a
