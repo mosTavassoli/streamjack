@@ -6,16 +6,22 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /** Strict config and artifact entry point for one disposable consumer trial. */
 public final class ConsumerTestCli {
+    private static final String DISPOSABLE_KAFKA = "--disposable-kafka";
     private static final String HELP = """
-            Usage: java -jar streamjack-consumer-cli.jar run <config.yaml> [output-folder]
+            Usage: java -jar streamjack-consumer-cli.jar run <config.yaml> [output-folder] [--disposable-kafka]
                    java -jar streamjack-consumer-cli.jar --help
 
             Run one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
-            Topics must be pre-created. Only run config files you trust: they launch local commands.
+            Only run config files you trust: they launch local commands.
+            Topics must be pre-created, unless you pass --disposable-kafka. It needs Docker: it starts a fresh
+            Kafka container on the localhost port in spec.bootstrap, creates the three topics, and removes the
+            container after the trial.
             Writes history.json, summary.json and app.log (your app's own output) to the output folder
             (default: streamjack-results/<id>). Action trials also write actions.jsonl.
 
@@ -36,12 +42,20 @@ public final class ConsumerTestCli {
     }
 
     static int execute(String[] args, PrintStream out, PrintStream err, Collect collect) {
+        return execute(args, out, err, collect, DisposableKafka::start);
+    }
+
+    static int execute(String[] arguments, PrintStream out, PrintStream err, Collect collect, StartKafka startKafka) {
+        var positional = new ArrayList<>(List.of(arguments));
+        boolean disposable = positional.remove(DISPOSABLE_KAFKA);
+        String[] args = positional.toArray(String[]::new);
         if ((args.length == 1 && "--help".equals(args[0]))
                 || (args.length == 2 && "run".equals(args[0]) && "--help".equals(args[1]))) {
             out.print(HELP);
             return 0;
         }
-        if ((args.length != 2 && args.length != 3) || !"run".equals(args[0])) {
+        if ((args.length != 2 && args.length != 3) || !"run".equals(args[0])
+                || positional.stream().anyMatch(argument -> argument.startsWith("--"))) {
             err.print(HELP);
             return 2;
         }
@@ -49,6 +63,9 @@ public final class ConsumerTestCli {
         final Path artifacts;
         try {
             config = ConsumerConfig.read(Path.of(args[1]));
+            if (disposable) {
+                DisposableKafka.Address.parse(config.bootstrap());
+            }
             artifacts = (args.length == 3 ? Path.of(args[2]) : Path.of("streamjack-results", UUID.randomUUID().toString()))
                     .toAbsolutePath().normalize();
         } catch (IOException | IllegalArgumentException invalid) {
@@ -58,7 +75,15 @@ public final class ConsumerTestCli {
         try {
             Files.createDirectories(artifacts);
             var appLog = artifacts.resolve("app.log");
-            var evidence = collect.run(config, appLog);
+            final Evidence evidence;
+            if (disposable) {
+                try (var kafka = startKafka.start(config, out, err)) {
+                    out.println("Kafka: " + kafka.description());
+                    evidence = collect.run(config, appLog);
+                }
+            } else {
+                evidence = collect.run(config, appLog);
+            }
             var summary = TrialSummary.from(evidence.history(), evidence.timing(), config.action() != null);
             var json = new ObjectMapper().writerWithDefaultPrettyPrinter();
             json.writeValue(artifacts.resolve("history.json").toFile(), evidence.history());
@@ -89,6 +114,19 @@ public final class ConsumerTestCli {
     interface Collect {
         /** Runs one trial; the app's stdout and stderr go to {@code appLog}. */
         Evidence run(ConsumerConfig config, Path appLog) throws Exception;
+    }
+
+    @FunctionalInterface
+    interface StartKafka {
+        Kafka start(ConsumerConfig config, PrintStream out, PrintStream err) throws Exception;
+    }
+
+    /** A broker owned by one trial. Closing it reports problems but never replaces the trial's result. */
+    interface Kafka extends AutoCloseable {
+        String description();
+
+        @Override
+        void close();
     }
 
     record Evidence(History history, TimedStop.Timing timing) {

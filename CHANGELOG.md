@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Kafka without setup ([ADR-0007](docs/adr/0007-disposable-kafka-for-one-trial.md)):** `run <config> --disposable-kafka`
+  starts a fresh Kafka container for one trial, creates the three topics, and removes the container afterwards. The same
+  config can be run again unchanged. Unknown `--` options are now rejected instead of being used as the output folder.
+- **Correction to 0.5.0:** its notes said the consumer CLI reports records committed before they were handled. It
+  usually cannot establish that, and reports timing as `INCONCLUSIVE`.
 - **Tidier repository ([ADR-0006](docs/adr/0006-small-tool-studies-aside.md)):** the consumer tool stays at the root, the
   agent-safety runner moved to `agent/`, and each experiment moved to `studies/` with its plan, results, and data.
   `mvn verify` now builds only the consumer tool; use `mvn -Pall verify` for everything. No behavior, contract, or
@@ -10,7 +15,7 @@
 ## 0.5.0
 
 streamjack can now test your own Kafka consumer as a black box: start it, stop it at a set time, restart it, and
-report which records were lost, duplicated, or committed before they were handled. The agent-safety runner,
+report which records were possibly lost or duplicated. The agent-safety runner,
 scenarios, and report formats are unchanged.
 
 ### Try it
