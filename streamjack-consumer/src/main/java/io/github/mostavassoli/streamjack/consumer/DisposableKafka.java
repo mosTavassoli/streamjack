@@ -31,8 +31,12 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
     /** Not "localhost": the app could resolve it to IPv6 and reach a different broker than the runner does. */
     private static final String HOST = "127.0.0.1";
     private static final Pattern BOOTSTRAP = Pattern.compile("127\\.0\\.0\\.1:([0-9]{1,5})");
-    /** Older engines let machines on the local network reach ports published on loopback. */
-    private static final int MIN_DOCKER = 28;
+    /**
+     * Engines before 28.0 let machines on the local network reach ports published on loopback, and 28.2.0 to 28.3.2
+     * can do so after a firewalld reload (CVE-2025-54388).
+     */
+    private static final List<Integer> MIN_DOCKER = List.of(28, 3, 3);
+    private static final Pattern DOCKER_VERSION = Pattern.compile("([0-9]{1,4})\\.([0-9]{1,4})\\.([0-9]{1,4})([-+~].*)?");
     private static final Duration COMMAND = Duration.ofSeconds(60);
     private static final Duration PULL = Duration.ofMinutes(10);
     private static final Duration READY = Duration.ofSeconds(90);
@@ -110,11 +114,19 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
 
     static void requireSupported(String version) throws TrialPreflight.Rejected {
         // Docker can print warnings before the version.
-        var major = Pattern.compile("^([0-9]{1,4})\\.[0-9].*$").matcher(lastLine(version));
-        if (!major.matches() || Integer.parseInt(major.group(1)) < MIN_DOCKER) {
-            throw new TrialPreflight.Rejected("--disposable-kafka needs Docker Engine " + MIN_DOCKER + ".0 or later, found: "
-                    + version + ". Older versions can expose the broker to your local network. Update Docker, or use your "
-                    + "own Kafka without this flag");
+        var found = DOCKER_VERSION.matcher(lastLine(version));
+        boolean supported = false;
+        if (found.matches()) {
+            int order = 0;
+            for (int part = 0; order == 0 && part < MIN_DOCKER.size(); part++) {
+                order = Integer.compare(Integer.parseInt(found.group(part + 1)), MIN_DOCKER.get(part));
+            }
+            supported = order >= 0;
+        }
+        if (!supported) {
+            throw new TrialPreflight.Rejected("--disposable-kafka needs Docker Engine 28.3.3 or later, found: " + version
+                    + ". Some older versions can expose the broker to your local network. Update Docker, or use your own "
+                    + "Kafka without this flag");
         }
     }
 

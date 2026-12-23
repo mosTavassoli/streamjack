@@ -31,15 +31,15 @@ class DisposableKafkaTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"27.5.1", "20.10.24", "5.4.0", "", "unknown"})
+    @ValueSource(strings = {"27.5.1", "20.10.24", "5.4.0", "28.0.0", "28.2.2", "28.3.2", "", "unknown"})
     void refusesDockerVersionsThatMayExposeTheBroker(String version) {
         var rejected = assertThrows(TrialPreflight.Rejected.class, () -> DisposableKafka.requireSupported(version));
-        assertTrue(rejected.getMessage().contains("Docker Engine 28.0 or later"), rejected.getMessage());
+        assertTrue(rejected.getMessage().contains("Docker Engine 28.3.3 or later"), rejected.getMessage());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"28.0.0", "29.5.2", "28.1.0-rc.1", "WARNING: something\n29.0.1"})
-    void acceptsDockerVersionsFrom28(String version) {
+    @ValueSource(strings = {"28.3.3", "28.4.0", "28.10.0", "29.0.0", "29.5.2", "29.1.0-rc.1", "WARNING: something\n29.0.1"})
+    void acceptsDockerVersionsWithTheFix(String version) {
         assertDoesNotThrow(() -> DisposableKafka.requireSupported(version));
     }
 

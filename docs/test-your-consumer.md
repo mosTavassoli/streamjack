@@ -9,7 +9,8 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
   `streamjack-consumer-cli.jar` from a [release](https://github.com/mosTavassoli/streamjack/releases/latest)
   (0.5.0 or later). With 0.5.0, use the example below but follow
   [Use your own disposable Kafka](#use-your-own-disposable-kafka) to run it.
-- Docker running Linux containers, for the sample and for `--disposable-kafka` (Engine 28.0+). Leave local port `9092` free.
+- Docker running Linux containers, for the sample and for `--disposable-kafka` (Engine 28.3.3+). Leave local port
+  `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
   trust: they launch commands on your machine.
 
@@ -87,7 +88,7 @@ With this flag:
 
 - `spec.bootstrap` must be `127.0.0.1:<port>`, and the port must be free. Use the same address in your app's
   settings, not `localhost`: some clients try IPv6 first for that name and could reach a different broker.
-- Docker Engine 28.0 or later is required. Older versions can expose the broker to your local network.
+- Docker Engine 28.3.3 or later is required. Some older versions can expose the broker to your local network.
 - Before creating topics, Streamjack checks that the broker answering is the one it started.
 - The broker has no password. Its port is published on `127.0.0.1`, but other containers on Docker's default network
   can reach it. Use synthetic data.

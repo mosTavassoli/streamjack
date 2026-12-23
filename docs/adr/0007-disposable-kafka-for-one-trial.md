@@ -19,7 +19,9 @@ That is most of the quickstart, and it stands in the way of running many trials 
   `localhost`, which the app may resolve to IPv6 and so to a different broker. The port must be
   free, and the broker that answers must report the random cluster ID given to the container.
 - Publish and advertise the port on `127.0.0.1` only. Keep the controller listener inside the container.
-  Require Docker Engine 28.0: earlier versions can expose loopback-published ports to the local network.
+  Require Docker Engine 28.3.3. Versions before 28.0 can expose loopback-published ports to the local network, and
+  28.2.0 to 28.3.2 can after a firewalld reload
+  ([CVE-2025-54388](https://github.com/moby/moby/security/advisories/GHSA-x4rx-4gw3-53p4)).
 - Create the container first, then start it, and remove it by the ID Docker returned. Remove it after the trial, after
   a failed start, and on Ctrl+C. If removal cannot be confirmed, print the command that removes it and keep the trial's
   result.

@@ -19,7 +19,7 @@ public final class ConsumerTestCli {
 
             Run one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
             Only run config files you trust: they launch local commands.
-            Topics must be pre-created, unless you pass --disposable-kafka. It needs Docker 28 or
+            Topics must be pre-created, unless you pass --disposable-kafka. It needs Docker 28.3.3 or
             later and spec.bootstrap set to 127.0.0.1:<port>. It starts a fresh Kafka container on that port, creates
             the three topics, and removes the container after the trial.
             Writes history.json, summary.json and app.log (your app's own output) to the output folder
