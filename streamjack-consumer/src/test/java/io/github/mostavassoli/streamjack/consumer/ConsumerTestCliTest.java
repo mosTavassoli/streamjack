@@ -15,7 +15,7 @@ class ConsumerTestCliTest {
                 System.err, (ignored, log) -> fail("help must not collect"));
         assertEquals(0, exit);
         String text = out.toString(StandardCharsets.UTF_8);
-        for (String line : new String[]{"run <config.yaml> [output-folder]", "0  CLEAN or help",
+        for (String line : new String[]{"run <config.yaml> [output-folder] [--disposable-kafka]", "0  CLEAN or help",
                 "1  NOT_CLEAN with complete evidence", "2  Invalid config or arguments",
                 "3  Runtime failure", "4  Preflight rejected", "5  MISSED_WINDOW or PARTIAL evidence"}) {
             assertTrue(text.contains(line), text);

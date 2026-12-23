@@ -7,36 +7,29 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 - Java 21. Maven 3.9+ only if you build the jar from a checkout. To skip the build, download
   `streamjack-consumer-cli.jar` from a [release](https://github.com/mosTavassoli/streamjack/releases/latest)
-  (0.5.0 or later) and start at [Test your own consumer](#test-your-own-consumer).
-- Docker running Linux containers for the sample. Leave local port `9092` free.
+  (0.5.0 or later). With 0.5.0, use the example below but follow
+  [Use your own disposable Kafka](#use-your-own-disposable-kafka) to run it.
+- Docker running Linux containers, for the sample and for `--disposable-kafka` (Engine 28.3.3+). Leave local port
+  `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
   trust: they launch commands on your machine.
 
 ## Quickstart
 
-From the repository root, build the jar and start a fresh Kafka container:
+From the repository root, build the jar and run the [bundled sample](../streamjack-consumer/examples/sample.yaml):
 
 ```text
 mvn -q -pl streamjack-consumer -am -DskipTests package
-docker run --rm -d --name streamjack-sample-kafka -p 127.0.0.1:9092:9092 apache/kafka:4.2.1
+java -jar streamjack-consumer/target/streamjack-consumer-cli.jar run streamjack-consumer/examples/sample.yaml streamjack-consumer/target/sample-run --disposable-kafka
 ```
 
-Create the topics, then run the [bundled sample](../streamjack-consumer/examples/sample.yaml):
-
-```text
-docker exec streamjack-sample-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic streamjack-sample-in --partitions 1 --replication-factor 1
-docker exec streamjack-sample-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic streamjack-sample-out --partitions 1 --replication-factor 1
-docker exec streamjack-sample-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic streamjack-sample-dlq --partitions 1 --replication-factor 1
-java -jar streamjack-consumer/target/streamjack-consumer-cli.jar run streamjack-consumer/examples/sample.yaml streamjack-consumer/target/sample-run
-```
-
-The topic tool runs **inside** the Kafka container, so the same commands work in PowerShell and Unix shells
-without installing Kafka tools. The runner never creates topics. Connection warnings while the broker starts
-are normal if the command goes on to say `Created topic`.
+`--disposable-kafka` starts a fresh Kafka container, creates the topics, and removes the container after the
+trial. The first run downloads the Kafka image. The flag is not in the 0.5.0 release; build from a checkout to use it.
 
 Example output (paths abbreviated):
 
 ```text
+Kafka: disposable apache/kafka:4.2.1 on 127.0.0.1:9092
 Result: CLEAN. Every test record was covered by a commit and seen once, in the output topic or the DLQ.
 Evidence: complete. Committed offsets, the output topic and the DLQ were all read.
 Stop: initiated 6.0 s after the last test record was written.
@@ -50,17 +43,15 @@ App stdout and stderr: ...\streamjack-consumer\target\sample-run\app.log
 
 The folder contains `history.json` (the evidence), `summary.json` (counts, verdicts and stop timing) and
 `app.log` (the app's stdout and stderr from its initial launch and, if it restarted, from its restart).
-Without the last argument, the CLI creates a fresh `streamjack-results/<id>/` directory.
+Without an output folder argument, the CLI creates a fresh `streamjack-results/<id>/` directory.
 Use `java -jar streamjack-consumer/target/streamjack-consumer-cli.jar --help` for usage.
 
-When finished, run `docker stop streamjack-sample-kafka`. Do this even if the run fails. To repeat the
-sample, start a new container and recreate the topics; the old group and input cannot be reused.
+To repeat the sample, run the same command with a new output folder.
 
 ## Test your own consumer
 
-You need a disposable Kafka, the jar, your app, and one YAML file. Pre-create three distinct,
-single-partition topics (input, output, DLQ), with an empty input, and pick a fresh classic group. Configure
-your app with the same broker, topics and group. Use new topics and a new group for every run.
+You need the jar, your app, and one YAML file. Configure your app with the same broker, topics (input, output,
+DLQ) and classic group as the file.
 
 Set `spec.commands.start` to the command that runs your app in the foreground. Do not start it yourself.
 Configure it to read from the beginning and to keep each input's Kafka key on its output or DLQ record,
@@ -74,11 +65,11 @@ app accepts:
 apiVersion: streamjack.dev/v1alpha1
 kind: ConsumerTest
 spec:
-  bootstrap: "localhost:9092"
+  bootstrap: "127.0.0.1:9092"
   topics: {input: orders-in, output: orders-out, dlq: orders-dlq}
   group: {type: classic, id: orders-test-1}
   commands:
-    start: ["java", "-jar", "orders.jar", "--kafka=localhost:9092", "--group=orders-test-1",
+    start: ["java", "-jar", "orders.jar", "--kafka=127.0.0.1:9092", "--group=orders-test-1",
             "--input=orders-in", "--output=orders-out", "--dlq=orders-dlq"]
   records:
     - {key: good-1, value: "an order your app handles"}
@@ -87,7 +78,32 @@ spec:
   timeouts: {assignmentSeconds: 60, recoverySeconds: 20}
 ```
 
-If you don't already have disposable Kafka, start a broker with Docker (port `9092` must be free):
+Run it. Every trial gets a new broker, so you can run the same file again without changing any names:
+
+```text
+java -jar streamjack-consumer-cli.jar run orders-test.yaml orders-run-1 --disposable-kafka
+```
+
+With this flag:
+
+- `spec.bootstrap` must be `127.0.0.1:<port>`, and the port must be free. Use the same address in your app's
+  settings, not `localhost`: some clients try IPv6 first for that name and could reach a different broker.
+- Docker Engine 28.3.3 or later is required. Some older versions can expose the broker to your local network.
+- Before creating topics, Streamjack checks that the broker answering is the one it started.
+- The broker has no password. Its port is published on `127.0.0.1`, but other containers on Docker's default network
+  can reach it. Use synthetic data.
+- An app running in its own container cannot reach this broker through `127.0.0.1`. Use your own Kafka for that.
+- Topics are created with default settings.
+- If you force-kill Streamjack itself, the container stays. Find it with
+  `docker ps --all --filter name=streamjack-kafka-` and remove it with `docker rm --force --volumes <name>`.
+
+### Use your own disposable Kafka
+
+You need this with the 0.5.0 release, for an app in a container, or for topics with special settings. Pre-create
+three distinct, single-partition topics, with an empty input, and pick a fresh classic group. Without
+`--disposable-kafka`, the runner never creates topics. Use new topics and a new group for every run.
+
+To start a broker with Docker (port `9092` must be free):
 
 ```text
 docker run --rm -d --name kafka -p 127.0.0.1:9092:9092 apache/kafka:4.2.1
@@ -102,7 +118,9 @@ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:90
 java -jar streamjack-consumer-cli.jar run orders-test.yaml orders-run-1
 ```
 
-If you started the container above, run `docker stop kafka` when finished.
+The topic tool runs **inside** the Kafka container, so the same commands work in PowerShell and Unix shells
+without installing Kafka tools. Connection warnings while the broker starts are normal if the command goes on
+to say `Created topic`. If you started the container above, run `docker stop kafka` when finished.
 
 To test what happens when writing to the DLQ fails, create the DLQ topic with a size limit that your
 app's DLQ records exceed, for example `--config max.message.bytes=512`, and check `app.log` for the
@@ -249,7 +267,9 @@ and cannot establish exactly-once processing.
 - **Assignment timed out:** `assignmentSeconds` is how long the runner waits, on startup and after restart.
   The group's `session.timeout.ms` controls when Kafka can evict a dead member. Allow enough time for eviction
   and reassignment. Check the app's group ID and topic, and that it can connect to Kafka.
-- **Missing topics or reused group:** create the topics before running. Start with an empty input, no active
+- **Port already in use with `--disposable-kafka`:** stop what is using it, or change the port both in
+  `spec.bootstrap` and in your app's settings.
+- **Missing topics or reused group:** with your own Kafka, create the topics before running. Start with an empty input, no active
   members, and no committed offsets in the test group.
 - **Compacted or unreadable destinations:** use output/DLQ topics without `compact` in `cleanup.policy` and
   grant the observer permission to describe topic configuration and read the topics.

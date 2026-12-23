@@ -1,7 +1,7 @@
 apiVersion: streamjack.dev/v1alpha1
 kind: ConsumerTest
 spec:
-  bootstrap: "localhost:9092"
+  bootstrap: "127.0.0.1:9092"
   topics:
     input: streamjack-sample-in
     output: streamjack-sample-out
@@ -15,7 +15,7 @@ spec:
       - "-cp"
       - streamjack-consumer/target/streamjack-consumer-cli.jar
       - io.github.mostavassoli.streamjack.consumer.SampleConsumer
-      - "localhost:9092"
+      - "127.0.0.1:9092"
       - streamjack-sample-in
       - streamjack-sample-out
       - streamjack-sample-dlq
