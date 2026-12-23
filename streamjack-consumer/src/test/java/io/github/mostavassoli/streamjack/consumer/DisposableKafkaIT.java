@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.apache.kafka.clients.admin.Admin;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,17 +30,57 @@ class DisposableKafkaIT {
             var cli = new ProcessBuilder(java, "-jar", System.getProperty("consumer.cli.jar"), "run", config.toString(),
                     temp.resolve("artifacts-" + trial).toString(), "--disposable-kafka")
                     .redirectErrorStream(true).redirectOutput(log.toFile()).start();
-            if (!cli.waitFor(5, TimeUnit.MINUTES)) {
-                cli.destroy();
+            // Longer than the ten minutes allowed for the first image download.
+            if (!cli.waitFor(13, TimeUnit.MINUTES)) {
+                cli.destroyForcibly().waitFor();
+                String leftover = containers(port);
+                if (!leftover.isEmpty()) {
+                    docker("rm", "--force", "--volumes", leftover);
+                }
                 fail("CLI timed out: " + Files.readString(log));
             }
             String text = Files.readString(log);
             assertEquals(0, cli.exitValue(), text);
             assertTrue(text.contains("Kafka: disposable " + DisposableKafka.IMAGE), text);
             assertTrue(text.contains("Result: CLEAN."), text);
-            assertEquals("", docker("ps", "--all", "--quiet", "--filter", "name=streamjack-kafka-",
-                    "--filter", "publish=" + port));
+            assertEquals("", containers(port));
         }
+    }
+
+    @Test
+    void startsAgainOnTheSamePortInOneJvm(@TempDir Path temp) throws Exception {
+        int port = freePort();
+        var config = ConsumerConfig.read(config(temp, port));
+        for (int trial = 1; trial <= 3; trial++) {
+            try (var kafka = DisposableKafka.start(config, System.out, System.err)) {
+                assertEquals(1, containers(port).lines().count(), kafka.name());
+            }
+            assertEquals("", containers(port));
+        }
+    }
+
+    @Test
+    void removesTheContainerWhenInterruptedDuringStartup(@TempDir Path temp) throws Exception {
+        int port = freePort();
+        var config = ConsumerConfig.read(config(temp, port));
+        var outcome = new AtomicReference<Exception>();
+        var starting = new Thread(() -> {
+            try (var kafka = DisposableKafka.start(config, System.out, System.err)) {
+                outcome.set(new IllegalStateException("Started before the interrupt: " + kafka.name()));
+            } catch (Exception failed) {
+                outcome.set(failed);
+            }
+        });
+        starting.start();
+        long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(11);
+        while (containers(port).isEmpty() && starting.isAlive() && System.nanoTime() < deadline) {
+            Thread.sleep(50);
+        }
+        starting.interrupt();
+        starting.join(TimeUnit.MINUTES.toMillis(3));
+        assertFalse(starting.isAlive());
+        assertInstanceOf(InterruptedException.class, outcome.get());
+        assertEquals("", containers(port));
     }
 
     @Test
@@ -76,6 +117,11 @@ class DisposableKafkaIT {
                         "records", List.of(Map.of("key", "ok", "value", "ok value"),
                                 Map.of("key", "fail", "value", "fail value")))));
         return file;
+    }
+
+    /** Includes created and stopped containers. The port is part of the name. */
+    private static String containers(int port) throws Exception {
+        return docker("ps", "--all", "--quiet", "--filter", "name=" + DisposableKafka.NAME_PREFIX + port + "-");
     }
 
     private static int freePort() throws Exception {

@@ -23,26 +23,34 @@ import org.apache.kafka.common.errors.GroupIdNotFoundException;
 
 /**
  * One throwaway single-node broker for one trial, started with the Docker CLI and removed afterwards.
- * It never creates topics on a broker it did not start: the port must be free, and the broker that answers
- * must report the random cluster ID given to the container.
+ * Before it creates topics, the port must have been free and the broker that answers must report the random
+ * cluster ID given to the container. While the container runs, it holds the port.
  */
 final class DisposableKafka implements ConsumerTestCli.Kafka {
     static final String IMAGE = "apache/kafka:4.2.1";
+    static final String NAME_PREFIX = "streamjack-kafka-";
     private static final Pattern LOOPBACK = Pattern.compile("(localhost|127\\.0\\.0\\.1):([0-9]{1,5})");
     private static final Duration COMMAND = Duration.ofSeconds(60);
     private static final Duration PULL = Duration.ofMinutes(10);
     private static final Duration READY = Duration.ofSeconds(90);
     private static final int LOG_TAIL = 2000;
 
-    private final String name = "streamjack-kafka-" + UUID.randomUUID();
+    private static final int UNCERTAIN_REMOVE_ATTEMPTS = 5;
+
+    private final String name;
     private final String clusterId = Uuid.randomUuid().toString();
     private final Address address;
     private final PrintStream err;
     private final Thread shutdown = new Thread(this::remove, "disposable-kafka-cleanup");
-    private boolean launched;
+    private State state = State.ABSENT;
+    private String containerId;
     private boolean closed;
 
+    /** {@code UNCERTAIN}: Docker was asked to create the container, but did not say whether it did. */
+    private enum State { ABSENT, UNCERTAIN, CREATED }
+
     private DisposableKafka(Address address, PrintStream err) {
+        name = NAME_PREFIX + address.port() + "-" + UUID.randomUUID();
         this.address = address;
         this.err = err;
     }
@@ -112,31 +120,46 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
         }
     }
 
-    /** Shares a lock with {@link #remove()} so that Ctrl+C cannot miss a container that is still being created. */
+    /**
+     * Shares a lock with {@link #remove()}. Creating before starting gives the container's ID early, and a create
+     * that was cut short can only leave a stopped container behind.
+     */
     private synchronized void launch() throws InterruptedException, TrialPreflight.Rejected {
         if (closed) {
             throw new TrialPreflight.Rejected("Stopped before Kafka was started");
         }
-        launched = true;
-        var run = docker(COMMAND, runArguments(name, clusterId, address).toArray(String[]::new));
-        if (run.exit() != 0) {
-            throw new TrialPreflight.Rejected("Could not start disposable Kafka: " + run.output());
+        state = State.UNCERTAIN;
+        var create = docker(COMMAND, createArguments(name, clusterId, address).toArray(String[]::new));
+        // Docker can print warnings before the ID.
+        String last = create.output().lines().reduce("", (previous, line) -> line).strip();
+        if (create.exit() != 0 || !last.matches("[0-9a-f]{64}")) {
+            if (create.output().contains("Error response from daemon")) {
+                state = State.ABSENT;
+            }
+            throw new TrialPreflight.Rejected("Could not create disposable Kafka: " + create.output());
+        }
+        containerId = last;
+        state = State.CREATED;
+        var start = docker(COMMAND, "start", containerId);
+        if (start.exit() != 0) {
+            throw new TrialPreflight.Rejected("Could not start disposable Kafka: " + start.output());
         }
     }
 
-    static List<String> runArguments(String name, String clusterId, Address address) {
+    static List<String> createArguments(String name, String clusterId, Address address) {
         int port = address.port();
         // The broker also connects to its own advertised address, so it listens on the same port inside the container.
         int controller = port == 9093 ? 9094 : 9093;
-        var arguments = new ArrayList<>(List.of("run", "--detach", "--pull", "never", "--name", name,
+        var arguments = new ArrayList<>(List.of("create", "--pull", "never", "--name", name,
                 "--publish", "127.0.0.1:" + port + ":" + port));
         // Setting any KAFKA_ variable replaces the image's whole default configuration.
         for (String setting : List.of(
                 "CLUSTER_ID=" + clusterId,
                 "KAFKA_NODE_ID=1",
                 "KAFKA_PROCESS_ROLES=broker,controller",
-                "KAFKA_LISTENERS=PLAINTEXT://:" + port + ",CONTROLLER://:" + controller,
-                "KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://" + address.host() + ":" + port,
+                "KAFKA_LISTENERS=PLAINTEXT://:" + port + ",CONTROLLER://localhost:" + controller,
+                // Only IPv4 is published, so do not send clients back to a name that may resolve to IPv6.
+                "KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://127.0.0.1:" + port,
                 "KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER",
                 "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT",
                 "KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:" + controller,
@@ -196,11 +219,22 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
         return Math.max(0, deadline - System.nanoTime());
     }
 
-    private String logTail() throws InterruptedException {
+    /** Extra detail for a failure that is already known, so problems here must not replace it. */
+    private String logTail() {
+        String container;
+        synchronized (this) {
+            container = containerId;
+        }
+        if (container == null) {
+            return "";
+        }
         final Result logs;
         try {
-            logs = docker(COMMAND, "logs", "--tail", "20", name);
+            logs = docker(COMMAND, "logs", "--tail", "20", container);
         } catch (TrialPreflight.Rejected unavailable) {
+            return "";
+        } catch (InterruptedException signal) {
+            Thread.currentThread().interrupt();
             return "";
         }
         if (logs.exit() != 0 || logs.output().isBlank()) {
@@ -224,14 +258,21 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
     /** Runs even when this thread was interrupted. A leftover container is reported, not hidden. */
     private synchronized void remove() {
         closed = true;
-        if (!launched) {
+        if (state == State.ABSENT) {
             return;
         }
         boolean interrupted = Thread.interrupted();
         try {
-            var removal = docker(COMMAND, "rm", "--force", "--volumes", name);
-            if (removal.exit() == 0 || removal.output().contains("No such container")) {
-                launched = false;
+            // Without an ID, use the random name. Docker may still be finishing a create that was cut short.
+            int attempts = state == State.CREATED ? 1 : UNCERTAIN_REMOVE_ATTEMPTS;
+            String target = state == State.CREATED ? containerId : name;
+            Result removal = docker(COMMAND, "rm", "--force", "--volumes", target);
+            while (missing(removal) && --attempts > 0) {
+                Thread.sleep(1000);
+                removal = docker(COMMAND, "rm", "--force", "--volumes", target);
+            }
+            if (missing(removal) ? state == State.CREATED : removal.exit() == 0) {
+                state = State.ABSENT;
             } else {
                 err.println(leftover(removal.output()));
             }
@@ -247,8 +288,14 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
         }
     }
 
+    /** Some Docker versions exit with 0 here, so check the text first. */
+    private static boolean missing(Result removal) {
+        return removal.output().contains("No such container");
+    }
+
     private String leftover(String reason) {
-        return "Could not remove disposable Kafka (" + reason + "). Run: docker rm --force --volumes " + name;
+        return "Could not confirm that disposable Kafka was removed (" + reason
+                + "). Run: docker rm --force --volumes " + name;
     }
 
     /** Output goes through a file so that a full pipe cannot block the command. */
@@ -258,6 +305,8 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
         argv.addAll(List.of(arguments));
         try {
             var output = Files.createTempFile("streamjack-docker", ".log");
+            // Covers Ctrl+C while a command such as a download is running.
+            output.toFile().deleteOnExit();
             try {
                 var process = new ProcessBuilder(argv).redirectErrorStream(true).redirectOutput(output.toFile()).start();
                 try {
@@ -272,7 +321,8 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
                 }
                 return new Result(process.exitValue(), new String(Files.readAllBytes(output), StandardCharsets.UTF_8).strip());
             } finally {
-                Files.deleteIfExists(output);
+                // Unlike Files.delete, this cannot throw and replace the command's own failure.
+                output.toFile().delete();
             }
         } catch (IOException failed) {
             throw new TrialPreflight.Rejected("Could not run the docker command: " + failed.getMessage(), failed);

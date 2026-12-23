@@ -40,12 +40,13 @@ class DisposableKafkaTest {
     }
 
     @Test
-    void publishesOnLoopbackOnlyAndListensOnTheAdvertisedPort() {
-        var arguments = DisposableKafka.runArguments("name", "cluster",
-                new DisposableKafka.Address("127.0.0.1", 9093));
+    void publishesAndAdvertisesIpv4LoopbackAndKeepsTheControllerInsideTheContainer() {
+        var arguments = DisposableKafka.createArguments("name", "cluster",
+                new DisposableKafka.Address("localhost", 9093));
         assertTrue(arguments.contains("127.0.0.1:9093:9093"), arguments::toString);
         assertTrue(arguments.contains("CLUSTER_ID=cluster"), arguments::toString);
-        assertTrue(arguments.contains("KAFKA_LISTENERS=PLAINTEXT://:9093,CONTROLLER://:9094"), arguments::toString);
+        assertTrue(arguments.contains("KAFKA_LISTENERS=PLAINTEXT://:9093,CONTROLLER://localhost:9094"),
+                arguments::toString);
         assertTrue(arguments.contains("KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://127.0.0.1:9093"), arguments::toString);
         assertEquals(DisposableKafka.IMAGE, arguments.getLast());
     }
