@@ -1,6 +1,6 @@
 # Proposal: Try killing a consumer at its commits
 
-> Status: waiting for the maintainer's approval. No code has been written. This is an experiment, not a feature.
+> Status: approved on 2026-12-23, before any code or run. This is an experiment, not a feature.
 
 ## Why
 

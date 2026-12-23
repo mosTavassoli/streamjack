@@ -2,8 +2,8 @@
 
 ## 1. Plan
 
-- [ ] 1.1 Maintainer approves this change, including the pass-or-drop rules
-- [ ] 1.2 Commit the approved rules before the first run
+- [x] 1.1 Maintainer approves this change, including the pass-or-drop rules
+- [x] 1.2 Commit the approved rules before the first run
 
 ## 2. Build the experiment
 
