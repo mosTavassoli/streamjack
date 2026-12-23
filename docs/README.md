@@ -37,6 +37,7 @@ Guides and design, by question. Experiments and their data are in [studies](../s
 | Shared helpers for consumer failure fixtures | [Consumer testkit](../consumer-testkit/README.md) |
 | Security modes of the sample agent | [Security modes](design.md#security-modes) |
 | Durable follow-ups: configuration and schema | [Durable follow-ups](design.md#durable-follow-ups-opt-in) |
+| What did each pull request change, and why? | [OpenSpec changes](../openspec/README.md) |
 | Why was it built this way? | [ADR-0001: one ticket-agent slice](adr/0001-ticket-agent-vertical-slice.md), [ADR-0002: durable follow-ups](adr/0002-durable-follow-ups.md), [ADR-0003: consumer failure testing first](adr/0003-kafka-consumer-failure-testing-first.md) |
 
 ## Upstream reports

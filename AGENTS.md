@@ -46,3 +46,4 @@ streamjack is public, so other people must be able to run and check everything i
 - Behavior is tested and `mvn -Pall verify` passes.
 - Contract changes are versioned and documented in `docs/design.md`.
 - User-facing changes update the README.
+- Every pull request has an OpenSpec change that says what was done and why. Follow [`openspec/README.md`](openspec/README.md).
