@@ -1,7 +1,7 @@
 # Killing a consumer at its commits
 
 **Result: pass.** On 2026-12-23 the experiment met all four rules that were fixed before the first run
-([change](/openspec/changes/try-commit-point-kills/proposal.md)). It shows that the method works on these apps. It does
+([change](/openspec/changes/archive/2026-12-24-try-commit-point-kills/proposal.md)). It shows that the method works on these apps. It does
 not show that people need it.
 
 ## The idea
