@@ -20,6 +20,6 @@
 ## 4. Decide
 
 - [x] 4.1 Write the results page with a clear **pass** or **drop**, and what we learned
-- [ ] 4.2 Author reads the diff, and `mvn -Pall verify` passes
-- [ ] 4.3 Reviews by SOL and the maintainer
-- [ ] 4.4 Open the pull request, for a pass or a drop
+- [x] 4.2 Author reads the diff, and `mvn -Pall verify` passes
+- [x] 4.3 Reviews by SOL and the maintainer
+- [x] 4.4 Open the pull request, for a pass or a drop
