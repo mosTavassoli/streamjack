@@ -23,7 +23,8 @@
 - [ ] 4.3 Run it with and without the proxy, run the kill points, and repeat every problem three times
 - [ ] 4.4 Save every run, including those that do not count
 
-Done so far: Telegraf (10 of 10 kill runs count, no loss).
+Done so far: Telegraf (10 of 10 kill runs count, no loss), Redpanda Connect (10 of 10, no loss; its timer made the
+ten runs hit three different commits, not five).
 
 ## 5. Decide
 
