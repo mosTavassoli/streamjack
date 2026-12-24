@@ -30,7 +30,7 @@ final class Docker {
         var output = Files.createTempFile("outside-docker", ".txt");
         try {
             var process = new ProcessBuilder(command).redirectErrorStream(true).redirectOutput(output.toFile()).start();
-            waitFor(process, Duration.ofMinutes(10));
+            waitFor(process, Duration.ofMinutes(30));
             String text = Files.readString(output, StandardCharsets.UTF_8).strip();
             if (process.exitValue() != 0) {
                 throw new IOException("Failed: " + command + "\n" + text);
@@ -65,6 +65,15 @@ final class Docker {
         }
         Files.writeString(context.resolve("Dockerfile"), "FROM " + JRE + "\nCOPY *.jar /app/\nUSER 1000\n");
         run("build", "--quiet", "--label", LABEL, "--tag", TOOLS, context.toString());
+    }
+
+    static String appImage(String app) {
+        return "streamjack-outside-" + app + ":local";
+    }
+
+    /** Builds from our Dockerfile, which downloads one exact commit. The build sees only that small folder. */
+    static void buildApp(Path apps, String app) throws IOException {
+        run("build", "--quiet", "--label", LABEL, "--tag", appImage(app), apps.resolve(app).toString());
     }
 
     static void removeLeftovers() throws IOException {

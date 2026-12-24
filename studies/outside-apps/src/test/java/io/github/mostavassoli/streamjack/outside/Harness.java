@@ -90,6 +90,7 @@ final class Harness implements AutoCloseable {
     private final String kafka;
     private final String bootstrap;
     private final Admin admin;
+    private final Map<String, String> services = new LinkedHashMap<>();
     private final DockerClient docker;
 
     Harness(Path target, String study) throws Exception {
@@ -186,6 +187,7 @@ final class Harness implements AutoCloseable {
             if (proxy != null) {
                 proxy.awaitReady();
             }
+            app.startServices(names, this);
             app.prepare(container, names);
             Docker.run("start", container);
             var published = CompletableFuture.supplyAsync(() -> publish(app, names));
@@ -235,7 +237,29 @@ final class Harness implements AutoCloseable {
         } finally {
             Docker.saveLogs(container, logs.resolve(file + ".log"));
             Docker.run("rm", "--force", "--volumes", container);
+            for (var service : services.entrySet()) {
+                Docker.saveLogs(service.getValue(), logs.resolve(file + "-" + service.getKey() + ".log"));
+                Docker.run("rm", "--force", "--volumes", service.getValue());
+            }
+            services.clear();
         }
+    }
+
+    /** Starts a container for this run that the app reaches at {@code name}, and waits for a line in its log. */
+    void startService(String name, List<String> imageAndCommand, String readyLine) throws Exception {
+        services.put(name, lastLine(Docker.run(Docker.lockedDown("run", List.of("--detach", "--network", inner,
+                "--network-alias", name, "--memory", "512m"), imageAndCommand))));
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
+        while (serviceLog(name).lines().noneMatch(readyLine::equals)) {
+            if (System.nanoTime() > deadline) {
+                throw new IllegalStateException(name + " did not start: " + serviceLog(name));
+            }
+            Thread.sleep(PROBE);
+        }
+    }
+
+    String serviceLog(String name) throws Exception {
+        return Docker.run("logs", services.get(name));
     }
 
     private static boolean rightMoment(Kill kill, Point target) {

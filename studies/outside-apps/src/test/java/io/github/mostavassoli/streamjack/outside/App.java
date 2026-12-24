@@ -31,6 +31,10 @@ interface App {
     /** Roles of further topics, created with one partition each. */
     List<String> otherTopics();
 
+    /** Starts what the app needs next to it, before the app. It keeps running when the app is killed. */
+    default void startServices(Names names, Harness harness) throws Exception {
+    }
+
     /** Options for {@code docker create}, such as environment variables. */
     default List<String> options(Names names) {
         return List.of();
@@ -56,4 +60,9 @@ interface App {
 
     /** For each message key, how many correct final results exist now. */
     Map<String, Integer> results(Names names, Harness harness) throws Exception;
+
+    /** Keys with a wrong final result. A result that only exists twice is a problem only if the app promises otherwise. */
+    default List<String> problems(Harness.Run run) {
+        return run.lost();
+    }
 }
