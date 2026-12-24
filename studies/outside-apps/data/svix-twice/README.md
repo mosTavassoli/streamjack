@@ -25,5 +25,7 @@ stopped when `m26` (partition 1, offset 12) was stored twice.
 - [`trace-bridge.txt`](trace-bridge.txt): the whole log of the bridge.
 
 PostgreSQL got `COMMIT` at 18:28:57.539 and `ROLLBACK` at 18:28:57.543, and warned that there was no transaction in
-progress. The bridge ended at 18:28:57.544. The server had dropped the request while it waited for the answer to `COMMIT`.
-The message was stored, but the response never reached the idempotency cache.
+progress. `docker inspect` gave 18:28:57.544175525 as the end of the bridge and 18:29:00.135180683 as its restart.
+
+This strongly suggests that the server dropped the request while it waited for the answer to `COMMIT`: the message was
+stored, but the response never reached the idempotency cache. The logs do not show the disconnect or the cache directly.

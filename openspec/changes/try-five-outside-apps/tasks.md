@@ -25,8 +25,9 @@
 
 Done so far: Telegraf (10 of 10 kill runs count, no loss), Redpanda Connect (10 of 10, no loss; its timer made the
 ten runs hit three different commits, not five), go-zero-looklook (10 of 10, every order right; four different commits).
-Svix Bridge, first try: only 3 of 10 kill runs count, so no result yet. Nothing was lost or doubled in any run. It sends
-many commits without waiting for answers, so a kill after one commit came after several more were on their way.
+Svix Bridge, first try: only 3 of 10 kill runs counted. After the one allowed correction: 10 of 10, nothing lost. In 15 of
+24 counted kills and repeats one message was stored twice, at two kill points in 3 of 3 repeats. SOL: rules 2 and 3 are met
+for this app. A commit was a useful moment to kill, but it is not shown that the chosen commit matters.
 
 ## 5. Decide
 
