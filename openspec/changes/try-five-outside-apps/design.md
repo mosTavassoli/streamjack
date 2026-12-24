@@ -79,8 +79,8 @@ The first experiment's code is not enough for these apps. ASTRA found these gaps
 - **Apps that finish by themselves (OLake):** send the records first, accept a successful exit, and allow a restart that
   only repairs its position.
 - **Unsupported traffic:** stop with an error if an app uses transactions or an encrypted connection.
-- **Control:** only our driver on the computer controls Docker. No container gets the Docker socket. The app cannot reach
-  the channel between the proxy and the driver.
+- **Control:** only our driver on the computer controls Docker. No container gets the Docker socket. The driver and the
+  proxy talk over the proxy's own stdin and stdout, so there is no port that the app could reach.
 - **Outside projects' own Docker setups are not used** if they ask for extra rights. The booking app's setup does.
 
 ## Apps
@@ -113,6 +113,8 @@ it is reported as **does not run** and counts against rule 1.
   The maintainer decided against it on 2026-12-24, because it takes too much time, and accepts this risk. Instead, builds
   and apps get no access to our files, passwords or the Docker socket, and no extra rights. We also read each app's build
   files before building it.
+- **A kill takes about 0.3 seconds** (0.24 to 0.45 in the sample runs). The proxy holds all Kafka traffic in that time, but
+  the app can still finish an HTTP call or a database write. A problem with a shorter window can be missed.
 - **A Docker network without internet may still reach services on the computer.** Before the first outside app runs, we
   test from a container of our own what it can reach: the internet, the computer, and our control channel.
 

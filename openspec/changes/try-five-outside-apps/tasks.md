@@ -12,9 +12,9 @@
 
 ## 3. Build the experiment
 
-- [ ] 3.1 Proxy and test driver in containers (test: the two sample apps from the first experiment give the same results)
-- [ ] 3.2 Kill at the first commit at or past an offset (test: an app that commits on a timer)
-- [ ] 3.3 Check that a running app cannot reach the internet, the computer, or our control channel
+- [x] 3.1 Proxy and test driver in containers (test: the two sample apps from the first experiment give the same results)
+- [x] 3.2 Kill at the first commit at or past an offset (test: an app that commits on a timer)
+- [x] 3.3 Check that a running app cannot reach the internet, the computer, or our control channel
 
 ## 4. Run it, one app at a time
 
