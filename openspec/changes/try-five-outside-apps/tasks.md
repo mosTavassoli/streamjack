@@ -24,7 +24,7 @@
 - [ ] 4.4 Save every run, including those that do not count
 
 Done so far: Telegraf (10 of 10 kill runs count, no loss), Redpanda Connect (10 of 10, no loss; its timer made the
-ten runs hit three different commits, not five).
+ten runs hit three different commits, not five), go-zero-looklook (10 of 10, every order right; four different commits).
 
 ## 5. Decide
 

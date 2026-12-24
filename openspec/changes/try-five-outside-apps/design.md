@@ -113,7 +113,7 @@ it is reported as **does not run** and counts against rule 1.
   The maintainer decided against it on 2026-12-24, because it takes too much time, and accepts this risk. Instead, builds
   and apps get no access to our files, passwords or the Docker socket, and no extra rights. We also read each app's build
   files before building it.
-- **A kill takes about 0.3 seconds** (0.24 to 0.45 in the sample runs). The proxy holds all Kafka traffic in that time, but
+- **A kill takes about 0.3 seconds** (0.24 to 0.54 in the runs so far). The proxy holds all Kafka traffic in that time, but
   the app can still finish an HTTP call or a database write. A problem with a shorter window can be missed.
 - **A Docker network without internet may still reach services on the computer.** Before the first outside app runs, we
   test from a container of our own what it can reach: the internet, the computer, and our control channel.
