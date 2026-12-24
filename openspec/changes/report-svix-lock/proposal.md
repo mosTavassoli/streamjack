@@ -1,6 +1,6 @@
 # Proposal: List the Svix report and its reproducer
 
-> Status: waiting for the maintainer's approval. Documentation only.
+> Status: approved on 2026-12-24. Documentation only.
 
 ## Why
 
@@ -18,7 +18,9 @@ follows that link finds nothing about Svix here, and cannot repeat the problem.
 
 - **The released tool did not find this.** An experiment in this repository did. It is not published yet.
 - Streamjack showed that the app stopped making progress. We found the cause by reading the logs and the code.
-- No record was lost and no message was stored twice in our tests. It is a delay.
+- The reproducer shows only the blocked retries. Messages were stored twice only when we killed Svix Bridge, in 15 of 24
+  runs, and we could not reproduce that without the bridge.
+- No record was lost.
 
 ## Out of Scope
 
