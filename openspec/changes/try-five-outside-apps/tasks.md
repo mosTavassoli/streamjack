@@ -25,6 +25,8 @@
 
 Done so far: Telegraf (10 of 10 kill runs count, no loss), Redpanda Connect (10 of 10, no loss; its timer made the
 ten runs hit three different commits, not five), go-zero-looklook (10 of 10, every order right; four different commits).
+Svix Bridge, first try: only 3 of 10 kill runs count, so no result yet. Nothing was lost or doubled in any run. It sends
+many commits without waiting for answers, so a kill after one commit came after several more were on their way.
 
 ## 5. Decide
 
