@@ -12,6 +12,8 @@ import java.util.stream.Stream;
 final class SvixBridge implements App {
     private static final String SERVER = "svix/svix-server:v1.105.0"
             + "@sha256:f6f562e4a5da5203ed7e974ff40f1764411f71c72b9bbe42101d809eddf7fee0";
+    /** Writes down every database statement and server step, to explain a result. Not used in the counted runs. */
+    private static final boolean TRACE = Boolean.getBoolean("outside.trace");
     private String token;
 
     @Override
@@ -32,10 +34,13 @@ final class SvixBridge implements App {
     @Override
     public void startServices(Names names, Harness harness) throws Exception {
         harness.startService("database", List.of("--user", "postgres", "--env", "POSTGRES_PASSWORD=synthetic"),
-                List.of("postgres:17.12-alpine"), ".*listening on IPv4 address.*");
+                TRACE ? List.of("postgres:17.12-alpine", "-c", "log_statement=all", "-c", "log_disconnections=on",
+                        "-c", "log_line_prefix=%m|%p|") : List.of("postgres:17.12-alpine"),
+                ".*listening on IPv4 address.*");
         harness.startService("svix", List.of("--env", "WAIT_FOR=true", "--env",
                         "SVIX_DB_DSN=postgresql://postgres:synthetic@database/postgres", "--env", "SVIX_QUEUE_TYPE=memory",
-                        "--env", "SVIX_JWT_SECRET=synthetic-secret-for-this-test-only"), List.of(SERVER),
+                        "--env", "SVIX_LOG_LEVEL=" + (TRACE ? "trace" : "info"), "--env",
+                        "SVIX_JWT_SECRET=synthetic-secret-for-this-test-only"), List.of(SERVER),
                 ".*Background migration completed.*");
         token = Arrays.stream(harness.execute("svix", List.of(), List.of("svix-server", "jwt", "generate")).split("\\s+"))
                 .filter(word -> word.startsWith("eyJ")).findFirst().orElseThrow();

@@ -13,4 +13,17 @@ A separate run on 2026-12-24, stopped as soon as a message was in the database t
 | `State.FinishedAt` (the kill) | `2026-12-24T17:19:04.144936531Z` |
 | `State.StartedAt` (the restart) | `2026-12-24T17:19:07.019810846Z` |
 
-These files show when the two copies were stored. They do not show what happened inside the server.
+These files show when the two copies were stored. They do not show what happened inside the server. The second run does.
+
+## Second run, with every step written down
+
+The same test with `-Doutside.trace=true`. PostgreSQL logged every statement and the server logged at trace level. It
+stopped when `m26` (partition 1, offset 12) was stored twice.
+
+- [`trace-postgres.txt`](trace-postgres.txt): the seconds around the kill, the first retries and the second copy.
+- [`trace-server.txt`](trace-server.txt): the second of the kill. The request for `..._1_12` starts and never finishes.
+- [`trace-bridge.txt`](trace-bridge.txt): the whole log of the bridge.
+
+PostgreSQL got `COMMIT` at 18:28:57.539 and `ROLLBACK` at 18:28:57.543, and warned that there was no transaction in
+progress. The bridge ended at 18:28:57.544. The server had dropped the request while it waited for the answer to `COMMIT`.
+The message was stored, but the response never reached the idempotency cache.

@@ -1,0 +1,166 @@
+2026-12-24T18:28:56.915091Z  INFO svix_bridge: starting
+2026-12-24T18:28:56.915673Z  INFO svix_bridge: Starting JS Transformation Worker
+2026-12-24T18:28:56.955188Z  WARN svix_bridge: No receivers configured.
+2026-12-24T18:28:56.955565Z  INFO svix_bridge_plugin_kafka::input: Starting to listen for messages topic="in-47c8d77a"
+2026-12-24T18:28:56.955771Z  INFO svix_bridge::webhook_receiver: Listening on: 0.0.0.0:5000
+2026-12-24T18:29:00.378253Z  INFO svix_bridge: starting
+2026-12-24T18:29:00.381692Z  INFO svix_bridge: Starting JS Transformation Worker
+2026-12-24T18:29:00.425505Z  WARN svix_bridge: No receivers configured.
+2026-12-24T18:29:00.425745Z  INFO svix_bridge::webhook_receiver: Listening on: 0.0.0.0:5000
+2026-12-24T18:29:00.425808Z  INFO svix_bridge_plugin_kafka::input: Starting to listen for messages topic="in-47c8d77a"
+2026-12-24T18:29:43.131224Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:43.802891Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:44.575235Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:29:45.328387Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:45.998534Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:46.768909Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:29:47.817813Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:48.483740Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:49.260406Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:29:50.613317Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:51.284681Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:52.058820Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:29:53.713325Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:54.381426Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:55.151729Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:29:57.099337Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:57.766708Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:29:58.534935Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:00.795956Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:01.466131Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:02.235143Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:04.799476Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:05.468408Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:06.238991Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:09.098795Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:09.767917Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:10.537693Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:13.685858Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:14.356009Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:15.131132Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:18.601934Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:19.270344Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:20.043230Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:23.792607Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:24.463135Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:25.241243Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:29.000451Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:29.671458Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:30.447973Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:34.302047Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:34.970997Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:35.743325Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:39.491183Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:40.163250Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:40.933479Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:44.697535Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:45.367175Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:46.141492Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:49.896975Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:50.568200Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:51.341516Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:30:55.092025Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:55.760478Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:30:56.533286Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:00.308990Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:00.982218Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:01.752226Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:05.496795Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:06.166194Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:06.936177Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:10.677205Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:11.346739Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:12.117006Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:15.862058Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:16.533017Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:17.302223Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:21.047752Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:21.718982Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:22.491073Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:26.269036Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:26.938913Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:27.710741Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:31.453701Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:32.124580Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:32.894626Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:36.675867Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:37.345927Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:38.117660Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:41.868984Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:42.537139Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:43.307572Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:47.050282Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:47.718171Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:48.488952Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:52.256522Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:52.925478Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:53.696264Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:31:57.444264Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:58.114993Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:31:58.888292Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:02.640829Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:03.309773Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:04.080622Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:07.819766Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:08.487835Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:09.258467Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:13.007354Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:13.675534Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:14.445698Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:18.193247Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:18.862409Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:19.634178Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:23.374748Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:24.045607Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:24.819929Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:28.564044Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:29.231579Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:30.003807Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:33.745653Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:34.415967Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:35.189665Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:38.933425Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:39.603294Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:40.374151Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:44.112414Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:44.781376Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:45.550279Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:49.317934Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:49.984298Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:50.753476Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:54.495498Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:55.164511Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:32:55.938074Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:32:59.723370Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:00.392875Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:01.167709Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:04.910259Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:05.577645Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:06.348630Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:10.133675Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:10.801590Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:11.573890Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:15.313528Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:15.983253Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:16.759671Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:20.502203Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:21.169616Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:21.936872Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:25.679066Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:26.347021Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:27.119980Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:30.887861Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:31.555343Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:32.347289Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:36.090817Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:36.758976Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:37.530205Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:41.263781Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:41.932905Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:42.701761Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:46.440631Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:47.106651Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:47.876344Z ERROR svix_bridge_plugin_kafka::input: svix client error
+2026-12-24T18:33:51.609697Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:52.277623Z  WARN svix_bridge_plugin_kafka::input: failed to process payload from kafka error=svix client error error.sources=[Http error (status=500 Internal Server Error) None]
+2026-12-24T18:33:53.047021Z ERROR svix_bridge_plugin_kafka::input: svix client error
