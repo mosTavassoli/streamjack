@@ -7,8 +7,7 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 - Java 21. Maven 3.9+ only if you build the jar from a checkout. To skip the build, download
   `streamjack-consumer-cli.jar` from a [release](https://github.com/mosTavassoli/streamjack/releases/latest)
-  (0.5.0 or later). With 0.5.0, use the example below but follow
-  [Use your own disposable Kafka](#use-your-own-disposable-kafka) to run it.
+  (0.6.0 or later).
 - Docker running Linux containers, for the sample and for `--disposable-kafka` (Engine 28.3.3+). Leave local port
   `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
@@ -16,7 +15,9 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 ## Quickstart
 
-From the repository root, build the jar and run the [bundled sample](../streamjack-consumer/examples/sample.yaml):
+With a downloaded jar, continue with [your own consumer](#test-your-own-consumer).
+
+To try the sample first, get the source code. From the repository root, build the jar and run the [bundled sample](../streamjack-consumer/examples/sample.yaml):
 
 ```text
 mvn -q -pl streamjack-consumer -am -DskipTests package
@@ -24,7 +25,7 @@ java -jar streamjack-consumer/target/streamjack-consumer-cli.jar run streamjack-
 ```
 
 `--disposable-kafka` starts a fresh Kafka container, creates the topics, and removes the container after the
-trial. The first run downloads the Kafka image. The flag is not in the 0.5.0 release; build from a checkout to use it.
+trial. The first run downloads the Kafka image.
 
 Example output (paths abbreviated):
 
@@ -99,7 +100,7 @@ With this flag:
 
 ### Use your own disposable Kafka
 
-You need this with the 0.5.0 release, for an app in a container, or for topics with special settings. Pre-create
+You need this for an app in a container, or for topics with special settings. Pre-create
 three distinct, single-partition topics, with an empty input, and pick a fresh classic group. Without
 `--disposable-kafka`, the runner never creates topics. Use new topics and a new group for every run.
 
