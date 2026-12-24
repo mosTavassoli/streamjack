@@ -48,6 +48,53 @@ Before the first kill of an app, we commit a short file for it with:
 
 A record is **lost** if its offset was committed but its result is still missing after that wait.
 
+## What the rules mean in practice
+
+Written down on 2026-12-24 after ASTRA's plan review, before any code or run. The rules did not change.
+
+| Rule text | How we apply it |
+|---|---|
+| "App", not "connector" | A finished program that runs by itself. A part that needs another program to host it is a connector |
+| "Within 4 GB of memory" | The app and the services it needs, without Kafka and the proxy |
+| "First five commits" | Five commit **requests**. One request can cover several partitions and still counts once |
+| "Behave the same with and without the proxy" | Both runs give the correct result that we wrote down before. Timing and batches may differ |
+| "Three in four kill runs count" | Of all first-time kill runs, including missed and unfinished ones. An app without any kill point fails |
+| "Repeats 3 of 3 times" | The first finding, then three more runs with the same wrong result at the same planned point |
+| "Lost" | The commit covered the record, the result is missing, and the app has finished its work. If work is still pending at the end of the wait, the run does not count |
+| "Wrong final result" | Repeated sending is not enough. A stored duplicate counts if the project promises exactly-once |
+| "The app's code explains why" | We can point to the lines, including what the kill changed. Anything unexplained is published separately |
+| "Three attempts" | One attempt is one configuration that we start and check |
+
+## What the test code must do differently
+
+The first experiment's code is not enough for these apps. ASTRA found these gaps:
+
+- **Commits:** handle each request as one event, with a result for each partition. Save both the planned offset and the
+  one we really stopped.
+- **Before a commit:** the stored offset must still be below the planned one.
+- **After a commit:** the stored offset must equal the one we stopped. Read it again before the restart, to notice a
+  commit that was still on its way. If it is not clear, the run does not count.
+- **Several partitions:** check every partition, not only the first.
+- **Unfinished runs:** a run that is not settled at the deadline does not count. The first experiment could count it.
+- **Apps that finish by themselves (OLake):** send the records first, accept a successful exit, and allow a restart that
+  only repairs its position.
+- **Unsupported traffic:** stop with an error if an app uses transactions or an encrypted connection.
+- **Control:** only our driver on the computer controls Docker. No container gets the Docker socket. The app cannot reach
+  the channel between the proxy and the driver.
+- **Outside projects' own Docker setups are not used** if they ask for extra rights. The booking app's setup does.
+
+## Apps
+
+In this order. Each app gets its own result check before its first kill.
+
+| App | When it commits | Result check | Watch out for |
+|---|---|---|---|
+| Telegraf | Every second, after delivery | Our HTTP receiver | Its default Kafka version is too old for our Kafka. Set `kafka_version` |
+| Redpanda Connect | Every 5 seconds, after delivery | A Kafka output topic | Use the community build and the `kafka_franz` input |
+| go-zero-looklook | Every second, after handling | Orders in MySQL | It also commits when handling fails. Start its order service first |
+| Svix Bridge | After each record | Messages in our own Svix server | Starts at the newest record by default. Set `earliest` |
+| OLake Go | Once, near the end | Rows in the Iceberg table | Needs the most memory. Use the setting `consumer_group_id` |
+
 ## When an app does not work
 
 An app gets three attempts at a working configuration. If it still does not process our records in a run without a kill,
@@ -62,7 +109,12 @@ it is reported as **does not run** and counts against rule 1.
   result says nothing about them.
 - **Some choices need judgment,** such as whether something is an app or a framework. The full list with reasons is
   published so that others can check it.
-- **Containers are not a perfect wall** against harmful code. We also read each app's build files before building it.
+- **Containers are not a perfect wall** against harmful code. ASTRA suggested a disposable virtual machine for the builds.
+  The maintainer decided against it on 2026-12-24, because it takes too much time, and accepts this risk. Instead, builds
+  and apps get no access to our files, passwords or the Docker socket, and no extra rights. We also read each app's build
+  files before building it.
+- **A Docker network without internet may still reach services on the computer.** Before the first outside app runs, we
+  test from a container of our own what it can reach: the internet, the computer, and our control channel.
 
 ## Reviews
 

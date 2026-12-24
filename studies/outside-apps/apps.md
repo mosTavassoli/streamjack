@@ -51,14 +51,14 @@ The latest release of each project on the day of the choice.
 | 15 | Graylog2/graylog2-server | License (SSPL) is not open source |
 | 16 | didi/KnowStreaming | Admin tool |
 | 17 | dotnetcore/CAP | Library |
-| 18 | flexprice/flexprice | Its Kafka event consumer is under a commercial license |
+| 18 | flexprice/flexprice | Its Kafka event consumer is under a commercial license. Another consumer is not, but the server that runs it needs the commercial part |
 | 19 | apache/flink-cdc | Framework and connectors |
 | 20 | apache/camel | Framework |
 | 21 | MaterializeInc/materialize | License (BSL) is not open source |
 | 22 | apache/pinot | Assigns partitions itself, without a consumer group |
 | 23 | obsidiandynamics/kafdrop | Admin tool |
 | 24 | strimzi/strimzi-kafka-operator | Admin tool |
-| 25 | opengoofy/hippo4j | Library. Kafka appears only in an adapter and its example |
+| 25 | opengoofy/hippo4j | Library. Its Kafka example only writes to the log, so there is no result to read |
 | 26 | dpkp/kafka-python | Library |
 | 27 | ag2ai/faststream | Framework |
 | 28 | asyncapi/spec | Specification |
