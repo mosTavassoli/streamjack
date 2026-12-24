@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.6.0
+
+You can now test your own consumer without setting up Kafka: download `streamjack-consumer-cli.jar`, write one YAML file,
+and add `--disposable-kafka`. It works for apps that read from Kafka and write their result to Kafka.
 
 - **Kafka without setup ([ADR-0007](docs/adr/0007-disposable-kafka-for-one-trial.md)):** `run <config> --disposable-kafka`
   starts a fresh Kafka container for one trial, creates the three topics, and removes the container afterwards. The same
@@ -11,6 +14,9 @@
   agent-safety runner moved to `agent/`, and each experiment moved to `studies/` with its plan, results, and data.
   `mvn verify` now builds only the consumer tool; use `mvn -Pall verify` for everything. No behavior, contract, or
   artifact name changed.
+- **Experiment, not part of the tool:** [killing a consumer just before or after an offset commit](studies/commit-point-prototype/README.md)
+  reproduced the known loss in SmallRye #3655 without being told a stop time.
+- **Upstream reports:** [Svix #2926](docs/upstream.md) is new.
 
 ## 0.5.0
 

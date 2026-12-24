@@ -7,8 +7,7 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 - Java 21. Maven 3.9+ only if you build the jar from a checkout. To skip the build, download
   `streamjack-consumer-cli.jar` from a [release](https://github.com/mosTavassoli/streamjack/releases/latest)
-  (0.5.0 or later). With 0.5.0, use the example below but follow
-  [Use your own disposable Kafka](#use-your-own-disposable-kafka) to run it.
+  (0.6.0 or later).
 - Docker running Linux containers, for the sample and for `--disposable-kafka` (Engine 28.3.3+). Leave local port
   `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
@@ -16,15 +15,24 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 ## Quickstart
 
-From the repository root, build the jar and run the [bundled sample](../streamjack-consumer/examples/sample.yaml):
+Download `streamjack-consumer-cli.jar` and `sample.yaml` from the
+[release](https://github.com/mosTavassoli/streamjack/releases/latest) into an empty folder. The sample app is inside the
+jar. Run this in that folder:
+
+```text
+java -jar streamjack-consumer-cli.jar run sample.yaml sample-run --disposable-kafka
+```
+
+With the source code instead, build the jar and run the same [sample](../streamjack-consumer/examples/sample.yaml) from
+`streamjack-consumer/target`:
 
 ```text
 mvn -q -pl streamjack-consumer -am -DskipTests package
-java -jar streamjack-consumer/target/streamjack-consumer-cli.jar run streamjack-consumer/examples/sample.yaml streamjack-consumer/target/sample-run --disposable-kafka
+cd streamjack-consumer/target
+java -jar streamjack-consumer-cli.jar run ../examples/sample.yaml sample-run --disposable-kafka
 ```
-
 `--disposable-kafka` starts a fresh Kafka container, creates the topics, and removes the container after the
-trial. The first run downloads the Kafka image. The flag is not in the 0.5.0 release; build from a checkout to use it.
+trial. The first run downloads the Kafka image.
 
 Example output (paths abbreviated):
 
@@ -37,14 +45,14 @@ Records:
   ok: OK. Committed and seen once, in the output topic.
   fail: OK. Committed and seen once, in the DLQ.
 Technical: status=CLEAN, destination=PASS, timing=INCONCLUSIVE, evidence=COMPLETE
-Output folder: ...\streamjack-consumer\target\sample-run
-App stdout and stderr: ...\streamjack-consumer\target\sample-run\app.log
+Output folder: ...\sample-run
+App stdout and stderr: ...\sample-run\app.log
 ```
 
 The folder contains `history.json` (the evidence), `summary.json` (counts, verdicts and stop timing) and
 `app.log` (the app's stdout and stderr from its initial launch and, if it restarted, from its restart).
 Without an output folder argument, the CLI creates a fresh `streamjack-results/<id>/` directory.
-Use `java -jar streamjack-consumer/target/streamjack-consumer-cli.jar --help` for usage.
+Use `java -jar streamjack-consumer-cli.jar --help` for usage.
 
 To repeat the sample, run the same command with a new output folder.
 
@@ -99,7 +107,7 @@ With this flag:
 
 ### Use your own disposable Kafka
 
-You need this with the 0.5.0 release, for an app in a container, or for topics with special settings. Pre-create
+You need this for an app in a container, or for topics with special settings. Pre-create
 three distinct, single-partition topics, with an empty input, and pick a fresh classic group. Without
 `--disposable-kafka`, the runner never creates topics. Use new topics and a new group for every run.
 
