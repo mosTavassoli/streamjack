@@ -18,4 +18,4 @@
 
 - [x] 3.1 Code review by GPT-6.2 Sol: approved at `05e1d72`
 - [x] 3.2 `mvn -Pall verify` passes at `05e1d72` on Windows with Docker 29.5.2; only docs changed afterwards
-- [ ] 3.3 Maintainer review, including accepting ADR-0007
+- [x] 3.3 Maintainer review: merged as pull request #3, which accepts ADR-0007

@@ -1,0 +1,1979 @@
+[ {
+  "phase" : "observe-without-proxy",
+  "run" : {
+    "app" : "safe",
+    "point" : null,
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ ],
+    "millis" : 13033
+  }
+}, {
+  "phase" : "observe",
+  "run" : {
+    "app" : "safe",
+    "point" : null,
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 9840
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 16691
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 15187
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14995
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 16335
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 18528
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 15704
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 16129
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 16608
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 2,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 16103
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 15781
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 15723
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14768
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 15305
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 15084
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14850
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 3,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14617
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 3,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14620
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "safe",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 3,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14982
+  }
+}, {
+  "phase" : "observe-without-proxy",
+  "run" : {
+    "app" : "early",
+    "point" : null,
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ ],
+    "millis" : 8585
+  }
+}, {
+  "phase" : "observe",
+  "run" : {
+    "app" : "early",
+    "point" : null,
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 8677
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14729
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14551
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : null,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14664
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14578
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14584
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14580
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 15154
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14980
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "BEFORE"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 14611
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 33940
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 55794
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 1
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 1,
+    "records" : {
+      "r1" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 36950
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 34435
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 33793
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 2
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 2,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 33975
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 3,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 34198
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 3,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 34615
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "early",
+    "point" : {
+      "commit" : {
+        "group" : "app-#",
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 3
+      },
+      "when" : "AFTER"
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "storedAfterKill" : 3,
+    "records" : {
+      "r1" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r2" : {
+        "outputs" : 1,
+        "dlq" : 0,
+        "committed" : true
+      },
+      "r3" : {
+        "outputs" : 0,
+        "dlq" : 0,
+        "committed" : true
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 1
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 2
+    }, {
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 3
+    } ],
+    "millis" : 34416
+  }
+} ]

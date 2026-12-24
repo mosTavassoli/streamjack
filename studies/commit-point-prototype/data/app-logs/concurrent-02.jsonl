@@ -1,0 +1,16 @@
+{"sequence":1,"type":"HANDLER_STARTED","recordId":"fail-slow","source":"commit-point","monotonicNanos":1219777959187600,"topic":"in-a38a1e5e","partition":0,"offset":0}
+{"sequence":2,"type":"HANDLER_STARTED","recordId":"slow-ok","source":"commit-point","monotonicNanos":1219777996184900,"topic":"in-a38a1e5e","partition":0,"offset":3}
+{"sequence":3,"type":"HANDLER_STARTED","recordId":"fast-ok","source":"commit-point","monotonicNanos":1219777997251400,"topic":"in-a38a1e5e","partition":0,"offset":2}
+{"sequence":4,"type":"HANDLER_STARTED","recordId":"fail-fast","source":"commit-point","monotonicNanos":1219778013766000,"topic":"in-a38a1e5e","partition":0,"offset":1}
+{"sequence":5,"type":"HANDLER_FINISHED","recordId":"fail-slow","source":"commit-point","monotonicNanos":1219778015338100,"topic":"in-a38a1e5e","partition":0,"offset":0,"outcome":"FAILURE"}
+{"sequence":6,"type":"HANDLER_FINISHED","recordId":"fast-ok","source":"commit-point","monotonicNanos":1219778092228700,"topic":"in-a38a1e5e","partition":0,"offset":2,"outcome":"SUCCESS"}
+{"sequence":7,"type":"EFFECT_RECORDED","recordId":"fast-ok","source":"commit-point","monotonicNanos":1219778092446800,"topic":"in-a38a1e5e","partition":0,"offset":2}
+{"sequence":8,"type":"HANDLER_FINISHED","recordId":"fail-fast","source":"commit-point","monotonicNanos":1219778515551900,"topic":"in-a38a1e5e","partition":0,"offset":1,"outcome":"FAILURE"}
+{"sequence":9,"type":"HANDLER_STARTED","recordId":"fail-slow","source":"commit-point","monotonicNanos":1219779067781400,"retryCoordinates":{"topic":"in-a38a1e5e_retry_1000","partition":0,"offset":0}}
+{"sequence":10,"type":"HANDLER_STARTED","recordId":"fail-fast","source":"commit-point","monotonicNanos":1219779522047900,"retryCoordinates":{"topic":"in-a38a1e5e_retry_1000","partition":0,"offset":1}}
+{"sequence":11,"type":"HANDLER_FINISHED","recordId":"fail-fast","source":"commit-point","monotonicNanos":1219779545232600,"retryCoordinates":{"topic":"in-a38a1e5e_retry_1000","partition":0,"offset":1},"outcome":"SUCCESS"}
+{"sequence":12,"type":"EFFECT_RECORDED","recordId":"fail-fast","source":"commit-point","monotonicNanos":1219779545490700,"retryCoordinates":{"topic":"in-a38a1e5e_retry_1000","partition":0,"offset":1}}
+{"sequence":13,"type":"HANDLER_FINISHED","recordId":"slow-ok","source":"commit-point","monotonicNanos":1219788029868600,"topic":"in-a38a1e5e","partition":0,"offset":3,"outcome":"SUCCESS"}
+{"sequence":14,"type":"EFFECT_RECORDED","recordId":"slow-ok","source":"commit-point","monotonicNanos":1219788030074700,"topic":"in-a38a1e5e","partition":0,"offset":3}
+{"sequence":15,"type":"HANDLER_FINISHED","recordId":"fail-slow","source":"commit-point","monotonicNanos":1219789101144700,"retryCoordinates":{"topic":"in-a38a1e5e_retry_1000","partition":0,"offset":0},"outcome":"SUCCESS"}
+{"sequence":16,"type":"EFFECT_RECORDED","recordId":"fail-slow","source":"commit-point","monotonicNanos":1219789101466400,"retryCoordinates":{"topic":"in-a38a1e5e_retry_1000","partition":0,"offset":0}}

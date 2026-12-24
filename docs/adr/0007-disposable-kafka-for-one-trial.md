@@ -1,6 +1,6 @@
 # ADR-0007: Disposable Kafka for one trial
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-23
 
 ## Context

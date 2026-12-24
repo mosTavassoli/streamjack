@@ -16,13 +16,24 @@ To understand a change, read its files in this order:
 3. `design.md`: how it works, decisions, reviews, and known risks
 4. `tasks.md`: what was done and how it was checked
 
-## In a pull request
+## How we work
 
-1. Create `changes/<name>/` before coding. Keep it short and update it when the plan changes.
-2. If behavior does not change, put `skip_specs: true` in `.openspec.yaml` and leave out `specs/`.
-3. Check it: `npx --yes @fission-ai/openspec@2.4.2 validate --all --strict`
-4. After approval, archive it as the last commit before merging:
-   `npx --yes @fission-ai/openspec@2.4.2 archive <name> --yes`
+Work in this order. Nothing is pushed before step 5.
+
+1. **OpenSpec:** create `changes/<name>/` before coding. Keep it short. The maintainer approves the plan.
+2. **Apply:** write the code and tests. If the plan changes, update the change folder first.
+3. **Read the code:** the author reads the whole diff and runs the build before asking anyone else.
+4. **Review:** the maintainer and SOL (GPT-6.2 Sol) review it. Complex changes also get a review by ASTRA
+   (GPT-6.3 Astra). Fix the findings and record accepted risks in `design.md`.
+5. **Pull request:** push and open it only after the reviews are done.
+
+A change is complex if it affects a versioned contract, a verdict, security, process or container lifecycle, or
+concurrency. If in doubt, treat it as complex.
+
+- If behavior does not change, put `skip_specs: true` in `.openspec.yaml` and leave out `specs/`.
+- Check the files: `npx --yes @fission-ai/openspec@2.4.2 validate --all --strict`
+- After approval, archive the change as the last commit before merging:
+  `npx --yes @fission-ai/openspec@2.4.2 archive <name> --yes`
 
 In a change, link to other files from the repository root, like `/docs/design.md`. Archiving moves the folder, which
 breaks relative links.
