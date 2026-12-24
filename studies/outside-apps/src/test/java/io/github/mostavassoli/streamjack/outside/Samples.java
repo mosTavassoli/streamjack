@@ -1,6 +1,7 @@
 package io.github.mostavassoli.streamjack.outside;
 
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -49,6 +50,8 @@ record Samples(String name, int messageCount) implements App {
 
     @Override
     public Map<String, Integer> results(Names names, Harness harness) {
-        return harness.countKeys(names.topic("out"));
+        var results = new HashMap<String, Integer>();
+        harness.read(names.topic("out")).forEach(message -> results.merge(message.key(), 1, Integer::sum));
+        return results;
     }
 }

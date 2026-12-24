@@ -1,0 +1,27 @@
+# The project's own settings, without monitoring and tracing. The test fills in the names in capitals.
+Name: order-mq
+Mode: dev
+Log:
+  ServiceName: order-mq
+  Level: error
+Redis:
+  Host: redis:6379
+  Type: node
+PaymentUpdateStatusConf:
+  Name: PaymentUpdateStatus
+  Brokers:
+    - BOOTSTRAP
+  Group: GROUP
+  Topic: INPUT
+  Offset: first
+  Consumers: 1
+  Processors: 1
+OrderRpcConf:
+  Endpoints:
+    - order-rpc:2001
+  NonBlock: true
+# Not used when a payment arrives.
+UsercenterRpcConf:
+  Endpoints:
+    - 127.0.0.1:2004
+  NonBlock: true

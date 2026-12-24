@@ -26,7 +26,7 @@ final class Telegraf implements App {
 
     @Override
     public void startServices(Names names, Harness harness) throws Exception {
-        harness.startService("recorder", Docker.tool(HttpRecorder.class, List.of()), "READY");
+        harness.startService("recorder", List.of(), Docker.tool(HttpRecorder.class, List.of()), "READY");
     }
 
     @Override

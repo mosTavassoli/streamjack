@@ -90,7 +90,7 @@ In this order. Each app gets its own result check before its first kill.
 | App | When it commits | Result check | Watch out for |
 |---|---|---|---|
 | Telegraf | Every second, after delivery | Our HTTP receiver | Its default Kafka version is too old for our Kafka. Set `kafka_version` |
-| Redpanda Connect | Every 5 seconds, after delivery | A Kafka output topic | Use the community build and the `kafka_franz` input |
+| Redpanda Connect | Every 5 seconds, after delivery | A Kafka output topic | Use the community build. Use the `redpanda` input, because its documentation calls `kafka_franz` deprecated (changed before its first run) |
 | go-zero-looklook | Every second, after handling | Orders in MySQL | It also commits when handling fails. Start its order service first |
 | Svix Bridge | After each record | Messages in our own Svix server | Starts at the newest record by default. Set `earliest` |
 | OLake Go | Once, near the end | Rows in the Iceberg table | Needs the most memory. Use the setting `consumer_group_id` |

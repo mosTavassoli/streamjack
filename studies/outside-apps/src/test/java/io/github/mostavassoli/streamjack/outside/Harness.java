@@ -245,17 +245,23 @@ final class Harness implements AutoCloseable {
         }
     }
 
-    /** Starts a container for this run that the app reaches at {@code name}, and waits for a line in its log. */
-    void startService(String name, List<String> imageAndCommand, String readyLine) throws Exception {
-        services.put(name, lastLine(Docker.run(Docker.lockedDown("run", List.of("--detach", "--network", inner,
-                "--network-alias", name, "--memory", "512m"), imageAndCommand))));
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
-        while (serviceLog(name).lines().noneMatch(readyLine::equals)) {
+    /** Starts a container for this run that the app reaches at {@code name}, and waits for a matching log line. */
+    void startService(String name, List<String> options, List<String> imageAndCommand, String readyLine)
+            throws Exception {
+        services.put(name, lastLine(Docker.run(Docker.lockedDown("run", concat(List.of("--detach", "--network",
+                inner, "--network-alias", name, "--memory", "512m"), options), imageAndCommand))));
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(180);
+        while (serviceLog(name).lines().noneMatch(line -> line.matches(readyLine))) {
             if (System.nanoTime() > deadline) {
                 throw new IllegalStateException(name + " did not start: " + serviceLog(name));
             }
             Thread.sleep(PROBE);
         }
+    }
+
+    String execute(String service, List<String> options, List<String> command) throws Exception {
+        return Docker.run(concat(concat(concat(List.of("exec"), options), List.of(services.get(service))), command)
+                .toArray(String[]::new));
     }
 
     String serviceLog(String name) throws Exception {
@@ -430,9 +436,9 @@ final class Harness implements AutoCloseable {
         }
     }
 
-    /** For apps whose result is a Kafka topic: how often each key was written. */
-    Map<String, Integer> countKeys(String topic) {
-        var counts = new HashMap<String, Integer>();
+    /** Everything in the only partition of a topic. */
+    List<App.Message> read(String topic) {
+        var messages = new ArrayList<App.Message>();
         var partition = new TopicPartition(topic, 0);
         try (var consumer = new KafkaConsumer<String, String>(Map.of("bootstrap.servers", bootstrap,
                 "enable.auto.commit", false, "key.deserializer", StringDeserializer.class.getName(),
@@ -445,12 +451,12 @@ final class Harness implements AutoCloseable {
                 if (System.nanoTime() > deadline) {
                     throw new IllegalStateException("Could not read " + topic);
                 }
-                consumer.poll(Duration.ofMillis(200)).forEach(record -> counts.merge(record.key(), 1, Integer::sum));
+                consumer.poll(Duration.ofMillis(200)).forEach(record ->
+                        messages.add(new App.Message(record.key(), record.value())));
             }
         }
-        return counts;
+        return messages;
     }
-
     /** What a container on the inner or outer network can connect to. */
     Map<String, Boolean> reachable(boolean fromInner, List<String> addresses) throws Exception {
         var open = new LinkedHashMap<String, Boolean>();

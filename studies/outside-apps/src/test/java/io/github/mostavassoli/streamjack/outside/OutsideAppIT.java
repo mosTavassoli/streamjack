@@ -30,11 +30,13 @@ class OutsideAppIT {
     void run() throws Exception {
         App app = switch (System.getProperty("outside.app")) {
             case "telegraf" -> new Telegraf();
+            case "redpanda-connect" -> new RedpandaConnect();
+            case "go-zero-looklook" -> new GoZeroLooklook();
             default -> throw new IllegalArgumentException(System.getProperty("outside.app"));
         };
         var entries = new ArrayList<Entry>();
         try (var harness = new Harness(TARGET, app.name())) {
-            Docker.buildApp(TARGET.resolveSibling("apps"), app.name());
+            Docker.buildApp(TARGET.resolveSibling("apps"), app);
             assertCorrect(add(entries, "observe-without-proxy", harness.observeDirectly(app)));
             var observed = add(entries, "observe", harness.observe(app));
             assertCorrect(observed);

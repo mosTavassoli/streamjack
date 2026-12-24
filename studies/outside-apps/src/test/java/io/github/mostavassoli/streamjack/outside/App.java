@@ -26,6 +26,11 @@ interface App {
 
     String name();
 
+    /** Stages of the app's Dockerfile that become images of their own. Empty: the last stage is the only image. */
+    default List<String> imageTargets() {
+        return List.of();
+    }
+
     int inputPartitions();
 
     /** Roles of further topics, created with one partition each. */

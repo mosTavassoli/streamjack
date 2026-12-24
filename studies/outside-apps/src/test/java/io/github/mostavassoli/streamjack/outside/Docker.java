@@ -71,9 +71,30 @@ final class Docker {
         return "streamjack-outside-" + app + ":local";
     }
 
+    static String appImage(String app, String target) {
+        return "streamjack-outside-" + app + "-" + target + ":local";
+    }
+
     /** Builds from our Dockerfile, which downloads one exact commit. The build sees only that small folder. */
-    static void buildApp(Path apps, String app) throws IOException {
-        run("build", "--quiet", "--label", LABEL, "--tag", appImage(app), apps.resolve(app).toString());
+    static void buildApp(Path apps, App app) throws IOException {
+        String folder = apps.resolve(app.name()).toString();
+        if (app.imageTargets().isEmpty()) {
+            run("build", "--quiet", "--label", LABEL, "--tag", appImage(app.name()), folder);
+        }
+        for (String target : app.imageTargets()) {
+            run("build", "--quiet", "--label", LABEL, "--target", target, "--tag", appImage(app.name(), target),
+                    folder);
+        }
+    }
+
+    static void copyInto(String container, String path, String content) throws IOException {
+        var file = Files.createTempFile("outside-copy", ".txt");
+        try {
+            Files.writeString(file, content);
+            run("cp", file.toString(), container + ":" + path);
+        } finally {
+            Files.deleteIfExists(file);
+        }
     }
 
     static void removeLeftovers() throws IOException {
