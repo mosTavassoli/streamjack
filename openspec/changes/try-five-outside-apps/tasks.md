@@ -7,8 +7,8 @@
 
 ## 2. Choose the apps
 
-- [ ] 2.1 Save the search result, then go down the list and record every choice and skip with its reason
-- [ ] 2.2 Commit the five apps with their exact commits. Stop here if there are fewer than five
+- [x] 2.1 Save the search result, then go down the list and record every choice and skip with its reason
+- [x] 2.2 Commit the five apps with their exact commits. Stop here if there are fewer than five
 
 ## 3. Build the experiment
 
