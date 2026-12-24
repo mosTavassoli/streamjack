@@ -177,6 +177,7 @@ final class Harness implements AutoCloseable {
         var target = point == null ? null : new Point(point.before(), point.group().replace("#", id),
                 point.topic().replace("#", id), point.partition(), point.offset());
         var topicIds = createTopics(app, names);
+        app.startServices(names, this);
 
         String container = lastLine(Docker.run(Docker.lockedDown("create", concat(List.of("--network", inner,
                 "--memory", "4g"), app.options(names)), app.imageAndCommand(names))));
@@ -187,7 +188,6 @@ final class Harness implements AutoCloseable {
             if (proxy != null) {
                 proxy.awaitReady();
             }
-            app.startServices(names, this);
             app.prepare(container, names);
             Docker.run("start", container);
             var published = CompletableFuture.supplyAsync(() -> publish(app, names));

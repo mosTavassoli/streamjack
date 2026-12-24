@@ -1,0 +1,16 @@
+# Everything that is not set here keeps its default.
+senders:
+  - name: "payments"
+    input:
+      type: "kafka"
+      kafka_bootstrap_brokers: "${BOOTSTRAP}"
+      kafka_group_id: "${GROUP}"
+      kafka_topic: "${INPUT}"
+      kafka_security_protocol: "plaintext"
+      # The default (latest) skips records that arrived before the first commit.
+      kafka_auto_offset_reset: "earliest"
+    output:
+      type: "svix"
+      token: "${SVIX_TOKEN}"
+      options:
+        server_url: "http://svix:8071"

@@ -32,6 +32,7 @@ class OutsideAppIT {
             case "telegraf" -> new Telegraf();
             case "redpanda-connect" -> new RedpandaConnect();
             case "go-zero-looklook" -> new GoZeroLooklook();
+            case "svix-bridge" -> new SvixBridge();
             default -> throw new IllegalArgumentException(System.getProperty("outside.app"));
         };
         var entries = new ArrayList<Entry>();
