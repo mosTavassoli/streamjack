@@ -1,0 +1,32 @@
+# Tasks
+
+## 1. Plan
+
+- [x] 1.1 Maintainer approves this change, including the selection and pass-or-drop rules
+- [x] 1.2 Commit the approved rules before choosing any app
+
+## 2. Choose the apps
+
+- [ ] 2.1 Save the search result, then go down the list and record every choice and skip with its reason
+- [ ] 2.2 Commit the five apps with their exact commits. Stop here if there are fewer than five
+
+## 3. Build the experiment
+
+- [ ] 3.1 Proxy and test driver in containers (test: the two sample apps from the first experiment give the same results)
+- [ ] 3.2 Kill at the first commit at or past an offset (test: an app that commits on a timer)
+- [ ] 3.3 Check that a running app cannot reach the internet
+
+## 4. Run it, one app at a time
+
+- [ ] 4.1 Read the app's build files, build it, and get it working without a kill
+- [ ] 4.2 Commit its result check before its first kill
+- [ ] 4.3 Run it with and without the proxy, run the kill points, and repeat every problem three times
+- [ ] 4.4 Save every run, including those that do not count
+
+## 5. Decide
+
+- [ ] 5.1 Write the results page with a clear **pass** or **drop**
+- [ ] 5.2 Author reads the diff, and `mvn -Pall verify` passes
+- [ ] 5.3 Reviews by SOL, ASTRA and the maintainer
+- [ ] 5.4 Maintainer decides what to tell the projects, before their names are published
+- [ ] 5.5 Open the pull request, for a pass or a drop
