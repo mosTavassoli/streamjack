@@ -75,9 +75,10 @@ final class SvixBridge implements App {
         return Duration.ofSeconds(10);
     }
 
+    /** Longer than the five minutes after which the Svix server cleans up an unfinished request. */
     @Override
     public Duration patience() {
-        return Duration.ofSeconds(60);
+        return Duration.ofSeconds(400);
     }
 
     /** Counts the messages that the Svix server stored. */

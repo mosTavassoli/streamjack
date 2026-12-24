@@ -21,3 +21,19 @@ Written on 2026-12-24, after two runs without a kill and before the first kill.
 - **Waiting:** it commits after every record. We wait until nothing changed for 10 seconds, and at least 60 seconds for a
   missing message.
 - **Kill points:** both sides of the first five commits, chosen by the test in its own run without a kill.
+
+## The one correction, after the first try
+
+In the first try only 3 of 10 kill runs counted ([data](../../data/svix-bridge-first-try.json)). Two mistakes in our own test:
+
+1. **Commits on their way.** The bridge sends a commit after each record without waiting for the answer. When we stopped
+   one commit, up to 17 later ones were already on their way, so Kafka stored a later offset. The proxy now lets one
+   commit through at a time, for all apps. The sample apps must still give the known answers with this.
+2. **Waiting too short.** In two runs the bridge got error 500 for the same message again and again, and we stopped after
+   60 seconds. The server's code explains it: a request that breaks off leaves a mark for its key. The mark should end
+   after 5 seconds, but
+   [`set_raw_if_not_exists`](https://github.com/svix/svix-webhooks/blob/v2.11.2/server/svix-server/src/core/cache/memory.rs#L82-L94)
+   does not look at the time, so only the cleanup every 5 minutes removes it. We now wait 400 seconds.
+
+A partition that stands still for up to 5 minutes is not a lost record or a wrong final result, so by our rules it does
+not count as a finding. We report it separately. What is right, lost or wrong did not change.

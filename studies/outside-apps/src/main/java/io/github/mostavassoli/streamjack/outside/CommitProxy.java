@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
 import org.apache.kafka.common.protocol.ApiKeys;
 import org.apache.kafka.common.protocol.ByteBufferAccessor;
 import org.apache.kafka.common.requests.OffsetCommitRequest;
@@ -57,6 +58,8 @@ public final class CommitProxy {
     private final Set<Socket> open = ConcurrentHashMap.newKeySet();
     private final CountDownLatch released = new CountDownLatch(1);
     private final CountDownLatch resumed = new CountDownLatch(1);
+    /** Only one commit is on its way at a time. Otherwise later ones reach the broker before the app can be stopped. */
+    private final Semaphore oneCommit = new Semaphore(1);
     private volatile boolean frozen;
     private Target target;
     private int inFlight;
@@ -109,6 +112,8 @@ public final class CommitProxy {
             var pending = new ConcurrentHashMap<Integer, Commit>();
             daemon(() -> pump(client, broker, (frame, send) -> request(frame, pending, send)));
             pump(broker, client, (frame, send) -> response(frame, pending, send));
+            // This connection is gone, and with it the answer that the next commit would wait for.
+            pending.keySet().forEach(id -> answered(pending, id));
         } catch (IOException refused) {
             say("PROBLEM", "broker connection: " + refused);
             close(client);
@@ -178,21 +183,28 @@ public final class CommitProxy {
                 name(topic.name(), topic.topicId().toString()), partition.partitionIndex(),
                 partition.committedOffset(), (short) 0))));
         var commit = new Commit(header.apiVersion(), data.groupId(), entries);
-        synchronized (this) {
-            if (target != null && target.before() && target.hit(commit)) {
-                hold(commit);
-                return;
+        oneCommit.acquireUninterruptibly();
+        pending.put(header.correlationId(), commit);
+        try {
+            synchronized (this) {
+                if (target != null && target.before() && target.hit(commit)) {
+                    hold(commit);
+                    throw new IOException("the app was killed");
+                }
+                // Inside the lock, so that no commit can pass one that is being held.
+                inFlight++;
+                send.run();
             }
-            // Inside the lock, so that no commit can pass one that is being held.
-            pending.put(header.correlationId(), commit);
-            inFlight++;
-            send.run();
+        } catch (IOException gone) {
+            answered(pending, header.correlationId());
+            throw gone;
         }
     }
 
     private void response(byte[] frame, Map<Integer, Commit> pending, Send send) throws IOException {
         var buffer = ByteBuffer.wrap(frame);
-        var asked = pending.remove(buffer.getInt(0));
+        int id = buffer.getInt(0);
+        var asked = pending.get(id);
         if (asked == null) {
             send.run();
             return;
@@ -211,10 +223,18 @@ public final class CommitProxy {
             report("COMMIT", answered, null);
             if (target != null && !target.before() && target.hit(answered)) {
                 hold(answered);
+                answered(pending, id);
                 return;
             }
         }
+        answered(pending, id);
         send.run();
+    }
+
+    private void answered(Map<Integer, Commit> pending, int id) {
+        if (pending.remove(id) != null) {
+            oneCommit.release();
+        }
     }
 
     /** Called with the lock held. Keeps every connection silent until the app is dead, then drops them all. */
