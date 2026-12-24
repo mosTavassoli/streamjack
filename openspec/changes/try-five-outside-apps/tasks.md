@@ -23,6 +23,8 @@
 - [ ] 4.3 Run it with and without the proxy, run the kill points, and repeat every problem three times
 - [ ] 4.4 Save every run, including those that do not count
 
+Done so far: Telegraf (10 of 10 kill runs count, no loss).
+
 ## 5. Decide
 
 - [ ] 5.1 Write the results page with a clear **pass** or **drop**
