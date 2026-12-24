@@ -15,15 +15,22 @@ or dead-letter topic (DLQ). Your app runs in a separate process or container. It
 
 ## Quickstart
 
-With a downloaded jar, continue with [your own consumer](#test-your-own-consumer).
+Download `streamjack-consumer-cli.jar` and `sample.yaml` from the
+[release](https://github.com/mosTavassoli/streamjack/releases/latest) into an empty folder. The sample app is inside the
+jar. Run this in that folder:
 
-To try the sample first, get the source code. From the repository root, build the jar and run the [bundled sample](../streamjack-consumer/examples/sample.yaml):
+```text
+java -jar streamjack-consumer-cli.jar run sample.yaml sample-run --disposable-kafka
+```
+
+With the source code instead, build the jar and run the same [sample](../streamjack-consumer/examples/sample.yaml) from
+`streamjack-consumer/target`:
 
 ```text
 mvn -q -pl streamjack-consumer -am -DskipTests package
-java -jar streamjack-consumer/target/streamjack-consumer-cli.jar run streamjack-consumer/examples/sample.yaml streamjack-consumer/target/sample-run --disposable-kafka
+cd streamjack-consumer/target
+java -jar streamjack-consumer-cli.jar run ../examples/sample.yaml sample-run --disposable-kafka
 ```
-
 `--disposable-kafka` starts a fresh Kafka container, creates the topics, and removes the container after the
 trial. The first run downloads the Kafka image.
 
@@ -38,14 +45,14 @@ Records:
   ok: OK. Committed and seen once, in the output topic.
   fail: OK. Committed and seen once, in the DLQ.
 Technical: status=CLEAN, destination=PASS, timing=INCONCLUSIVE, evidence=COMPLETE
-Output folder: ...\streamjack-consumer\target\sample-run
-App stdout and stderr: ...\streamjack-consumer\target\sample-run\app.log
+Output folder: ...\sample-run
+App stdout and stderr: ...\sample-run\app.log
 ```
 
 The folder contains `history.json` (the evidence), `summary.json` (counts, verdicts and stop timing) and
 `app.log` (the app's stdout and stderr from its initial launch and, if it restarted, from its restart).
 Without an output folder argument, the CLI creates a fresh `streamjack-results/<id>/` directory.
-Use `java -jar streamjack-consumer/target/streamjack-consumer-cli.jar --help` for usage.
+Use `java -jar streamjack-consumer-cli.jar --help` for usage.
 
 To repeat the sample, run the same command with a new output folder.
 

@@ -11,6 +11,7 @@ topics before they can test their app.
 
 - Version 0.6.0 everywhere, and a changelog entry made from the unreleased notes.
 - The guide and the README no longer say that the flag needs a build from a checkout.
+- `sample.yaml` is part of the release and works next to the downloaded JAR. Before, it needed the source code.
 
 No code changes, except for the version number.
 

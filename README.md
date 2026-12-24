@@ -8,8 +8,8 @@
 
 **Kill your Kafka consumer mid-flight and see what you lost.**
 
-Streamjack starts your Kafka app, stops it in the middle of its work, restarts it, and tells you which records were
-lost or processed twice. It works on ordinary consumers and on AI agents that read from Kafka. Your app runs in its
+Streamjack starts your Kafka app, stops it in the middle of its work, restarts it, and tells you which results are
+missing or there twice. It works on ordinary consumers and on AI agents that read from Kafka. Your app runs in its
 own process and needs no Streamjack library.
 
 ## See it catch a bug
