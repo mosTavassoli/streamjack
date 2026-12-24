@@ -44,7 +44,7 @@ A clean result covers only the crash you tested. It does not prove that the cons
 
 ## What it found
 
-We reported seven problems to Spring, SmallRye, and Micronaut, or confirmed ones that others had reported. Each has a
+We reported eight problems to Spring, SmallRye, Micronaut, and Svix, or confirmed ones that others had reported. Each has a
 runnable reproducer. See [upstream reports](docs/upstream.md) for the status and who fixed what.
 
 <a name="findings"></a>
