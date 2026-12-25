@@ -13,7 +13,7 @@ spec:
     start:
       - java
       - "-cp"
-      - streamjack-consumer/target/streamjack-consumer-cli.jar
+      - streamjack-consumer-cli.jar
       - io.github.mostavassoli.streamjack.consumer.SampleConsumer
       - "127.0.0.1:9092"
       - streamjack-sample-in

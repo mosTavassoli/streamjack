@@ -5,7 +5,7 @@
     <parent>
         <groupId>io.github.mostavassoli.streamjack</groupId>
         <artifactId>streamjack-parent</artifactId>
-        <version>0.5.0</version>
+        <version>0.6.0</version>
     </parent>
     <artifactId>consumer-testkit</artifactId>
     <name>streamjack consumer testkit</name>

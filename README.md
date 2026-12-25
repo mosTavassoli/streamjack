@@ -8,8 +8,8 @@
 
 **Kill your Kafka consumer mid-flight and see what you lost.**
 
-Streamjack starts your Kafka app, stops it in the middle of its work, restarts it, and tells you which records were
-lost or processed twice. It works on ordinary consumers and on AI agents that read from Kafka. Your app runs in its
+Streamjack starts your Kafka app, stops it in the middle of its work, restarts it, and tells you which results are
+missing or there twice. It works on ordinary consumers and on AI agents that read from Kafka. Your app runs in its
 own process and needs no Streamjack library.
 
 ## See it catch a bug
@@ -35,8 +35,8 @@ crash moment, not proof that sequential processing is always safe. [How it works
 
 ## Test your own consumer
 
-Follow the [quickstart](docs/test-your-consumer.md): one YAML file, one command. When built from a checkout, Streamjack
-can start a throwaway Kafka for each run (`--disposable-kafka`, not in the 0.5.0 release). If your app or
+Follow the [quickstart](docs/test-your-consumer.md): one YAML file, one command. Streamjack can start a
+throwaway Kafka for each run (`--disposable-kafka`). If your app or
 agent calls a tool, a [fake HTTP action](docs/test-your-consumer.md#count-simulated-http-actions) counts missing or
 repeated calls without real refunds or emails.
 
@@ -44,7 +44,7 @@ A clean result covers only the crash you tested. It does not prove that the cons
 
 ## What it found
 
-We reported seven problems to Spring, SmallRye, and Micronaut, or confirmed ones that others had reported. Each has a
+We reported eight problems to Spring, SmallRye, Micronaut, and Svix, or confirmed ones that others had reported. Each has a
 runnable reproducer. See [upstream reports](docs/upstream.md) for the status and who fixed what.
 
 <a name="findings"></a>
