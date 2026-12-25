@@ -51,6 +51,19 @@ class ConsumerConfigTest {
                 new ConsumerConfig.Input("poison", "fail poison", Map.of())), config.records());
     }
 
+    @Test
+    void takesAResultCommandInsteadOfAnOutputTopic(@TempDir Path temp) throws Exception {
+        String yaml = CONFIG.replace(", output: demo-output, dlq: demo-dlq}", "}")
+                .replace("  stop:", "  results: {command: [psql, -Atc, 'SELECT id FROM orders']}\n  stop:");
+        var config = ConsumerConfig.read(Files.writeString(temp.resolve("test.yaml"), yaml));
+        assertEquals(List.of("psql", "-Atc", "SELECT id FROM orders"), config.results().command());
+        assertEquals(List.of("demo-input"), config.topics().all());
+        assertEquals(List.of(), config.topics().destinations());
+        var withDlq = ConsumerConfig.read(Files.writeString(temp.resolve("dlq.yaml"),
+                yaml.replace("input: demo-input}", "input: demo-input, dlq: demo-dlq}")));
+        assertEquals(List.of("demo-dlq"), withDlq.topics().destinations());
+    }
+
     @ParameterizedTest
     @MethodSource("invalid")
     void rejectsInvalidConfigBeforeAnySideEffects(String yaml, String message, @TempDir Path temp) throws Exception {
@@ -68,6 +81,11 @@ class ConsumerConfigTest {
         return Stream.of(
                 changed("v1alpha1", "v2", "apiVersion must be streamjack.dev/v1alpha1"),
                 changed("kind: ConsumerTest", "kind: Scenario", "kind must be ConsumerTest"),
+                changed("  stop:", "  results: {command: [psql]}\n  stop:", "spec.topics.output must be left out"),
+                changed("  stop:", "  results: {command: []}\n  stop:", "spec.results.command must be a non-empty"),
+                changed("  stop:", "  results: {command: [psql]}\n  action: {path: /refund}\n  stop:",
+                        "cannot be used together"),
+                changed(", output: demo-output", "", "spec.topics.output must be a string"),
                 changed("kind: ConsumerTest", "kind: 17", "kind must be a string"),
                 changed("kind: ConsumerTest\n", "", "kind must be a string"),
                 changed("spec:\n", "spec:\n  extra: anything\n", "spec.extra is unknown"),

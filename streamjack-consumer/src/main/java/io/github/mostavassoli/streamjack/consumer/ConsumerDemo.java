@@ -20,6 +20,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import org.apache.kafka.clients.admin.Admin;
 import org.apache.kafka.clients.admin.MemberDescription;
@@ -61,8 +62,15 @@ final class ConsumerDemo {
         String restartedOwner = null;
         List<ProcessHandle> children;
         ActionCounter counter;
+        var results = config.results() == null ? null : new ResultCommand(config.results().command(),
+                correlationToId.keySet(), appLog == null ? null : appLog.resolveSibling(ResultCommand.FILE),
+                ResultCommand.TIMEOUT, clock);
+        var reading = new AtomicReference<ResultCommand.Reading>();
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
             var baseline = TrialPreflight.capture(admin, config);
+            if (results != null) {
+                requireNoOldResults(results);
+            }
             counter = actionLog == null ? null : new ActionCounter(actionLog, config.action(), correlationToId.keySet());
             try (counter;
                  var observer = new TopicObserver(config.bootstrap(), baseline.destinationEnds());
@@ -99,7 +107,7 @@ final class ConsumerDemo {
                         restartedOwner = RestartObservation.run(stopped, processes, config.start(),
                                 wait -> groupView(admin, config.group(), input, wait).owners(), config.assignmentTimeout(),
                                 clock, reasons, owner -> observeRestart(config, input, admin, baseline, observer,
-                                        originals, events, reasons, clock, correlationToId));
+                                        originals, events, reasons, clock, correlationToId, results, reading));
                     }
                 } finally {
                     reasons.addAll(processes.stop().issues());
@@ -114,7 +122,43 @@ final class ConsumerDemo {
             collectActions(actionLog, config, correlationToId, originals, events, reasons);
         }
         var history = Histories.finish(UUID.randomUUID().toString(), events, reasons);
-        return new Run(history, children, timing, restartedOwner);
+        return new Run(history, children, timing, restartedOwner, reading.get());
+    }
+
+    private static void requireNoOldResults(ResultCommand results) throws InterruptedException, TrialPreflight.Rejected {
+        try {
+            var old = results.read().counts().keySet();
+            if (!old.isEmpty()) {
+                throw new TrialPreflight.Rejected("Results already contain " + old.size()
+                        + " test record(s) before the trial, for example " + old.iterator().next());
+            }
+        } catch (ResultCommand.Failed failed) {
+            throw new TrialPreflight.Rejected(failed.getMessage() + ". It must work before the app starts. If your"
+                    + " app creates its own table, create it before the trial");
+        }
+    }
+
+    /** Records what the command printed. A failed reading makes the evidence partial and records nothing. */
+    private static void collectResults(ResultCommand results, ConsumerConfig config, Map<String, String> correlationToId,
+                                       Map<String, Coordinates> originals, List<HistoryEvent> events,
+                                       List<String> reasons, AtomicReference<ResultCommand.Reading> reading)
+            throws InterruptedException {
+        try {
+            var stable = results.readStable(config.quiet());
+            reading.set(stable);
+            correlationToId.forEach((correlation, id) -> {
+                int count = stable.counts().getOrDefault(correlation, 0);
+                if (count > 0 && !originals.containsKey(id)) {
+                    reasons.add("Results contain a test record that was not sent: " + id);
+                } else {
+                    for (int one = 0; one < count; one++) {
+                        add(events, EFFECT_RECORDED, id, ResultCommand.SOURCE, originals.get(id), config.group(), "restart");
+                    }
+                }
+            });
+        } catch (ResultCommand.Failed failed) {
+            reasons.add(failed.getMessage());
+        }
     }
 
     static void collectActions(Path log, ConsumerConfig config, Map<String, String> correlationToId,
@@ -138,7 +182,8 @@ final class ConsumerDemo {
     private static void observeRestart(ConsumerConfig config, TopicPartition input, Admin admin,
                                        TrialPreflight.Baseline baseline, TopicObserver observer,
                                        Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons,
-                                       MonotonicClock clock, Map<String, String> correlationToId)
+                                       MonotonicClock clock, Map<String, String> correlationToId,
+                                       ResultCommand results, AtomicReference<ResultCommand.Reading> reading)
             throws InterruptedException {
         transition(events, RESTARTED, originals, config.group(), "restart");
         long end = originals.values().stream().mapToLong(Coordinates::offset).max().orElse(-1) + 1;
@@ -147,6 +192,9 @@ final class ConsumerDemo {
                 committed -> addCommit(events, input, config.group(), committed, "restart"));
         if (end > 0 && !covered) {
             reasons.add("Recovery deadline expired without a commit covering all published inputs");
+        }
+        if (results != null) {
+            collectResults(results, config, correlationToId, originals, events, reasons, reading);
         }
         var published = new LinkedHashMap<>(correlationToId);
         published.entrySet().removeIf(entry -> !originals.containsKey(entry.getValue()));
@@ -256,9 +304,10 @@ final class ConsumerDemo {
                 coordinates.partition(), coordinates.offset(), null, group, null, null, phase, null, null));
     }
 
-    record Run(History history, List<ProcessHandle> children, TimedStop.Timing timing, String restartedOwner) {
+    record Run(History history, List<ProcessHandle> children, TimedStop.Timing timing, String restartedOwner,
+               ResultCommand.Reading results) {
         ConsumerTestCli.Evidence evidence() {
-            return new ConsumerTestCli.Evidence(history, timing);
+            return new ConsumerTestCli.Evidence(history, timing, results);
         }
     }
 }

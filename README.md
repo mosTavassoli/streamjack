@@ -36,7 +36,8 @@ crash moment, not proof that sequential processing is always safe. [How it works
 ## Test your own consumer
 
 Follow the [quickstart](docs/test-your-consumer.md): one YAML file, one command. Streamjack can start a
-throwaway Kafka for each run (`--disposable-kafka`). If your app or
+throwaway Kafka for each run (`--disposable-kafka`). It checks an output topic or, when built from a checkout,
+[your database](docs/test-your-consumer.md#check-results-in-a-database). If your app or
 agent calls a tool, a [fake HTTP action](docs/test-your-consumer.md#count-simulated-http-actions) counts missing or
 repeated calls without real refunds or emails.
 

@@ -252,6 +252,28 @@ The summary adds `inputs[].action` only for action trials and counts those effec
 destination count; existing duplicate-output/DLQ diagnostics still apply. Incomplete trial evidence makes
 the action verdict `INCONCLUSIVE`, even if observed counts are available.
 
+## Consumer trials: result command
+
+The optional `spec.results.command` is another backward-compatible addition to `ConsumerTest`. It is an argument list,
+run without a shell and with the runner's own rights and environment, like `spec.commands.start`. It replaces
+`spec.topics.output`, makes `spec.topics.dlq` optional, and cannot be combined with `spec.action`.
+
+Each nonempty line of its standard output, without surrounding spaces, is one stored result. A line that equals the
+correlation of an input (its key, or the configured header value) counts for that input. Other lines are only counted.
+The output is untrusted: at most 1 MiB, 10,000 results and 30 seconds per reading, and its text is never shown. Standard error is
+appended to `results.log`.
+
+The first reading is part of the preflight. If it fails or contains an input's correlation, the trial is rejected before
+the app starts. After the recovery window the command runs repeatedly until all readings over `quietSeconds` are the
+same. No reading starts later than twice that time plus 60 seconds. A failed reading, or results that keep changing, make the evidence
+partial, record no result, and leave `inputs[].results` out. This is what keeps an unreachable database from looking
+like lost records. It relies on the command's exit code: a command that fails but exits with 0 cannot be noticed.
+
+Each matching line of the last reading becomes an `EFFECT_RECORDED` event with source `result-command` and the input's
+Kafka coordinates. `streamjack.dev/history/v1alpha1` is unchanged. In `summary.json`, `inputs[].results` holds the count
+per input, `resultLines` holds matched and other lines, and `DUPLICATE_RESULT` is a new reason. They appear only in
+trials with a result command.
+
 ## Delivery history contract (streamjack.dev/history/v1alpha1)
 
 A history is one JSON object. It is separate from the scenario and report contracts. The reader rejects unknown

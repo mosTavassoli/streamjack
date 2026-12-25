@@ -36,12 +36,13 @@ final class TrialPreflight {
             if (ends.get(partition(config.topics().input())) != 0L) {
                 throw new Rejected("Input topic must be empty: " + config.topics().input());
             }
-            requireUncompacted(List.of(config.topics().output(), config.topics().dlq()), destinations ->
-                    admin.describeConfigs(destinations).all().get(IO.toNanos(), TimeUnit.NANOSECONDS));
+            var destinations = config.topics().destinations();
+            requireUncompacted(destinations, resources ->
+                    admin.describeConfigs(resources).all().get(IO.toNanos(), TimeUnit.NANOSECONDS));
             requireFreshGroup(admin, config.group());
-            return new Baseline(ids, Map.of(
-                    partition(config.topics().output()), ends.get(partition(config.topics().output())),
-                    partition(config.topics().dlq()), ends.get(partition(config.topics().dlq()))));
+            var destinationEnds = new LinkedHashMap<TopicPartition, Long>();
+            destinations.forEach(topic -> destinationEnds.put(partition(topic), ends.get(partition(topic))));
+            return new Baseline(ids, Map.copyOf(destinationEnds));
         } catch (ExecutionException | TimeoutException failed) {
             throw new Rejected("Could not verify topic metadata, cleanup policies, broker ends or consumer group", failed);
         }
