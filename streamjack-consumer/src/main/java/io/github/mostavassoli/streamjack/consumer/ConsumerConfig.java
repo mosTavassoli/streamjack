@@ -13,30 +13,44 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 record ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records,
                       Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet,
-                      String correlationHeader, Action action) {
+                      String correlationHeader, Action action, Results results) {
     private static final String VERSION = "streamjack.dev/v1alpha1";
     private static final int MAX_RECORDS = 1000;
     private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .build()).enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
+    ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records,
+                   Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet,
+                   String correlationHeader, Action action) {
+        this(bootstrap, topics, group, start, records, stop, schedule, assignmentTimeout, recoveryTimeout, quiet,
+                correlationHeader, action, null);
+    }
+
     static ConsumerConfig read(Path file) throws IOException {
         var root = object(YAML.readTree(file.toFile()), "config", "apiVersion", "kind", "spec");
         require(VERSION.equals(text(root.path("apiVersion"), "apiVersion")), "apiVersion must be " + VERSION);
         require("ConsumerTest".equals(text(root.path("kind"), "kind")), "kind must be ConsumerTest");
         var spec = object(root.path("spec"), "spec", "bootstrap", "topics", "group", "commands", "records",
-                "stop", "schedule", "timeouts", "correlationHeader", "action");
+                "stop", "schedule", "timeouts", "correlationHeader", "action", "results");
         String correlationHeader = spec.has("correlationHeader")
                 ? name(spec.path("correlationHeader"), "spec.correlationHeader") : null;
         Action action = spec.has("action") ? action(spec.path("action")) : null;
+        Results results = spec.has("results") ? new Results(argv(object(spec.path("results"), "spec.results", "command")
+                .path("command"), "spec.results.command")) : null;
+        require(action == null || results == null, "spec.action and spec.results cannot be used together");
         String bootstrap = nonblank(spec.path("bootstrap"), "spec.bootstrap");
         var topics = object(spec.path("topics"), "spec.topics", "input", "output", "dlq");
-        var names = new Topics(topic(topics, "input"), topic(topics, "output"), topic(topics, "dlq"));
-        require(new HashSet<>(names.all()).size() == 3, "spec.topics must be distinct");
+        require(results == null || !topics.has("output"), "spec.topics.output must be left out when spec.results is set");
+        var names = new Topics(topic(topics, "input"), results == null ? topic(topics, "output") : null,
+                results == null || topics.has("dlq") ? topic(topics, "dlq") : null);
+        require(new HashSet<>(names.all()).size() == names.all().size(), "spec.topics must be distinct");
         var group = object(spec.path("group"), "spec.group", "type", "id");
         String groupType = nonblank(group.path("type"), "spec.group.type");
         require(!"share".equals(groupType), "spec.group.type: share is not supported yet");
@@ -68,7 +82,7 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                 new Stop(stopCommand, Duration.ofSeconds(stopSeconds)),
                 new Schedule(Duration.ofMillis(delay), Duration.ofMillis(tolerance)),
                 seconds(timeouts, "assignmentSeconds", 45), seconds(timeouts, "recoverySeconds", 15),
-                seconds(timeouts, "quietSeconds", 2), correlationHeader, action);
+                seconds(timeouts, "quietSeconds", 2), correlationHeader, action, results);
     }
 
     private static Action action(JsonNode node) {
@@ -214,10 +228,18 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         }
     }
 
+    /** With {@link Results} there is no output topic, and the DLQ is optional. Both are null when absent. */
     record Topics(String input, String output, String dlq) {
         List<String> all() {
-            return List.of(input, output, dlq);
+            return Stream.of(input, output, dlq).filter(Objects::nonNull).toList();
         }
+
+        List<String> destinations() {
+            return Stream.of(output, dlq).filter(Objects::nonNull).toList();
+        }
+    }
+
+    record Results(List<String> command) {
     }
 
     record Input(String key, String value, Map<String, String> headers) {

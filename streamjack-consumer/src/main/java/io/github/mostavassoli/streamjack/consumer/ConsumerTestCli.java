@@ -21,9 +21,10 @@ public final class ConsumerTestCli {
             Only run config files you trust: they launch local commands.
             Topics must be pre-created, unless you pass --disposable-kafka. It needs Docker 28.3.3 or
             later and spec.bootstrap set to 127.0.0.1:<port>. It starts a fresh Kafka container on that port, creates
-            the three topics, and removes the container after the trial.
+            the configured topics, and removes the container after the trial.
             Writes history.json, summary.json and app.log (your app's own output) to the output folder
             (default: streamjack-results/<id>). Action trials also write actions.jsonl.
+            Trials with spec.results also write results.log (what your result command printed as errors).
 
             Exit codes:
               0  CLEAN or help
@@ -84,7 +85,8 @@ public final class ConsumerTestCli {
             } else {
                 evidence = collect.run(config, appLog);
             }
-            var summary = TrialSummary.from(evidence.history(), evidence.timing(), config.action() != null);
+            var summary = TrialSummary.from(evidence.history(), evidence.timing(), config.action() != null,
+                    config.results() != null, evidence.results());
             var json = new ObjectMapper().writerWithDefaultPrettyPrinter();
             json.writeValue(artifacts.resolve("history.json").toFile(), evidence.history());
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);
@@ -129,6 +131,10 @@ public final class ConsumerTestCli {
         void close();
     }
 
-    record Evidence(History history, TimedStop.Timing timing) {
+    /** {@code results} is null without a result command, and when its results could not be read. */
+    record Evidence(History history, TimedStop.Timing timing, ResultCommand.Reading results) {
+        Evidence(History history, TimedStop.Timing timing) {
+            this(history, timing, null);
+        }
     }
 }

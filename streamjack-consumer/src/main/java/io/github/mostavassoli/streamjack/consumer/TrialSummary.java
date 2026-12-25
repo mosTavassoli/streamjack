@@ -15,11 +15,16 @@ import java.util.Locale;
 /** Summarizes an M6 history, in which destination events already represent distinct log positions. */
 record TrialSummary(String runId, Status status, List<Reason> reasons, History.Completeness completeness,
                     List<Input> inputs, TimedStop.Timing stopTiming, DeliveryChecks.Result missingExpectedDestination,
-                    DeliveryChecks.Result acknowledgedBeforeCompletion) {
+                    DeliveryChecks.Result acknowledgedBeforeCompletion,
+                    @JsonInclude(JsonInclude.Include.NON_NULL) ResultLines resultLines) {
+    /** What the result command printed: lines that name a test record, and all others. */
+    record ResultLines(int matched, int other) {
+    }
+
     enum Status { CLEAN, NOT_CLEAN, MISSED_WINDOW }
 
     enum Reason { DUPLICATE_OUTPUT, DUPLICATE_DLQ, BOTH_DESTINATIONS, UNSETTLED, MISSING_DESTINATION,
-        PARTIAL_EVIDENCE, NO_INPUTS, MISSED_WINDOW, DUPLICATED_ACTION, MISSING_ACTION }
+        PARTIAL_EVIDENCE, NO_INPUTS, MISSED_WINDOW, DUPLICATED_ACTION, MISSING_ACTION, DUPLICATE_RESULT }
 
     enum ActionVerdict { OK, DUPLICATED_ACTION, MISSING, INCONCLUSIVE }
 
@@ -27,9 +32,15 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
     }
 
     record Input(String recordId, boolean settled, int outputs, int dlq, boolean bothDestinations,
-                 List<Reason> reasons, @JsonInclude(JsonInclude.Include.NON_NULL) ActionResult action) {
+                 List<Reason> reasons, @JsonInclude(JsonInclude.Include.NON_NULL) ActionResult action,
+                 @JsonInclude(JsonInclude.Include.NON_NULL) Integer results) {
         Input(String recordId, boolean settled, int outputs, int dlq, boolean bothDestinations, List<Reason> reasons) {
-            this(recordId, settled, outputs, dlq, bothDestinations, reasons, null);
+            this(recordId, settled, outputs, dlq, bothDestinations, reasons, null, null);
+        }
+
+        Input(String recordId, boolean settled, int outputs, int dlq, boolean bothDestinations, List<Reason> reasons,
+              ActionResult action) {
+            this(recordId, settled, outputs, dlq, bothDestinations, reasons, action, null);
         }
     }
 
@@ -42,12 +53,19 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
     }
 
     static TrialSummary from(History history, TimedStop.Timing stopTiming, boolean expectActions) {
+        return from(history, stopTiming, expectActions, false, null);
+    }
+
+    /** With {@code expectResults}, each record is expected once in the results or in the DLQ. */
+    static TrialSummary from(History history, TimedStop.Timing stopTiming, boolean expectActions, boolean expectResults,
+                             ResultCommand.Reading reading) {
         var destination = DeliveryChecks.missingExpectedDestination(history);
         var timing = DeliveryChecks.acknowledgedBeforeCompletion(history);
         var unsettled = new HashSet<>(destination.unsettledRecordIds());
         var outputCounts = new HashMap<String, Integer>();
         var dlqCounts = new HashMap<String, Integer>();
         var actionCounts = new HashMap<String, Integer>();
+        var resultCounts = new HashMap<String, Integer>();
         if (expectActions) {
             DeliveryChecks.effectCounts(history, ActionCounter.SOURCE).forEach(effect ->
                     actionCounts.put(effect.recordId(), effect.eventSequences().size()));
@@ -57,7 +75,9 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
             switch (event.type()) {
                 case PRODUCED -> produced.add(event.recordId());
                 case EFFECT_RECORDED -> {
-                    if (!ActionCounter.SOURCE.equals(event.source())) {
+                    if (ResultCommand.SOURCE.equals(event.source())) {
+                        resultCounts.merge(event.recordId(), 1, Integer::sum);
+                    } else if (!ActionCounter.SOURCE.equals(event.source())) {
                         outputCounts.merge(event.recordId(), 1, Integer::sum);
                     }
                 }
@@ -81,7 +101,8 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
             var inputReasons = new ArrayList<Reason>();
             int outputs = outputCounts.getOrDefault(id, 0);
             int dlq = dlqCounts.getOrDefault(id, 0);
-            boolean both = outputs > 0 && dlq > 0;
+            int results = resultCounts.getOrDefault(id, 0);
+            boolean both = outputs + results > 0 && dlq > 0;
             boolean settled = !unsettled.contains(id);
             if (!settled) {
                 inputReasons.add(Reason.UNSETTLED);
@@ -89,13 +110,16 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
             if (outputs > 1) {
                 inputReasons.add(Reason.DUPLICATE_OUTPUT);
             }
+            if (results > 1) {
+                inputReasons.add(Reason.DUPLICATE_RESULT);
+            }
             if (dlq > 1) {
                 inputReasons.add(Reason.DUPLICATE_DLQ);
             }
             if (both) {
                 inputReasons.add(Reason.BOTH_DESTINATIONS);
             }
-            if (!expectActions && outputs == 0 && dlq == 0) {
+            if (!expectActions && outputs + results == 0 && dlq == 0) {
                 inputReasons.add(Reason.MISSING_DESTINATION);
             }
             ActionResult action = null;
@@ -112,11 +136,13 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                 action = new ActionResult(count, verdict);
             }
             reasons.addAll(inputReasons);
-            inputs.add(new Input(id, settled, outputs, dlq, both, List.copyOf(inputReasons), action));
+            inputs.add(new Input(id, settled, outputs, dlq, both, List.copyOf(inputReasons), action,
+                    expectResults ? results : null));
         }
         Status status = missed ? Status.MISSED_WINDOW : reasons.isEmpty() ? Status.CLEAN : Status.NOT_CLEAN;
         return new TrialSummary(history.runId(), status, List.copyOf(reasons), history.completeness(),
-                List.copyOf(inputs), stopTiming, destination, timing);
+                List.copyOf(inputs), stopTiming, destination, timing, reading == null ? null : new ResultLines(
+                        reading.counts().values().stream().mapToInt(Integer::intValue).sum(), reading.otherLines()));
     }
 
     /** Plain-language report. The labels in summary.json stay unchanged; the last line repeats them. */
@@ -124,20 +150,28 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
         boolean partial = completeness.status() == History.Status.PARTIAL;
         boolean missed = status == Status.MISSED_WINDOW;
         boolean actions = inputs.stream().anyMatch(input -> input.action() != null);
+        boolean results = inputs.stream().anyMatch(input -> input.results() != null);
         var text = new StringBuilder("Result: ").append(missed
                 ? "NOT VERIFIED. The planned stop or recovery could not be confirmed."
                 : partial ? "NOT VERIFIED. The evidence is incomplete."
                 : status == Status.CLEAN
                         ? actions ? "CLEAN. Every test record was covered by a commit and recorded exactly one action."
+                        : results ? "CLEAN. Every test record was covered by a commit and seen once, in the results or the DLQ."
                         : "CLEAN. Every test record was covered by a commit and seen once, in the output topic or the DLQ."
                         : "NOT CLEAN. At least one test record needs attention.").append('\n');
         text.append(partial
                 ? "Evidence: PARTIAL. Details: " + completeness.reasons() + "\n"
+                : results ? "Evidence: complete. Committed offsets and the results were read, and the DLQ if one is set.\n"
                 : "Evidence: complete. Committed offsets, the output topic and the DLQ"
                         + (actions ? " and the action log" : "") + " were all read.\n");
         if (stopTiming != null && stopTiming.actualStopDelayNanos() != null && !inputs.isEmpty()) {
             text.append(String.format(Locale.ROOT, "Stop: initiated %.1f s after the last test record was written.%n",
                     stopTiming.actualStopDelayNanos() / 1_000_000_000.0));
+        }
+        if (resultLines != null) {
+            text.append("Results: %d line(s) named a test record, %d did not.%s%n".formatted(resultLines.matched(),
+                    resultLines.other(), resultLines.matched() == 0
+                            ? " Nothing matched, so check first that the command prints the record keys." : ""));
         }
         if (inputs.isEmpty()) {
             text.append("No test records were written, so nothing was checked.\n");
@@ -169,20 +203,24 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                             || reason == Reason.DUPLICATE_DLQ || reason == Reason.BOTH_DESTINATIONS)
                             ? " Kafka destination anomaly." : "");
         }
-        String counts = "output topic: %d, DLQ: %d".formatted(input.outputs(), input.dlq());
-        if (input.outputs() == 0 && input.dlq() == 0) {
+        // A trial uses either an output topic or a result command, never both.
+        boolean command = input.results() != null;
+        int stored = command ? input.results() : input.outputs();
+        String place = command ? "the results" : "the output topic";
+        String counts = "%s: %d, DLQ: %d".formatted(command ? "results" : "output topic", stored, input.dlq());
+        if (stored == 0 && input.dlq() == 0) {
             return input.settled()
-                    ? "POSSIBLE LOSS. A committed offset covered this record, but it was not seen in the output topic or the DLQ "
+                    ? "POSSIBLE LOSS. A committed offset covered this record, but it was not seen in " + place + " or the DLQ "
                             + "while streamjack watched after the restart."
                     : "NOT SETTLED. No committed offset covered this record; it may be read again.";
         }
-        if (input.outputs() > 1 || input.dlq() > 1) {
-            return "DUPLICATED. Seen %d times (%s).".formatted(input.outputs() + input.dlq(), counts);
+        if (stored > 1 || input.dlq() > 1) {
+            return "DUPLICATED. Seen %d times (%s).".formatted(stored + input.dlq(), counts);
         }
         if (input.bothDestinations()) {
-            return "DUPLICATED. Seen twice, once in the output topic and once in the DLQ.";
+            return "DUPLICATED. Seen twice, once in " + place + " and once in the DLQ.";
         }
-        String where = input.outputs() == 1 ? "the output topic" : "the DLQ";
+        String where = stored == 1 ? place : "the DLQ";
         return input.settled()
                 ? "OK. Committed and seen once, in " + where + "."
                 : "NOT SETTLED. Seen once, in " + where + ", but no committed offset covered this record.";
