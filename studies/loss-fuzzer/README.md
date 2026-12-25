@@ -100,8 +100,8 @@ Each invocation saves the CLI history, summary, log and exit code alongside the 
 
 The 7 seconds above were chosen by someone who knew the bug. On 2026-12-25 the
 [`explore` command](../../docs/test-your-consumer.md#find-the-kill-moment-automatically) got only the config files in
-[`explore/`](explore/) and no time. It is our own tool on a bug that we already knew, on one Windows machine, once for
-each version.
+[`explore/`](explore/) and no time. It is our own tool on a bug that we already knew, on one Windows machine, first
+once for each version.
 
 | Version of the app | After commit 1 | Other kill moments |
 |---|---|---|
@@ -111,9 +111,10 @@ each version.
 "Both trials before a commit" means before commit 1 and before commit 2, each with its three repeats. The app made only two
 commits that moved the offset, so there were four kill moments. All 27 trials counted. They took 20 and 16 minutes.
 
-After a code review changed `explore`, we ran the concurrent version
+After the first of two code reviews changed `explore`, we ran the concurrent version
 [once more](explore/smallrye-concurrent-2.result.json). All 15 trials counted. `fail-slow` was again possibly lost in 4 of 4
-trials after commit 1, and this time also in 1 of 4 before commit 2. The app's own log explains the difference: in that
+trials after commit 1, and this time also in 1 of 4 before commit 2. The
+[app's own log](explore/smallrye-concurrent-2.app-history.jsonl) of these four trials explains the difference: in that
 trial the kill came while the retry of `fail-slow` was still running. In the other three it had finished about a second
 after `slow-ok`, before the kill. So a moment without a loss in the table above does not prove that it is safe. We did not run
 the sequential version again.

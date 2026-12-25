@@ -295,17 +295,22 @@ instant: the kill takes time, and the app can still do work that is not Kafka tr
 Planned offsets come from the trial without a kill, which runs with and without the proxy. Both must be right, or no kill
 is tried. If only the one with the proxy is wrong, the result is `NOT_VERIFIED`, because the proxy may be the cause.
 Otherwise, the result is `PROBLEM_FOUND` if any counted trial has a problem, `NOTHING_FOUND` if none has and at least three
-in four kill moments count, and otherwise `NOT_VERIFIED`.
+in four kill moments count, and otherwise `NOT_VERIFIED`. Two trials that met the same commit count as one moment, even if
+they planned different ones.
+
+A trial in which the app did not finish the last records does not count. If a record before them was committed but has no
+result, it is listed in `suspected`, the moment is repeated, and the result cannot be `NOTHING_FOUND`.
 
 `explore.json` (`streamjack.dev/explore/v1alpha1`) holds `result`, `message` and `trials`. Each trial has `folder`,
 `moment`, `plannedOffset`, `status` (`COUNTED`, `NOT_REACHED`, `WRONG_MOMENT`, `INCOMPLETE`), `reasons`, `kill`
-(`commitOffset`, `millis`, `storedOffset`), `lost` and `repeated`. It is written after every trial, with the result
+(`commitOffset`, `millis`, `storedOffset`), `lost`, `repeated` and, only if there are any, `suspected`. It is written after every trial, with the result
 `UNFINISHED` until the end. A trial with a kill that is rejected before the app starts is listed as `INCOMPLETE`, and the
 others still run. After any other failure nothing more is started, because the app could still be running.
 
 `spec.reset.command` is an optional addition to `ConsumerTest`, for `run` and `explore`. It runs without a shell
-for at most 60 seconds, after the Kafka checks and before the app starts, so a trial that cannot run deletes nothing. If it
-fails, the trial is rejected. Its work must be done when it exits: a process that it leaves in the background is not
+for at most 60 seconds, after the Kafka checks and before the app starts, so a trial without a working Kafka deletes
+nothing. The app itself can still fail to start afterwards. If the command fails, the trial is rejected. If it cannot be
+stopped after the time limit, nothing more is started. Its work must be done when it exits: a process that it leaves in the background is not
 noticed.
 
 ## Delivery history contract (streamjack.dev/history/v1alpha1)

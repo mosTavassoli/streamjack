@@ -75,6 +75,26 @@ class ExplorerTest {
     }
 
     @Test
+    void countsTheSameCommitOnlyOnce() throws Exception {
+        // Each trial commits both records at once, so nothing ever happens at the commit of offset 1.
+        var report = explore((moment, target) -> new Outcome(Status.COUNTED, List.of(),
+                target == null ? null : new CommitTrial.Kill(2, 0, target.before() ? 0L : 2L), List.of(1L, 2L), summary(1), history()));
+        assertEquals(Explorer.Result.NOT_VERIFIED, report.result());
+        assertTrue(report.message().contains("2 of 4 kill moments could be tested"), report.message());
+    }
+
+    @Test
+    void neverSaysNothingFoundIfARecordLooksLostInATrialThatDoesNotCount() throws Exception {
+        var report = explore((moment, target) -> target != null && !target.before() && target.offset() == 1
+                ? new Outcome(Status.INCOMPLETE, List.of(ConsumerDemo.TAIL_OPEN), null, List.of(), summary(0), history())
+                : outcome(Status.COUNTED, 1));
+        assertEquals(Explorer.Result.NOT_VERIFIED, report.result());
+        assertTrue(report.message().contains("A record looks lost"), report.message());
+        assertEquals(4, report.trials().stream().filter(trial -> List.of("a").equals(trial.suspected())).count());
+        assertTrue(report.trials().stream().allMatch(trial -> trial.lost().isEmpty()));
+    }
+
+    @Test
     void doesNotBlameTheAppForAProblemThatOnlyTheProxyShows() throws Exception {
         var report = new Explorer(folder, NOWHERE, (trial, viaProxy, target) -> outcome(Status.COUNTED, viaProxy ? 0 : 1)).run(2);
         assertEquals(Explorer.Result.NOT_VERIFIED, report.result());

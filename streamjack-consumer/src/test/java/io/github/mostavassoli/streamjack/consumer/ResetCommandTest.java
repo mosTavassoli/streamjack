@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -36,11 +37,35 @@ class ResetCommandTest {
         assertTrue(missing.getMessage().contains("could not be started"), missing.getMessage());
     }
 
+    @Test
+    void stopsASlowCommandWithItsChildren() throws Exception {
+        var file = folder.resolve("child");
+        var slow = assertThrows(TrialPreflight.Rejected.class, () -> ResetCommand.run(
+                java(Slow.class.getName(), file.toString()), folder.resolve(ResetCommand.FILE), Duration.ofSeconds(8)));
+        assertTrue(slow.getMessage().contains("did not finish"), slow.getMessage());
+        long child = Long.parseLong(Files.readString(file));
+        assertFalse(ProcessHandle.of(child).map(ProcessHandle::isAlive).orElse(false));
+    }
+
     private static List<String> java(String... arguments) {
         var command = new ArrayList<>(List.of(ProcessHandle.current().info().command().orElseThrow(), "-cp",
                 System.getProperty("java.class.path")));
         command.addAll(List.of(arguments));
         return command;
+    }
+
+    /** Starts itself once more, notes that process, and never ends. */
+    public static final class Slow {
+        private Slow() {
+        }
+
+        public static void main(String[] args) throws Exception {
+            if (args.length > 0) {
+                var child = new ProcessBuilder(java(Slow.class.getName())).inheritIO().start();
+                Files.writeString(Path.of(args[0]), "" + child.pid());
+            }
+            Thread.sleep(Duration.ofMinutes(5));
+        }
     }
 
     public static final class Clear {

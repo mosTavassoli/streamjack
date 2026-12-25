@@ -83,19 +83,19 @@ final class CommitTrial {
                 correlationToId.keySet(), folder.resolve(ResultCommand.FILE), ResultCommand.TIMEOUT, clock);
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
             var baseline = TrialPreflight.capture(admin, config);
-            if (config.reset() != null) {
-                ResetCommand.run(config.reset().command(), folder.resolve(ResetCommand.FILE));
-            }
-            if (results != null) {
-                ConsumerDemo.requireNoOldResults(results);
-            }
             Files.writeString(appLog, "");
             var hit = new CompletableFuture<Hit>();
             try (var observer = new TopicObserver(config.bootstrap(), baseline.destinationEnds());
                  var processes = new ProcessController(config.stop(), argv -> ProcessController.launch(argv, appLog), clock);
-                 var proxy = route.appPort() == null ? null : new CommitProxy(route.appPort(), route.brokerPort(),
-                         config.group(), input.topic(), baseline.topicIds().get(input.topic()).toString(), target,
+                 var proxy = route.appPort() == null ? null : proxy(route, baseline, target,
                          offset -> kill(processes, offset, hit))) {
+                // Last, because it can delete data: Kafka is ready and the proxy has its port.
+                if (config.reset() != null) {
+                    ResetCommand.run(config.reset().command(), folder.resolve(ResetCommand.FILE));
+                }
+                if (results != null) {
+                    ConsumerDemo.requireNoOldResults(results);
+                }
                 var trial = new Running(admin, baseline, observer, processes, results);
                 var app = processes.start(config.start());
                 var first = AssignmentObserver.await(wait -> ConsumerDemo.groupView(admin, config.group(), input, wait)
@@ -125,6 +125,16 @@ final class CommitTrial {
         }
         var summary = TrialSummary.from(history, null, false, results != null, reading.get());
         return new Outcome(status, history.completeness().reasons(), kill, commits, summary, history);
+    }
+
+    private CommitProxy proxy(Route route, TrialPreflight.Baseline baseline, CommitProxy.Target target,
+                              CommitProxy.OnHit onHit) throws TrialPreflight.Rejected {
+        try {
+            return new CommitProxy(route.appPort(), route.brokerPort(), config.group(), input.topic(),
+                    baseline.topicIds().get(input.topic()).toString(), target, onHit);
+        } catch (IOException taken) {
+            throw new TrialPreflight.Rejected("Could not listen on port " + route.appPort() + ": " + taken.getMessage(), taken);
+        }
     }
 
     private record Running(Admin admin, TrialPreflight.Baseline baseline, TopicObserver observer,

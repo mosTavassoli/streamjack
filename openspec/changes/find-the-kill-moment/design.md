@@ -58,5 +58,17 @@ ASTRA (GPT-6.3 Astra, medium) reviewed it first: not ready, 11 findings. All wer
 | No note that `spec.schedule` is ignored | Fixed |
 | Memory and connections of the proxy are not limited in total | Partly accepted: messages are no longer copied twice. Only the app under test connects, on this machine |
 
-Also accepted: records sent just after an early kill are listed before the stop in `history.json`. The verdict does not use
+SOL (GPT-6.2 Sol, medium) then reviewed the fixed version: not ready, 7 findings.
+
+| Finding | What we did |
+|---|---|
+| A blocked connection to Kafka could block the end of a trial | Fixed |
+| Two trials that met the same commit counted as two moments | Fixed: they count as one |
+| A likely loss was not visible if the app did not finish later records | Shown as `suspected`, repeated, and never "nothing found". It is still no proven loss, the same rule as in `run` |
+| After a reset command took too long, its child processes were not waited for | Fixed. If they cannot be stopped, nothing more is started |
+| The reset command ran before the proxy had its port | Fixed. The promise in the design page is narrower now |
+| The app's log behind the second SmallRye run was not published | Published for the four trials |
+| A commit still counts if the app closed that connection while it waited for its turn | Accepted: the app did send it and is killed before Kafka has it, so what the trial shows is true |
+
+Neither reviewer ran the code. Also accepted: records sent just after an early kill are listed before the stop in `history.json`. The verdict does not use
 that order.

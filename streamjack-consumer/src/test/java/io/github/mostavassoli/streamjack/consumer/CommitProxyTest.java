@@ -11,6 +11,7 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import org.apache.kafka.common.Uuid;
 import org.apache.kafka.common.message.InitProducerIdRequestData;
 import org.apache.kafka.common.message.OffsetCommitRequestData;
 import org.apache.kafka.common.message.OffsetCommitResponseData;
@@ -28,6 +29,9 @@ import org.junit.jupiter.api.Timeout;
 @Timeout(30)
 class CommitProxyTest {
     private static final short COMMIT_VERSION = 8;
+    /** From this version on, a topic is named by its ID. */
+    private static final short COMMIT_BY_ID = 10;
+    private static final Uuid TOPIC_ID = Uuid.randomUuid();
     private static final int SILENCE_MILLIS = 300;
 
     private ServerSocket broker;
@@ -142,6 +146,43 @@ class CommitProxyTest {
     }
 
     @Test
+    void knowsTheTopicByItsId() throws Exception {
+        start(null, offset -> fail("no kill was asked for"));
+        var link = connect();
+        long offset = 1;
+        for (var id : List.of(Uuid.randomUuid(), TOPIC_ID)) {
+            link.app.send(request(ApiKeys.OFFSET_COMMIT, COMMIT_BY_ID, 1, new OffsetCommitRequestData().setGroupId("group")
+                    .setTopics(List.of(new OffsetCommitRequestData.OffsetCommitRequestTopic().setTopicId(id).setPartitions(
+                            List.of(new OffsetCommitRequestData.OffsetCommitRequestPartition().setCommittedOffset(offset++)))))));
+            link.kafka.receive();
+            link.kafka.send(bytes(RequestUtils.serialize(new ResponseHeaderData().setCorrelationId(1),
+                    ApiKeys.OFFSET_COMMIT.responseHeaderVersion(COMMIT_BY_ID), new OffsetCommitResponseData().setTopics(List.of(
+                            new OffsetCommitResponseData.OffsetCommitResponseTopic().setTopicId(id).setPartitions(List.of(
+                                    new OffsetCommitResponseData.OffsetCommitResponsePartition())))), COMMIT_BY_ID)));
+            link.app.receive();
+        }
+        assertEquals(List.of(2L), proxy.commits());
+    }
+
+    /** The broker accepts the connection but never reads, so a big commit cannot be passed on. */
+    @Test
+    void canBeAskedAndClosedWhileKafkaDoesNotRead() throws Exception {
+        start(null, offset -> fail("no kill was asked for"));
+        var link = connect();
+        var partitions = java.util.stream.IntStream.range(0, 1_000_000).mapToObj(partition ->
+                new OffsetCommitRequestData.OffsetCommitRequestPartition().setPartitionIndex(partition)).toList();
+        var big = request(ApiKeys.OFFSET_COMMIT, COMMIT_VERSION, 1, new OffsetCommitRequestData().setGroupId("group")
+                .setTopics(List.of(new OffsetCommitRequestData.OffsetCommitRequestTopic().setName("in").setPartitions(partitions))));
+        link.app.send(big);
+        Thread.sleep(2 * SILENCE_MILLIS);
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(5), () -> {
+            assertEquals(List.of(), proxy.commits());
+            proxy.close();
+        });
+        assertTrue(link.app.ended());
+    }
+
+    @Test
     void noticesTransactionsButNotEveryIdempotentProducer() throws Exception {
         start(null, offset -> fail("no kill was asked for"));
         var link = connect();
@@ -163,7 +204,7 @@ class CommitProxyTest {
     }
 
     private void start(CommitProxy.Target target, CommitProxy.OnHit onHit) throws IOException {
-        proxy = new CommitProxy(port, broker.getLocalPort(), "group", "in", "id", target, onHit);
+        proxy = new CommitProxy(port, broker.getLocalPort(), "group", "in", TOPIC_ID.toString(), target, onHit);
     }
 
     private record Link(Peer app, Peer kafka) {

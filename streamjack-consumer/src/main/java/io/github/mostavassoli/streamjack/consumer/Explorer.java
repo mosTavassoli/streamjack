@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,9 +29,10 @@ final class Explorer {
         Outcome run(Path folder, boolean viaProxy, CommitProxy.Target target) throws Exception;
     }
 
+    /** {@code suspected}: records that look lost in a trial that does not count, only because later ones were not finished. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     record Trial(String folder, String moment, Long plannedOffset, Status status, List<String> reasons,
-                 CommitTrial.Kill kill, List<String> lost, List<String> repeated) {
+                 CommitTrial.Kill kill, List<String> lost, List<String> repeated, List<String> suspected) {
         boolean problem() {
             return status == Status.COUNTED && !(lost.isEmpty() && repeated.isEmpty());
         }
@@ -86,15 +88,19 @@ final class Explorer {
             return report(Result.NOT_VERIFIED, "The app made no commit, so nothing was tested.");
         }
         int kills = 0;
-        int counted = 0;
+        // By the commit that was really hit: two trials that planned different commits can meet the same one.
+        var tested = new HashSet<String>();
         for (int commit = 0; commit < offsets.size(); commit++) {
             for (boolean before : new boolean[] {true, false}) {
                 var target = new CommitProxy.Target(before, offsets.get(commit));
                 String moment = (before ? "before" : "after") + " commit " + (commit + 1);
                 trial(moment, true, target);
                 kills++;
-                counted += trials.getLast().status() == Status.COUNTED ? 1 : 0;
-                if (trials.getLast().problem()) {
+                var first = trials.getLast();
+                if (first.status() == Status.COUNTED) {
+                    tested.add(before + " " + (first.kill() == null ? target.offset() : first.kill().commitOffset()));
+                }
+                if (first.problem() || first.suspected() != null) {
                     for (int repeat = 0; repeat < REPEATS; repeat++) {
                         trial(moment, true, target);
                     }
@@ -102,17 +108,21 @@ final class Explorer {
             }
         }
         long problems = trials.stream().filter(Trial::problem).map(Trial::moment).distinct().count();
-        String tested = "%d of %d kill moments could be tested.".formatted(counted, kills);
+        String coverage = "%d of %d kill moments could be tested.".formatted(tested.size(), kills);
         if (problems > 0) {
             long losses = trials.stream().filter(trial -> !trial.lost().isEmpty()).map(Trial::moment).distinct().count();
             return report(Result.PROBLEM_FOUND, (losses > 0
                     ? "%d of %d kill moments possibly lost a record. ".formatted(losses, kills)
                     : "%d of %d kill moments repeated a record, and none lost one. Most Kafka apps repeat work after a crash. "
-                            .formatted(problems, kills) + "It is a bug if yours must not. ") + tested);
+                            .formatted(problems, kills) + "It is a bug if yours must not. ") + coverage);
+        }
+        if (trials.stream().anyMatch(trial -> trial.suspected() != null)) {
+            return report(Result.NOT_VERIFIED, "A record looks lost, but only in trials that do not count, because the app did "
+                    + "not finish the later records. Try a longer spec.timeouts.recoverySeconds. " + coverage);
         }
         // The same limit as in the experiments: fewer say too little about the app.
-        return 4 * counted >= 3 * kills ? report(Result.NOTHING_FOUND, "Nothing was lost or repeated. " + tested)
-                : report(Result.NOT_VERIFIED, "Nothing was lost or repeated, but too little was tested. " + tested);
+        return 4 * tested.size() >= 3 * kills ? report(Result.NOTHING_FOUND, "Nothing was lost or repeated. " + coverage)
+                : report(Result.NOT_VERIFIED, "Nothing was lost or repeated, but too little was tested. " + coverage);
     }
 
     /** The first commits that moved the offset forward. */
@@ -138,7 +148,7 @@ final class Explorer {
             outcome = runner.run(folder, viaProxy, target);
         } catch (Exception failed) {
             add(new Trial(name, moment, planned, Status.INCOMPLETE, List.of("The trial could not run: "
-                    + (failed.getMessage() == null ? failed : failed.getMessage())), null, List.of(), List.of()));
+                    + (failed.getMessage() == null ? failed : failed.getMessage())), null, List.of(), List.of(), null));
             if (target != null && failed instanceof TrialPreflight.Rejected) {
                 return null;
             }
@@ -148,8 +158,10 @@ final class Explorer {
         var lost = keys(outcome, input -> input.settled() && count(input) == 0);
         var repeated = keys(outcome, input -> count(input) > 1);
         boolean counted = outcome.status() == Status.COUNTED;
+        boolean suspected = target != null && outcome.status() == Status.INCOMPLETE && !lost.isEmpty()
+                && outcome.reasons().equals(List.of(ConsumerDemo.TAIL_OPEN));
         add(new Trial(name, moment, planned, outcome.status(), outcome.reasons(), outcome.kill(),
-                counted ? lost : List.of(), counted ? repeated : List.of()));
+                counted ? lost : List.of(), counted ? repeated : List.of(), suspected ? lost : null));
         return outcome;
     }
 
@@ -169,10 +181,13 @@ final class Explorer {
 
     private static String line(Trial trial) {
         String result = trial.status() != Status.COUNTED ? "NOT COUNTED: " + String.join("; ", trial.reasons())
+                        + (trial.suspected() == null ? "" : ". Looks lost: " + shorten(trial.suspected()))
                 : !trial.problem() ? "ok"
                 : (trial.lost().isEmpty() ? "" : "possibly lost: " + shorten(trial.lost()) + " ")
                         + (trial.repeated().isEmpty() ? "" : "repeated: " + shorten(trial.repeated()));
-        return "  " + trial.folder() + ": " + result.strip();
+        boolean other = trial.kill() != null && trial.kill().commitOffset() != trial.plannedOffset();
+        return "  " + trial.folder() + ": " + result.strip() + (other ? " (at the commit of offset "
+                + trial.kill().commitOffset() + ", planned " + trial.plannedOffset() + ")" : "");
     }
 
     private static String shorten(List<String> keys) {

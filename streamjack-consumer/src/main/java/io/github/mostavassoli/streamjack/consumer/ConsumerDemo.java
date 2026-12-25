@@ -35,6 +35,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 /** Runs a timed stop/restart on fresh, disposable Kafka topics with one classic group. */
 final class ConsumerDemo {
     private static final Duration IO_WAIT = Duration.ofSeconds(5);
+    static final String TAIL_OPEN = "Recovery deadline expired without a commit covering all published inputs";
     private static final String ADMIN = "kafka-admin";
     private static final String LIFECYCLE = "process-control";
 
@@ -198,7 +199,7 @@ final class ConsumerDemo {
                 wait -> KafkaObservations.committedOffset(admin, config.group(), input, wait),
                 committed -> addCommit(events, input, config.group(), committed, "restart"));
         if (end > 0 && !covered) {
-            reasons.add("Recovery deadline expired without a commit covering all published inputs");
+            reasons.add(TAIL_OPEN);
         }
         if (results != null) {
             collectResults(results, config, correlationToId, originals, events, reasons, reading);

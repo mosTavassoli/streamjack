@@ -4,18 +4,27 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
 
 /** Runs the user's command that prepares a trial, for example by emptying a table. */
 final class ResetCommand {
     static final String FILE = "reset.log";
     private static final Duration TIMEOUT = Duration.ofSeconds(60);
+    private static final Duration STOP = Duration.ofSeconds(10);
 
     private ResetCommand() {
     }
 
     /** {@code log} receives everything it prints; that is discarded when null. */
     static void run(List<String> argv, Path log) throws InterruptedException, TrialPreflight.Rejected {
+        run(argv, log, TIMEOUT);
+    }
+
+    static void run(List<String> argv, Path log, Duration timeout) throws InterruptedException, TrialPreflight.Rejected {
         final Process process;
         try {
             process = new ProcessBuilder(argv).redirectErrorStream(true).redirectOutput(log == null
@@ -25,8 +34,8 @@ final class ResetCommand {
         }
         try {
             process.getOutputStream().close();
-            if (!process.waitFor(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)) {
-                throw new TrialPreflight.Rejected("Reset command did not finish within " + TIMEOUT.toSeconds() + " seconds");
+            if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                throw new TrialPreflight.Rejected("Reset command did not finish within " + timeout.toSeconds() + " seconds");
             }
             if (process.exitValue() != 0) {
                 throw new TrialPreflight.Rejected("Reset command exited with code " + process.exitValue() + "; see " + FILE);
@@ -34,8 +43,19 @@ final class ResetCommand {
         } catch (IOException failed) {
             throw new TrialPreflight.Rejected("Reset command could not be run", failed);
         } finally {
-            process.descendants().forEach(ProcessHandle::destroyForcibly);
-            process.destroyForcibly().onExit().join();
+            stop(process);
+        }
+    }
+
+    /** Not a rejection if it fails: a command that still runs could delete the results of the next trial. */
+    private static void stop(Process process) throws InterruptedException {
+        var all = Stream.concat(process.descendants(), Stream.of(process.toHandle())).toList();
+        all.forEach(ProcessHandle::destroyForcibly);
+        try {
+            CompletableFuture.allOf(all.stream().map(ProcessHandle::onExit).toArray(CompletableFuture[]::new))
+                    .get(STOP.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (ExecutionException | TimeoutException running) {
+            throw new IllegalStateException("The reset command could not be stopped", running);
         }
     }
 }

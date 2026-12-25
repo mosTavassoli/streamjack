@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -56,7 +57,7 @@ final class CommitProxy implements AutoCloseable {
     private final String topic;
     private final String topicId;
     private final OnHit onHit;
-    private final List<Long> commits = new ArrayList<>();
+    private final List<Long> commits = new CopyOnWriteArrayList<>();
     private final List<String> problems = new ArrayList<>();
     private final Set<Socket> open = ConcurrentHashMap.newKeySet();
     /** Every message holds the read side while it is passed on. A kill holds the write side, so nothing passes. */
@@ -79,8 +80,8 @@ final class CommitProxy implements AutoCloseable {
         daemon(this::accept);
     }
 
-    /** Offsets that Kafka accepted for the watched partition, in order. */
-    synchronized List<Long> commits() {
+    /** Offsets that Kafka accepted for the watched partition, in order. Never waits for a blocked connection. */
+    List<Long> commits() {
         return List.copyOf(commits);
     }
 
