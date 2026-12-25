@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -94,6 +95,8 @@ final class Explorer {
         }
         int kills = 0;
         var tested = new HashSet<String>();
+        // What the first trial of each moment met. Its repeats can meet other commits, but are still the same moment.
+        var met = new HashMap<String, String>();
         for (int commit = 0; commit < offsets.size(); commit++) {
             for (boolean before : new boolean[] {true, false}) {
                 var target = new CommitProxy.Target(before, offsets.get(commit));
@@ -101,6 +104,7 @@ final class Explorer {
                 trial(moment, true, target);
                 kills++;
                 var first = trials.getLast();
+                met.put(moment, first.hit());
                 if (first.status() == Status.COUNTED) {
                     tested.add(first.hit());
                 }
@@ -111,11 +115,12 @@ final class Explorer {
                 }
             }
         }
-        long problems = trials.stream().filter(Trial::problem).map(Trial::hit).distinct().count();
+        long problems = trials.stream().filter(Trial::problem).map(trial -> met.get(trial.moment())).distinct().count();
         String coverage = "%d of %d kill moments could be tested.".formatted(tested.size(), kills);
         boolean suspected = trials.stream().anyMatch(trial -> trial.suspected() != null);
         if (problems > 0) {
-            long losses = trials.stream().filter(trial -> !trial.lost().isEmpty()).map(Trial::hit).distinct().count();
+            long losses = trials.stream().filter(trial -> !trial.lost().isEmpty())
+                    .map(trial -> met.get(trial.moment())).distinct().count();
             return report(Result.PROBLEM_FOUND, (losses > 0
                     ? "%d of %d kill moments possibly lost a record. ".formatted(losses, kills)
                     : "%d of %d kill moments repeated a record, and none %slost one. Most Kafka apps repeat work after a crash. "

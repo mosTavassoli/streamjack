@@ -73,7 +73,8 @@ SOL (GPT-6.2 Sol, medium) then reviewed the fixed version: not ready, 7 findings
 SOL then checked only these fixes: ready after fixes. Three were incomplete and are fixed: problems were still counted
 by planned commit, the message about repeats denied a likely loss, and a reset command that took too long still let the next
 trial start. Accepted: a reset command that itself commits for the test group through the proxy uses up the kill, and that
-trial does not count. In `run`, `app.log` is opened after the reset. No one reviewed these last fixes.
+trial does not count. In `run`, `app.log` is opened after the reset. GitHub Copilot then found a mistake
+in the first of these fixes on the pull request: repeats that met other commits were counted as more moments. Fixed.
 
 Neither reviewer ran the code. Also accepted: records sent just after an early kill are listed before the stop in `history.json`. The verdict does not use
 that order.

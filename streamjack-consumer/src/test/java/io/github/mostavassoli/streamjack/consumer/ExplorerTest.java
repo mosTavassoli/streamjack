@@ -91,6 +91,17 @@ class ExplorerTest {
         assertTrue(report.message().contains("1 of 4 kill moments possibly lost a record. 2 of 4"), report.message());
     }
 
+    /** As with an app that commits on a timer. */
+    @Test
+    void countsRepeatsAtOtherCommitsAsTheSameMoment() throws Exception {
+        var offset = new java.util.concurrent.atomic.AtomicLong();
+        var report = explore((moment, target) -> new Outcome(Status.COUNTED, List.of(), target == null ? null
+                : new CommitTrial.Kill(target.offset() * 10 + offset.getAndIncrement() % 4, 0, 0L), List.of(1L, 2L),
+                summary(target != null && !target.before() ? 0 : 1), history()));
+        assertEquals(12, report.trials().size());
+        assertTrue(report.message().contains("2 of 4 kill moments possibly lost a record. 4 of 4"), report.message());
+    }
+
     @Test
     void doesNotDenyALikelyLossBecauseOfRepeats() throws Exception {
         var report = explore((moment, target) -> target == null ? outcome(Status.COUNTED, 1)
