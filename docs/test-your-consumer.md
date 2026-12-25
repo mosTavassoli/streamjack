@@ -88,6 +88,8 @@ Result: PROBLEM FOUND. 2 of 4 kill moments repeated a record, and none lost one.
 - **Repeated** records are normal for most Kafka apps. They are a bug if your app must do its work only once.
 - **Counted** is how many trials really tested that moment. The others are listed with their reason. If fewer than three in
   four kill moments count and nothing was found, the result is `NOT VERIFIED`, not `NOTHING FOUND`.
+- **"Nothing found" is not a proof.** A moment without a problem is tried only once, and a loss can depend on a second more
+  or less.
 - **It is slow.** Every trial starts a new Kafka and waits for a restart. The sample took 6 minutes with
   `--commits 2`, and a slower app took 20 minutes.
 - **With a database,** old rows would be counted again. So `spec.results` also needs `spec.reset.command`, which runs

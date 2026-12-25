@@ -35,6 +35,9 @@ The same as `run`: 0 nothing found, 1 a problem in at least one kill moment, 5 t
   very short gap can be missed.
 - **`spec.reset.command` deletes data.** It only runs what the user wrote. The guide says so clearly.
 
+- **One kill can miss a short window.** SmallRye lost a record in 1 of 4 kills before commit 2, and in an earlier run in
+  none. A moment without a problem is tried only once, so "nothing found" is not a proof.
+
 ## Reviews
 
 It starts and kills processes, handles concurrency and gives a verdict, so it is a complex change.

@@ -111,6 +111,13 @@ each version.
 "Both trials before a commit" means before commit 1 and before commit 2, each with its three repeats. The app made only two
 commits that moved the offset, so there were four kill moments. All 27 trials counted. They took 20 and 16 minutes.
 
+After a code review changed `explore`, we ran the concurrent version
+[once more](explore/smallrye-concurrent-2.result.json). All 15 trials counted. `fail-slow` was again possibly lost in 4 of 4
+trials after commit 1, and this time also in 1 of 4 before commit 2. The app's own log explains the difference: in that
+trial the kill came while the retry of `fail-slow` was still running. In the other three it had finished about a second
+after `slow-ok`, before the kill. So a moment without a loss in the table above does not prove that it is safe. We did not run
+the sequential version again.
+
 To run it again, from the repository root:
 
 ```text
