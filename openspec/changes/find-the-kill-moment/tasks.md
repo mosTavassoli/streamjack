@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] 1.1 Maintainer approves this change. Then write the requirements in `specs/`
+- [x] 1.1 Maintainer approves this change
 - [ ] 2.1 Proxy in the tool, and a disposable Kafka that sends the app through it
 - [ ] 2.2 Kill at a commit, and check the stored offset
 - [ ] 2.3 `explore`: run without a kill, all kill moments, repeats, table and `explore.json`
