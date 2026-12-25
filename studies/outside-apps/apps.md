@@ -1,7 +1,7 @@
 # The five apps
 
-Chosen on 2026-12-24 by the [fixed rule](/openspec/changes/try-five-outside-apps/proposal.md), from documentation and
-code only. **None of them has been built or run yet.** The search result is in [`search.json`](data/search.json). The
+Chosen on 2026-12-24 by the [fixed rule](/openspec/changes/archive/2026-12-25-try-five-outside-apps/proposal.md), from documentation and
+code only. **None of them had been built or run at that point.** The search result is in [`search.json`](data/search.json). The
 fifth app was at rank 47, so ranks 48 to 150 were not checked.
 
 | Rank | App | Kind | What it does with a Kafka record | Where we can read the result |

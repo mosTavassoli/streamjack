@@ -1,6 +1,6 @@
 # Killing five Kafka consumers at their commits
 
-The [plan](/openspec/changes/try-five-outside-apps/proposal.md) was approved before the apps were chosen. The
+The [plan](/openspec/changes/archive/2026-12-25-try-five-outside-apps/proposal.md) was approved before the apps were chosen. The
 [five-app list, exact versions and exclusions](apps.md) were committed at `950a75d`. No app was replaced.
 
 ## Results
@@ -26,7 +26,7 @@ hit four. The [OLake setup record](data/olake-go-setup.md) includes the stops be
 
 ### Against the rules
 
-The [three rules](/openspec/changes/try-five-outside-apps/proposal.md#pass-or-drop) were fixed before the apps were
+The [three rules](/openspec/changes/archive/2026-12-25-try-five-outside-apps/proposal.md#pass-or-drop) were fixed before the apps were
 chosen. **Result: pass**, with the reading of rule 2 explained in the Svix section.
 
 | Rule | Result |

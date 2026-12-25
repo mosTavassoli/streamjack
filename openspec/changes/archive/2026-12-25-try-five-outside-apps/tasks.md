@@ -33,8 +33,8 @@ four planned kill runs. All four count, with nothing lost or stored twice.
 
 ## 5. Decide
 
-- [ ] 5.1 Write the results page with a clear **pass** or **drop**
+- [x] 5.1 Write the results page with a clear **pass** or **drop**
 - [x] 5.2 Author reads the diff, and `mvn -Pall verify` passes
-- [ ] 5.3 Reviews by SOL, ASTRA and the maintainer
-- [ ] 5.4 Maintainer decides what to tell the projects, before their names are published
-- [ ] 5.5 Open the pull request, for a pass or a drop
+- [x] 5.3 Reviews: ASTRA (plan), SOL (Svix finding), Claude Opus 5.6 (code, instead of SOL and ASTRA), and the maintainer
+- [x] 5.4 Maintainer decides what to tell the projects, before their names are published
+- [x] 5.5 Open the pull request, for a pass or a drop
