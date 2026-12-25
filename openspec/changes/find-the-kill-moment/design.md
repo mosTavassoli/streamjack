@@ -65,10 +65,15 @@ SOL (GPT-6.2 Sol, medium) then reviewed the fixed version: not ready, 7 findings
 | A blocked connection to Kafka could block the end of a trial | Fixed |
 | Two trials that met the same commit counted as two moments | Fixed: they count as one |
 | A likely loss was not visible if the app did not finish later records | Shown as `suspected`, repeated, and never "nothing found". It is still no proven loss, the same rule as in `run` |
-| After a reset command took too long, its child processes were not waited for | Fixed. If they cannot be stopped, nothing more is started |
+| After a reset command took too long, its child processes were not waited for | Fixed. After a reset that takes too long, nothing more is started |
 | The reset command ran before the proxy had its port | Fixed. The promise in the design page is narrower now |
 | The app's log behind the second SmallRye run was not published | Published for the four trials |
-| A commit still counts if the app closed that connection while it waited for its turn | Accepted: the app did send it and is killed before Kafka has it, so what the trial shows is true |
+| A commit still counts if the app closed that connection while it waited for its turn | Accepted: the app did send it and is killed before Kafka has it, so a loss or repeat that it shows is real. It can miss a problem at the app's next attempt |
+
+SOL then checked only these fixes: ready after fixes. Three were incomplete and are fixed: problems were still counted
+by planned commit, the message about repeats denied a likely loss, and a reset command that took too long still let the next
+trial start. Accepted: a reset command that itself commits for the test group through the proxy uses up the kill, and that
+trial does not count. In `run`, `app.log` is opened after the reset. No one reviewed these last fixes.
 
 Neither reviewer ran the code. Also accepted: records sent just after an early kill are listed before the stop in `history.json`. The verdict does not use
 that order.

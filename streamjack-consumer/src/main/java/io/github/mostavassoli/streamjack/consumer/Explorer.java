@@ -36,6 +36,11 @@ final class Explorer {
         boolean problem() {
             return status == Status.COUNTED && !(lost.isEmpty() && repeated.isEmpty());
         }
+
+        /** The side and the commit that was really hit: trials that planned different commits can meet the same one. */
+        String hit() {
+            return moment.split(" ")[0] + " " + (kill == null ? plannedOffset : (Long) kill.commitOffset());
+        }
     }
 
     enum Result { NOTHING_FOUND, PROBLEM_FOUND, NOT_VERIFIED }
@@ -88,7 +93,6 @@ final class Explorer {
             return report(Result.NOT_VERIFIED, "The app made no commit, so nothing was tested.");
         }
         int kills = 0;
-        // By the commit that was really hit: two trials that planned different commits can meet the same one.
         var tested = new HashSet<String>();
         for (int commit = 0; commit < offsets.size(); commit++) {
             for (boolean before : new boolean[] {true, false}) {
@@ -98,7 +102,7 @@ final class Explorer {
                 kills++;
                 var first = trials.getLast();
                 if (first.status() == Status.COUNTED) {
-                    tested.add(before + " " + (first.kill() == null ? target.offset() : first.kill().commitOffset()));
+                    tested.add(first.hit());
                 }
                 if (first.problem() || first.suspected() != null) {
                     for (int repeat = 0; repeat < REPEATS; repeat++) {
@@ -107,16 +111,18 @@ final class Explorer {
                 }
             }
         }
-        long problems = trials.stream().filter(Trial::problem).map(Trial::moment).distinct().count();
+        long problems = trials.stream().filter(Trial::problem).map(Trial::hit).distinct().count();
         String coverage = "%d of %d kill moments could be tested.".formatted(tested.size(), kills);
+        boolean suspected = trials.stream().anyMatch(trial -> trial.suspected() != null);
         if (problems > 0) {
-            long losses = trials.stream().filter(trial -> !trial.lost().isEmpty()).map(Trial::moment).distinct().count();
+            long losses = trials.stream().filter(trial -> !trial.lost().isEmpty()).map(Trial::hit).distinct().count();
             return report(Result.PROBLEM_FOUND, (losses > 0
                     ? "%d of %d kill moments possibly lost a record. ".formatted(losses, kills)
-                    : "%d of %d kill moments repeated a record, and none lost one. Most Kafka apps repeat work after a crash. "
-                            .formatted(problems, kills) + "It is a bug if yours must not. ") + coverage);
+                    : "%d of %d kill moments repeated a record, and none %slost one. Most Kafka apps repeat work after a crash. "
+                            .formatted(problems, kills, suspected ? "certainly " : "") + "It is a bug if yours must not. ")
+                    + (suspected ? "A record looks lost in a trial that does not count. " : "") + coverage);
         }
-        if (trials.stream().anyMatch(trial -> trial.suspected() != null)) {
+        if (suspected) {
             return report(Result.NOT_VERIFIED, "A record looks lost, but only in trials that do not count, because the app did "
                     + "not finish the later records. Try a longer spec.timeouts.recoverySeconds. " + coverage);
         }

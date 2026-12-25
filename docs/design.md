@@ -309,8 +309,8 @@ others still run. After any other failure nothing more is started, because the a
 
 `spec.reset.command` is an optional addition to `ConsumerTest`, for `run` and `explore`. It runs without a shell
 for at most 60 seconds, after the Kafka checks and before the app starts, so a trial without a working Kafka deletes
-nothing. The app itself can still fail to start afterwards. If the command fails, the trial is rejected. If it cannot be
-stopped after the time limit, nothing more is started. Its work must be done when it exits: a process that it leaves in the background is not
+nothing. The app itself can still fail to start afterwards. If the command fails, the trial is rejected. If it takes
+too long, it is stopped and nothing more is started. Its work must be done when it exits: a process that it leaves in the background is not
 noticed.
 
 ## Delivery history contract (streamjack.dev/history/v1alpha1)

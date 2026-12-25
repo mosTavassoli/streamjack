@@ -84,6 +84,24 @@ class ExplorerTest {
     }
 
     @Test
+    void countsAProblemAtTheSameCommitOnlyOnce() throws Exception {
+        var report = explore((moment, target) -> new Outcome(Status.COUNTED, List.of(),
+                target == null ? null : new CommitTrial.Kill(2, 0, target.before() ? 0L : 2L), List.of(1L, 2L),
+                summary(target != null && !target.before() ? 0 : 1), history()));
+        assertTrue(report.message().contains("1 of 4 kill moments possibly lost a record. 2 of 4"), report.message());
+    }
+
+    @Test
+    void doesNotDenyALikelyLossBecauseOfRepeats() throws Exception {
+        var report = explore((moment, target) -> target == null ? outcome(Status.COUNTED, 1)
+                : target.before() ? outcome(Status.COUNTED, 2)
+                : new Outcome(Status.INCOMPLETE, List.of(ConsumerDemo.TAIL_OPEN), null, List.of(), summary(0), history()));
+        assertEquals(Explorer.Result.PROBLEM_FOUND, report.result());
+        assertTrue(report.message().contains("none certainly lost one"), report.message());
+        assertTrue(report.message().contains("A record looks lost in a trial that does not count."), report.message());
+    }
+
+    @Test
     void neverSaysNothingFoundIfARecordLooksLostInATrialThatDoesNotCount() throws Exception {
         var report = explore((moment, target) -> target != null && !target.before() && target.offset() == 1
                 ? new Outcome(Status.INCOMPLETE, List.of(ConsumerDemo.TAIL_OPEN), null, List.of(), summary(0), history())

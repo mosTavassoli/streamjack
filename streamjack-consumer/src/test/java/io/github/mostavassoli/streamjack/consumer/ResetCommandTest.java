@@ -40,7 +40,7 @@ class ResetCommandTest {
     @Test
     void stopsASlowCommandWithItsChildren() throws Exception {
         var file = folder.resolve("child");
-        var slow = assertThrows(TrialPreflight.Rejected.class, () -> ResetCommand.run(
+        var slow = assertThrows(IllegalStateException.class, () -> ResetCommand.run(
                 java(Slow.class.getName(), file.toString()), folder.resolve(ResetCommand.FILE), Duration.ofSeconds(8)));
         assertTrue(slow.getMessage().contains("did not finish"), slow.getMessage());
         long child = Long.parseLong(Files.readString(file));

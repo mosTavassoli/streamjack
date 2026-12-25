@@ -35,7 +35,8 @@ final class ResetCommand {
         try {
             process.getOutputStream().close();
             if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
-                throw new TrialPreflight.Rejected("Reset command did not finish within " + timeout.toSeconds() + " seconds");
+                // Not a rejection, which would let the next trial start: something of it could still be running.
+                throw new IllegalStateException("Reset command did not finish within " + timeout.toSeconds() + " seconds");
             }
             if (process.exitValue() != 0) {
                 throw new TrialPreflight.Rejected("Reset command exited with code " + process.exitValue() + "; see " + FILE);
@@ -47,7 +48,6 @@ final class ResetCommand {
         }
     }
 
-    /** Not a rejection if it fails: a command that still runs could delete the results of the next trial. */
     private static void stop(Process process) throws InterruptedException {
         var all = Stream.concat(process.descendants(), Stream.of(process.toHandle())).toList();
         all.forEach(ProcessHandle::destroyForcibly);
