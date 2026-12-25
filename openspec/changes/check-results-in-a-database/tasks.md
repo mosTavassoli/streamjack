@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] 1.1 Maintainer approves this change
+- [x] 1.1 Maintainer approves this change
 - [ ] 2.1 Read and validate the new setting; output and DLQ topics optional with it
 - [ ] 2.2 Run the command with its limits, before the records and after the recovery
 - [ ] 2.3 Counts and verdicts in `summary.json` and in the text report

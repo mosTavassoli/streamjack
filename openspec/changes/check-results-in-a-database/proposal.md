@@ -1,6 +1,6 @@
 # Proposal: Check results in a database
 
-> Status: draft of 2026-12-25. The maintainer has not approved it yet. No code is written.
+> Status: approved on 2026-12-25, before any code was written.
 
 ## Why
 
