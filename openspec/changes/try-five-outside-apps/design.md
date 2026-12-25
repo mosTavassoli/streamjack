@@ -119,11 +119,22 @@ it is reported as **does not run** and counts against rule 1.
   The maintainer decided against it on 2026-12-24, because it takes too much time, and accepts this risk. Instead, builds
   and apps get no access to our files, passwords or the Docker socket, and no extra rights. We also read each app's build
   files before building it.
-- **A kill takes about 0.3 seconds** (0.24 to 0.54 in the runs so far). The proxy holds all Kafka traffic in that time, but
+- **A kill takes a fraction of a second** (0.20 to 0.90 seconds). The proxy holds all Kafka traffic in that time, but
   the app can still finish an HTTP call or a database write. A problem with a shorter window can be missed.
 - **A Docker network without internet may still reach services on the computer.** Before the first outside app runs, we
   test from a container of our own what it can reach: the internet, the computer, and our control channel.
 
 ## Reviews
 
-This change starts and kills containers and gives a verdict, so it is complex. SOL, ASTRA and the maintainer review it.
+This change starts and kills containers and gives a verdict, so it is complex. The plan named SOL, ASTRA and the
+maintainer as reviewers. ASTRA reviewed the plan and SOL the Svix finding.
+
+On 2026-12-25 the maintainer decided that Claude Opus 5.6 reviews the code instead of SOL and ASTRA. It ran in a
+separate session, but it is the same model that wrote the OLake code, so it is less independent. Its verdict on
+`feff7f7` was "ready after fixes", with no run counted wrongly. The code fixes wait until the OLake kills are done,
+so that all OLake runs use the same code:
+
+- The driver can take its own kill for an exit of the app. Such a run does not count, so this can only lower the count.
+- Configuration files copied into a container are probably unreadable for the app on Linux and macOS.
+- A result that could not be read is saved as zero results. This affects only runs that do not count.
+- No sample app with a known answer covers an app that exits by itself.
