@@ -92,10 +92,12 @@ Result: PROBLEM FOUND. 2 of 4 kill moments repeated a record, and none lost one.
   `--commits 2`, and a slower app took 20 minutes.
 - **With a database,** old rows would be counted again. So `spec.results` also needs `spec.reset.command`, which runs
   before every trial, for example to empty the table. **It deletes what you tell it to delete.** Use a disposable database.
+  The work must be finished when the command exits.
 - **How it works:** your app connects to Streamjack, which passes its traffic on to Kafka and can stop it at a commit. Use
   exactly the address from `spec.bootstrap` in your app.
 - **Limits:** a classic consumer group, one partition, no encryption and no transactions. The app must be a normal
-  process that Streamjack can kill at once, so `spec.stop.command` and `spec.action` do not work here. The kill is not
+  process that Streamjack can kill at once, so `spec.stop.command` and `spec.action` do not work here, and
+  `spec.schedule` is not used. The kill is not
   instant: only Kafka traffic is stopped, so your app can still finish a write to a database.
 
 `explore.json` in the output folder has every trial. Each trial has its own folder with `app.log`, `history.json` and

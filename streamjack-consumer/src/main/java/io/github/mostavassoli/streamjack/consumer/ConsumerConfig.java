@@ -22,6 +22,7 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                       String correlationHeader, Action action, Results results, Reset reset) {
     private static final String VERSION = "streamjack.dev/v1alpha1";
     private static final int MAX_RECORDS = 1000;
+    static final Schedule DEFAULT_SCHEDULE = new Schedule(Duration.ofMillis(4000), Duration.ofMillis(500));
     private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .build()).enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
@@ -74,9 +75,11 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         var schedule = spec.has("schedule")
                 ? object(spec.path("schedule"), "spec.schedule", "stopAfterMillis", "toleranceMillis") : null;
         int delay = schedule != null && schedule.has("stopAfterMillis")
-                ? integer(schedule.path("stopAfterMillis"), "spec.schedule.stopAfterMillis", 0, 3_600_000) : 4000;
+                ? integer(schedule.path("stopAfterMillis"), "spec.schedule.stopAfterMillis", 0, 3_600_000)
+                : Math.toIntExact(DEFAULT_SCHEDULE.delay().toMillis());
         int tolerance = schedule != null && schedule.has("toleranceMillis")
-                ? integer(schedule.path("toleranceMillis"), "spec.schedule.toleranceMillis", 0, 60_000) : 500;
+                ? integer(schedule.path("toleranceMillis"), "spec.schedule.toleranceMillis", 0, 60_000)
+                : Math.toIntExact(DEFAULT_SCHEDULE.tolerance().toMillis());
         var timeouts = spec.has("timeouts")
                 ? object(spec.path("timeouts"), "spec.timeouts", "assignmentSeconds", "recoverySeconds", "quietSeconds") : null;
         var records = inputs(spec.path("records"), correlationHeader);

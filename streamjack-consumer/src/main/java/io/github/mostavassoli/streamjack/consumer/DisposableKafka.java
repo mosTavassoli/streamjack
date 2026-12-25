@@ -392,10 +392,15 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
 
     /** {@code appPort} is for the proxy's connections, {@code directPort} for Streamjack's own. */
     record BehindProxy(int appPort, int directPort) {
-        static BehindProxy onFreePorts() throws IOException {
-            try (var app = new ServerSocket(0, 1, InetAddress.getByName(HOST));
-                 var direct = new ServerSocket(0, 1, InetAddress.getByName(HOST))) {
-                return new BehindProxy(app.getLocalPort(), direct.getLocalPort());
+        /** {@code proxyPort} is still free, so the system could hand it out here too. */
+        static BehindProxy onFreePorts(int proxyPort) throws IOException {
+            while (true) {
+                try (var app = new ServerSocket(0, 1, InetAddress.getByName(HOST));
+                     var direct = new ServerSocket(0, 1, InetAddress.getByName(HOST))) {
+                    if (app.getLocalPort() != proxyPort && direct.getLocalPort() != proxyPort) {
+                        return new BehindProxy(app.getLocalPort(), direct.getLocalPort());
+                    }
+                }
             }
         }
 

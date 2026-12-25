@@ -14,11 +14,12 @@ final class ResetCommand {
     private ResetCommand() {
     }
 
+    /** {@code log} receives everything it prints; that is discarded when null. */
     static void run(List<String> argv, Path log) throws InterruptedException, TrialPreflight.Rejected {
         final Process process;
         try {
-            process = new ProcessBuilder(argv).redirectErrorStream(true)
-                    .redirectOutput(ProcessBuilder.Redirect.appendTo(log.toFile())).start();
+            process = new ProcessBuilder(argv).redirectErrorStream(true).redirectOutput(log == null
+                    ? ProcessBuilder.Redirect.DISCARD : ProcessBuilder.Redirect.appendTo(log.toFile())).start();
         } catch (IOException failed) {
             throw new TrialPreflight.Rejected("Reset command could not be started: " + argv.getFirst(), failed);
         }
@@ -34,7 +35,7 @@ final class ResetCommand {
             throw new TrialPreflight.Rejected("Reset command could not be run", failed);
         } finally {
             process.descendants().forEach(ProcessHandle::destroyForcibly);
-            process.destroyForcibly();
+            process.destroyForcibly().onExit().join();
         }
     }
 }

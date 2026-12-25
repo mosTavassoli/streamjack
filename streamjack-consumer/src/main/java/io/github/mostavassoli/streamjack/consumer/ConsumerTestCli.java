@@ -85,9 +85,6 @@ public final class ConsumerTestCli {
         try {
             Files.createDirectories(artifacts);
             var appLog = artifacts.resolve("app.log");
-            if (config.reset() != null) {
-                ResetCommand.run(config.reset().command(), artifacts.resolve(ResetCommand.FILE));
-            }
             final Evidence evidence;
             if (disposable) {
                 try (var kafka = startKafka.start(config, out, err)) {
@@ -176,11 +173,11 @@ public final class ConsumerTestCli {
         try {
             Files.createDirectories(artifacts);
             out.println("Exploring up to " + commits + " commits. Every trial starts a fresh Kafka, so this takes a while.");
+            if (!config.schedule().equals(ConsumerConfig.DEFAULT_SCHEDULE)) {
+                out.println("spec.schedule is not used: explore finds the kill moments itself.");
+            }
             var report = new Explorer(artifacts, out, (folder, viaProxy, target) -> {
-                if (config.reset() != null) {
-                    ResetCommand.run(config.reset().command(), folder.resolve(ResetCommand.FILE));
-                }
-                var behind = viaProxy ? DisposableKafka.BehindProxy.onFreePorts() : null;
+                var behind = viaProxy ? DisposableKafka.BehindProxy.onFreePorts(port) : null;
                 var kafka = DisposableKafka.start(config, behind, out, err);
                 try {
                     return behind == null ? CommitTrial.run(config, folder, CommitTrial.Route.DIRECT, null)

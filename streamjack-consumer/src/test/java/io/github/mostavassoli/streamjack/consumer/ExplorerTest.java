@@ -67,6 +67,45 @@ class ExplorerTest {
     }
 
     @Test
+    void acceptsThreeInFourMoments() throws Exception {
+        var report = explore((moment, target) -> target != null && target.before() && target.offset() == 1
+                ? outcome(Status.WRONG_MOMENT, 0) : outcome(Status.COUNTED, 1));
+        assertEquals(Explorer.Result.NOTHING_FOUND, report.result());
+        assertTrue(report.message().contains("3 of 4 kill moments could be tested"), report.message());
+    }
+
+    @Test
+    void doesNotBlameTheAppForAProblemThatOnlyTheProxyShows() throws Exception {
+        var report = new Explorer(folder, NOWHERE, (trial, viaProxy, target) -> outcome(Status.COUNTED, viaProxy ? 0 : 1)).run(2);
+        assertEquals(Explorer.Result.NOT_VERIFIED, report.result());
+        assertEquals(2, report.trials().size());
+        assertTrue(report.message().contains("right without the commit proxy but not with it"), report.message());
+    }
+
+    @Test
+    void listsATrialThatCouldNotRun() throws Exception {
+        var report = explore((moment, target) -> {
+            if (target != null && !target.before()) {
+                throw new TrialPreflight.Rejected("Kafka did not start");
+            }
+            return outcome(Status.COUNTED, 1);
+        });
+        assertEquals(Explorer.Result.NOT_VERIFIED, report.result());
+        assertEquals(List.of("The trial could not run: Kafka did not start"), report.trials().get(3).reasons());
+
+        // Anything else can mean that the app is still running, so nothing more is started.
+        assertThrows(IllegalStateException.class, () -> explore((moment, target) -> {
+            if (target != null) {
+                throw new IllegalStateException("still running");
+            }
+            return outcome(Status.COUNTED, 1);
+        }));
+        var saved = new ObjectMapper().readTree(folder.resolve(Explorer.FILE).toFile());
+        assertEquals("UNFINISHED", saved.path("result").asText());
+        assertTrue(saved.path("trials").path(2).path("reasons").path(0).asText().contains("still running"));
+    }
+
+    @Test
     void stopsBeforeAnyKillIfTheAppIsNotRightWithoutOne() throws Exception {
         var report = explore((moment, target) -> outcome(Status.COUNTED, 2));
         assertEquals(Explorer.Result.PROBLEM_FOUND, report.result());
@@ -120,7 +159,7 @@ class ExplorerTest {
     }
 
     private interface Answer {
-        Outcome of(Path trial, CommitProxy.Target target);
+        Outcome of(Path trial, CommitProxy.Target target) throws Exception;
     }
 
     private Explorer.Report explore(Answer answer) throws Exception {

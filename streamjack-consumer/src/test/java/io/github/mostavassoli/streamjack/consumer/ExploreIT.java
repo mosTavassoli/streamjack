@@ -9,6 +9,7 @@ import java.net.ServerSocket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
@@ -37,10 +38,26 @@ class ExploreIT {
         assertTrue(run.text().contains("2 of 4 kill moments possibly lost a record."), run.text());
     }
 
+    /** Each trial starts with an empty file only because of the reset command. Otherwise it would be rejected. */
+    @Test
+    void findsTheRepeatOfAnAppThatWritesToADatabaseAndCommitsLate(@TempDir Path temp) throws Exception {
+        var run = explore(temp, "late", 1, 2);
+        assertEquals(1, run.exit(), run.text());
+        var before = run.trials("before commit 1");
+        assertEquals(4, before.size(), run.text());
+        for (var trial : before) {
+            assertProblem(trial, List.of(), List.of("r1"), run);
+        }
+        var after = run.trials("after commit 1");
+        assertEquals(1, after.size(), run.text());
+        assertProblem(after.getFirst(), List.of(), List.of(), run);
+        assertTrue(run.text().contains("and none lost one."), run.text());
+    }
+
     /** It lets the client commit finished work about once a second, so the offsets differ between trials. */
     @Test
     void toleratesOtherOffsetsInAnAppThatCommitsOnATimer(@TempDir Path temp) throws Exception {
-        var run = explore(temp, "timer", 2, 20);
+        var run = explore(temp, "timer", 1, 20);
         for (var trial : run.report().path("trials")) {
             assertEquals("COUNTED", trial.path("status").asText(), run.text());
             assertTrue(trial.path("lost").isEmpty(), run.text());
@@ -75,6 +92,13 @@ class ExploreIT {
         }
     }
 
+    private static List<String> app(String... arguments) {
+        var command = new ArrayList<>(List.of(JAVA, "-cp", System.getProperty("java.class.path"),
+                CommitModeConsumer.class.getName()));
+        command.addAll(List.of(arguments));
+        return command;
+    }
+
     private static Run explore(Path temp, String mode, int commits, int records) throws Exception {
         int port;
         try (var free = new ServerSocket(0)) {
@@ -82,14 +106,20 @@ class ExploreIT {
         }
         String bootstrap = "127.0.0.1:" + port;
         var config = temp.resolve("test.yaml");
+        boolean database = mode.equals("late");
+        String file = temp.resolve("database.txt").toString();
+        var spec = new HashMap<String, Object>(Map.of("bootstrap", bootstrap,
+                "topics", database ? Map.of("input", "in") : Map.of("input", "in", "output", "out", "dlq", "dlq"),
+                "group", Map.of("id", "group", "type", "classic"),
+                "commands", Map.of("start", app(mode, bootstrap, "in", database ? file : "out", "group")),
+                "timeouts", Map.of("recoverySeconds", 12),
+                "records", List.of(Map.of("key", "r{i}", "value", "value", "count", records))));
+        if (database) {
+            spec.put("results", Map.of("command", app("print", file)));
+            spec.put("reset", Map.of("command", app("clear", file)));
+        }
         new ObjectMapper(new YAMLFactory()).writeValue(config.toFile(), Map.of("apiVersion", "streamjack.dev/v1alpha1",
-                "kind", "ConsumerTest", "spec", Map.of("bootstrap", bootstrap,
-                        "topics", Map.of("input", "in", "output", "out", "dlq", "dlq"),
-                        "group", Map.of("id", "group", "type", "classic"),
-                        "commands", Map.of("start", List.of(JAVA, "-cp", System.getProperty("java.class.path"),
-                                CommitModeConsumer.class.getName(), mode, bootstrap, "in", "out", "group")),
-                        "timeouts", Map.of("recoverySeconds", 12),
-                        "records", List.of(Map.of("key", "r{i}", "value", "value", "count", records)))));
+                "kind", "ConsumerTest", "spec", spec));
         var log = temp.resolve("cli.log");
         var artifacts = temp.resolve("artifacts");
         var cli = new ProcessBuilder(JAVA, "-jar", System.getProperty("consumer.cli.jar"), "explore", config.toString(),

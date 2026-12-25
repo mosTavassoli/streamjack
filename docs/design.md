@@ -282,8 +282,9 @@ runner's own clients use a second listener on another loopback port, so they nev
 
 The proxy understands only offset commits. It lets one commit through at a time and watches those of `spec.group.id` for
 partition 0 of the input topic. A kill moment is one side of the first watched commit **at or past** a planned offset,
-because apps that commit on a timer have other offsets in each trial. At that moment the proxy holds all traffic, the runner
-kills the app, and all connections are dropped. Traffic that is not plaintext Kafka, or that uses transactions or share
+because apps that commit on a timer have other offsets in each trial. At that moment the proxy lets messages
+that are already being passed on finish, holds all others, and the runner kills the app. Then all connections are
+dropped. Traffic that is not plaintext Kafka, or that uses transactions or share
 groups, makes the trial incomplete.
 
 Before the restart, the runner reads the stored offset until it is the same for two seconds. It must be below the held
@@ -292,16 +293,20 @@ complete. Only counted trials can report a lost or repeated record. This checks 
 instant: the kill takes time, and the app can still do work that is not Kafka traffic.
 
 Planned offsets come from the trial without a kill, which runs with and without the proxy. Both must be right, or no kill
-is tried. The result is `PROBLEM_FOUND` if any counted trial has a problem, `NOTHING_FOUND` if none has and at least three
+is tried. If only the one with the proxy is wrong, the result is `NOT_VERIFIED`, because the proxy may be the cause.
+Otherwise, the result is `PROBLEM_FOUND` if any counted trial has a problem, `NOTHING_FOUND` if none has and at least three
 in four kill moments count, and otherwise `NOT_VERIFIED`.
 
 `explore.json` (`streamjack.dev/explore/v1alpha1`) holds `result`, `message` and `trials`. Each trial has `folder`,
 `moment`, `plannedOffset`, `status` (`COUNTED`, `NOT_REACHED`, `WRONG_MOMENT`, `INCOMPLETE`), `reasons`, `kill`
 (`commitOffset`, `millis`, `storedOffset`), `lost` and `repeated`. It is written after every trial, with the result
-`UNFINISHED` until the end.
+`UNFINISHED` until the end. A trial with a kill that is rejected before the app starts is listed as `INCOMPLETE`, and the
+others still run. After any other failure nothing more is started, because the app could still be running.
 
-`spec.reset.command` is an optional addition to `ConsumerTest`, for `run` and `explore`. It runs before each trial, without
-a shell, for at most 60 seconds. If it fails, the trial is rejected.
+`spec.reset.command` is an optional addition to `ConsumerTest`, for `run` and `explore`. It runs without a shell
+for at most 60 seconds, after the Kafka checks and before the app starts, so a trial that cannot run deletes nothing. If it
+fails, the trial is rejected. Its work must be done when it exits: a process that it leaves in the background is not
+noticed.
 
 ## Delivery history contract (streamjack.dev/history/v1alpha1)
 

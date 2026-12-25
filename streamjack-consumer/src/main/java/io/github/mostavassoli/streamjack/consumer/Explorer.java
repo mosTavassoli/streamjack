@@ -67,6 +67,10 @@ final class Explorer {
             if (trial.status() != Status.COUNTED) {
                 return report(Result.NOT_VERIFIED, "The app could not be checked without a kill: " + trial.reasons());
             }
+            if (trial.problem() && viaProxy) {
+                return report(Result.NOT_VERIFIED, "The app was right without the commit proxy but not with it, so this "
+                        + "says nothing certain about the app, and no kill was tried.");
+            }
             if (trial.problem()) {
                 return report(Result.PROBLEM_FOUND, "Records were already lost or repeated without a kill, so no kill was tried.");
             }
@@ -124,19 +128,35 @@ final class Explorer {
         return advances;
     }
 
+    /** Null if a trial with a kill was rejected before the app started. It is listed, and the others still run. */
     private Outcome trial(String moment, boolean viaProxy, CommitProxy.Target target) throws Exception {
         String name = "%02d-%s".formatted(trials.size() + 1, moment.replaceAll("[^a-z0-9]+", "-"));
         var folder = Files.createDirectories(artifacts.resolve(name));
-        var outcome = runner.run(folder, viaProxy, target);
+        Long planned = target == null ? null : target.offset();
+        final Outcome outcome;
+        try {
+            outcome = runner.run(folder, viaProxy, target);
+        } catch (Exception failed) {
+            add(new Trial(name, moment, planned, Status.INCOMPLETE, List.of("The trial could not run: "
+                    + (failed.getMessage() == null ? failed : failed.getMessage())), null, List.of(), List.of()));
+            if (target != null && failed instanceof TrialPreflight.Rejected) {
+                return null;
+            }
+            throw failed;
+        }
         CommitTrial.write(outcome, folder);
         var lost = keys(outcome, input -> input.settled() && count(input) == 0);
         var repeated = keys(outcome, input -> count(input) > 1);
         boolean counted = outcome.status() == Status.COUNTED;
-        trials.add(new Trial(name, moment, target == null ? null : target.offset(), outcome.status(), outcome.reasons(),
-                outcome.kill(), counted ? lost : List.of(), counted ? repeated : List.of()));
-        save(null);
-        out.println(line(trials.getLast()));
+        add(new Trial(name, moment, planned, outcome.status(), outcome.reasons(), outcome.kill(),
+                counted ? lost : List.of(), counted ? repeated : List.of()));
         return outcome;
+    }
+
+    private void add(Trial trial) throws IOException {
+        trials.add(trial);
+        save(null);
+        out.println(line(trial));
     }
 
     private static int count(TrialSummary.Input input) {

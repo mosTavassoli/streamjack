@@ -83,6 +83,9 @@ final class CommitTrial {
                 correlationToId.keySet(), folder.resolve(ResultCommand.FILE), ResultCommand.TIMEOUT, clock);
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
             var baseline = TrialPreflight.capture(admin, config);
+            if (config.reset() != null) {
+                ResetCommand.run(config.reset().command(), folder.resolve(ResetCommand.FILE));
+            }
             if (results != null) {
                 ConsumerDemo.requireNoOldResults(results);
             }

@@ -13,10 +13,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.BooleanSupplier;
 import org.apache.kafka.common.protocol.ApiKeys;
 import org.apache.kafka.common.protocol.ByteBufferAccessor;
+import org.apache.kafka.common.requests.InitProducerIdRequest;
 import org.apache.kafka.common.requests.OffsetCommitRequest;
 import org.apache.kafka.common.requests.OffsetCommitResponse;
 import org.apache.kafka.common.requests.RequestHeader;
@@ -29,6 +32,7 @@ import org.apache.kafka.common.requests.ResponseHeader;
 final class CommitProxy implements AutoCloseable {
     private static final String LOOPBACK = "127.0.0.1";
     private static final int MAX_FRAME = 128 * 1024 * 1024;
+    private static final long FREEZE_MILLIS = 2000;
 
     /** The first commit at or past {@code offset}, because apps that commit on a timer differ between trials. */
     record Target(boolean before, long offset) {
@@ -55,10 +59,10 @@ final class CommitProxy implements AutoCloseable {
     private final List<Long> commits = new ArrayList<>();
     private final List<String> problems = new ArrayList<>();
     private final Set<Socket> open = ConcurrentHashMap.newKeySet();
-    private final CountDownLatch resumed = new CountDownLatch(1);
+    /** Every message holds the read side while it is passed on. A kill holds the write side, so nothing passes. */
+    private final ReentrantReadWriteLock traffic = new ReentrantReadWriteLock(true);
     /** Only one commit is on its way at a time. Otherwise later ones reach the broker before the app is dead. */
     private final Semaphore oneCommit = new Semaphore(1);
-    private volatile boolean frozen;
     private volatile boolean closed;
     private Target target;
 
@@ -106,19 +110,23 @@ final class CommitProxy implements AutoCloseable {
         try {
             var broker = new Socket(LOOPBACK, brokerPort);
             open.add(broker);
+            if (closed) {
+                close(client);
+                close(broker);
+                return;
+            }
             client.setTcpNoDelay(true);
             broker.setTcpNoDelay(true);
             var pending = new ConcurrentHashMap<Integer, Commit>();
-            daemon(() -> pump(client, broker, (frame, send) -> request(frame, pending, send)));
+            BooleanSupplier gone = () -> client.isClosed() || broker.isClosed();
+            daemon(() -> pump(client, broker, (frame, send) -> request(frame, pending, gone, send)));
             pump(broker, client, (frame, send) -> response(frame, pending, send));
             // This connection is gone, and with it the answer that the next commit would wait for.
             pending.keySet().forEach(id -> answered(pending, id));
         } catch (IOException refused) {
             problem("Commit proxy could not reach Kafka");
             close(client);
-        }
-        if (closed) {
-            open.forEach(CommitProxy::close);
+            open.remove(client);
         }
     }
 
@@ -127,7 +135,7 @@ final class CommitProxy implements AutoCloseable {
     }
 
     private interface Handler {
-        void handle(byte[] frame, Send send) throws IOException;
+        void handle(ByteBuffer frame, Send send) throws IOException;
     }
 
     private void pump(Socket from, Socket to, Handler handler) {
@@ -143,22 +151,22 @@ final class CommitProxy implements AutoCloseable {
                 var message = new byte[4 + length];
                 ByteBuffer.wrap(message).putInt(length);
                 in.readFully(message, 4, length);
-                var frame = new byte[length];
-                System.arraycopy(message, 4, frame, 0, length);
-                handler.handle(frame, () -> {
-                    // A crash stops everything, so nothing else passes while the app is being killed.
-                    if (frozen) {
-                        await(resumed);
+                handler.handle(ByteBuffer.wrap(message, 4, length).slice(), () -> {
+                    // After a kill, whoever waited here meets a closed connection.
+                    traffic.readLock().lock();
+                    try {
+                        out.write(message);
+                        out.flush();
+                    } finally {
+                        traffic.readLock().unlock();
                     }
-                    out.write(message);
-                    out.flush();
                 });
             }
         } catch (EOFException ended) {
             // One side closed the connection.
         } catch (IOException ended) {
             // Normal when a process dies: connection reset or closed.
-        } catch (RuntimeException failed) {
+        } catch (RuntimeException | OutOfMemoryError failed) {
             problem("Commit proxy could not read a Kafka message: " + failed);
         } finally {
             open.remove(from);
@@ -166,18 +174,27 @@ final class CommitProxy implements AutoCloseable {
         }
     }
 
-    private void request(byte[] frame, Map<Integer, Commit> pending, Send send) throws IOException {
-        var buffer = ByteBuffer.wrap(frame);
+    private void request(ByteBuffer buffer, Map<Integer, Commit> pending, BooleanSupplier gone, Send send)
+            throws IOException {
         int api = buffer.getShort(0);
         if (api == ApiKeys.TXN_OFFSET_COMMIT.id || api == ApiKeys.SASL_HANDSHAKE.id
                 || api == ApiKeys.SHARE_ACKNOWLEDGE.id || api == ApiKeys.SHARE_FETCH.id) {
             problem("The app uses " + ApiKeys.forId(api).name + ", which explore does not support");
         }
-        if (api != ApiKeys.OFFSET_COMMIT.id) {
+        if (api != ApiKeys.OFFSET_COMMIT.id && api != ApiKeys.INIT_PRODUCER_ID.id) {
             send.run();
             return;
         }
         var header = RequestHeader.parse(buffer);
+        if (api == ApiKeys.INIT_PRODUCER_ID.id) {
+            // Every idempotent producer sends this, but only a transactional one gives itself a name.
+            if (InitProducerIdRequest.parse(new ByteBufferAccessor(buffer), header.apiVersion()).data()
+                    .transactionalId() != null) {
+                problem("The app uses transactions, which explore does not support");
+            }
+            send.run();
+            return;
+        }
         var data = OffsetCommitRequest.parse(new ByteBufferAccessor(buffer), header.apiVersion()).data();
         var entries = new ArrayList<Entry>();
         data.topics().forEach(one -> one.partitions().forEach(partition -> entries.add(new Entry(
@@ -187,6 +204,10 @@ final class CommitProxy implements AutoCloseable {
         pending.put(header.correlationId(), commit);
         try {
             synchronized (this) {
+                if (gone.getAsBoolean()) {
+                    // It waited for its turn on a connection that has ended, so it can never reach Kafka.
+                    throw new IOException("the connection ended before this commit");
+                }
                 Long offset = watched(commit);
                 if (offset != null && target != null && target.before() && offset >= target.offset()) {
                     hold(offset);
@@ -195,14 +216,13 @@ final class CommitProxy implements AutoCloseable {
                 // Inside the lock, so that no commit can pass one that is being held.
                 send.run();
             }
-        } catch (IOException gone) {
+        } catch (IOException ended) {
             answered(pending, header.correlationId());
-            throw gone;
+            throw ended;
         }
     }
 
-    private void response(byte[] frame, Map<Integer, Commit> pending, Send send) throws IOException {
-        var buffer = ByteBuffer.wrap(frame);
+    private void response(ByteBuffer buffer, Map<Integer, Commit> pending, Send send) throws IOException {
         int id = buffer.getInt(0);
         var asked = pending.get(id);
         if (asked == null) {
@@ -244,16 +264,22 @@ final class CommitProxy implements AutoCloseable {
 
     /** Called with the lock held. Keeps every connection silent until the app is dead, then drops them all. */
     private void hold(long offset) {
-        frozen = true;
         target = null;
+        boolean frozen = false;
         try {
+            // Waits for messages that are already on their way, and lets no new one start.
+            frozen = traffic.writeLock().tryLock(FREEZE_MILLIS, TimeUnit.MILLISECONDS);
+            if (!frozen) {
+                problem("Kafka traffic could not be stopped for the kill");
+            }
             onHit.kill(offset);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
         } finally {
             open.forEach(CommitProxy::close);
-            open.clear();
-            frozen = false;
-            // Only now, so that waiting traffic of the dead app meets a closed connection.
-            resumed.countDown();
+            if (frozen) {
+                traffic.writeLock().unlock();
+            }
         }
     }
 
@@ -266,14 +292,6 @@ final class CommitProxy implements AutoCloseable {
             if (!closed && !problems.contains(text)) {
                 problems.add(text);
             }
-        }
-    }
-
-    private static void await(CountDownLatch latch) {
-        try {
-            latch.await();
-        } catch (InterruptedException stopped) {
-            Thread.currentThread().interrupt();
         }
     }
 
@@ -300,6 +318,5 @@ final class CommitProxy implements AutoCloseable {
             // Nothing more can be done, and the port is freed with the process.
         }
         open.forEach(CommitProxy::close);
-        resumed.countDown();
     }
 }

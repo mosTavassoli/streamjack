@@ -68,6 +68,10 @@ final class ConsumerDemo {
         var reading = new AtomicReference<ResultCommand.Reading>();
         try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
             var baseline = TrialPreflight.capture(admin, config);
+            // Only now, because it can delete data, and a trial that cannot run should not.
+            if (config.reset() != null) {
+                ResetCommand.run(config.reset().command(), appLog == null ? null : appLog.resolveSibling(ResetCommand.FILE));
+            }
             if (results != null) {
                 requireNoOldResults(results);
             }

@@ -23,3 +23,7 @@ The report SHALL show every run that does not count, with its reason.
 #### Scenario: App makes no commit
 - **WHEN** the run without a kill has no commit
 - **THEN** the command reports that nothing was tested, not that nothing was found
+
+#### Scenario: Proxy changes the outcome
+- **WHEN** the run without a kill is right without the proxy but not with it
+- **THEN** the command reports that the app was not verified, not that it has a problem

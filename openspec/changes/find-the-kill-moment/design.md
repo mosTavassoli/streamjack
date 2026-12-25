@@ -19,6 +19,8 @@ Kafka tells clients the proxy's address, so the app cannot go around it. Streamj
 | `spec.schedule` is ignored by `explore`, with a note | There is no time to choose |
 | Repeats alone get another message than losses | Found with the first sample run: most Kafka apps repeat work after a crash, so it must not sound like a loss |
 | `spec.reset.command` also runs before `run` | A setting that is silently ignored would be worse |
+| `spec.reset.command` runs after the Kafka checks | It can delete data. A trial that cannot run should not |
+| A problem only with the proxy gives "not verified" | The proxy may be the cause. Found in review |
 | The app is killed with the existing process control | `spec.stop.command` is refused at first: it can take seconds, which is too slow here |
 
 ## Exit codes
@@ -36,3 +38,22 @@ The same as `run`: 0 nothing found, 1 a problem in at least one kill moment, 5 t
 ## Reviews
 
 It starts and kills processes, handles concurrency and gives a verdict, so it is a complex change.
+
+ASTRA (GPT-6.3 Astra, medium) reviewed it first: not ready, 11 findings. All were checked against the code.
+
+| Finding | What we did |
+|---|---|
+| A message could pass during a kill | Fixed with a lock that waits for messages on their way |
+| A commit that waited on an ended connection could start a kill | Fixed |
+| The reset command ran before the Kafka checks | Fixed |
+| A problem seen only with the proxy was reported as one of the app | Fixed |
+| A reset command could still run after a timeout | Fixed. A process that it leaves in the background is only documented |
+| Transactions were noticed only when they also committed the offsets | Fixed |
+| A trial that failed to run was missing in `explore.json` | Fixed. A trial with a kill that is rejected no longer ends everything |
+| Missing tests | Added for the proxy, the reset command, the verdict, and a late commit with a stand-in for a database |
+| The proxy could get its own port taken by Kafka | Fixed |
+| No note that `spec.schedule` is ignored | Fixed |
+| Memory and connections of the proxy are not limited in total | Partly accepted: messages are no longer copied twice. Only the app under test connects, on this machine |
+
+Also accepted: records sent just after an early kill are listed before the stop in `history.json`. The verdict does not use
+that order.
