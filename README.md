@@ -47,6 +47,10 @@ A clean result covers only the crash you tested. It does not prove that the cons
 We reported eight problems to Spring, SmallRye, Micronaut, and Svix, or confirmed ones that others had reported. Each has a
 runnable reproducer. See [upstream reports](docs/upstream.md) for the status and who fixed what.
 
+We also killed [five open-source Kafka apps that we did not write](studies/outside-apps/README.md) at their offset
+commits. None lost a record. Four had the right final result, and Svix Bridge sometimes stored a message twice. This
+was an experiment with its own test code. The released tool cannot do it.
+
 <a name="findings"></a>
 
 The [studies](studies/README.md) hold every experiment with its plan, results, and data, including null results.
