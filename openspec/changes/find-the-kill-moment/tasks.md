@@ -5,7 +5,7 @@
 - [x] 2.2 Kill at a commit, and check the stored offset
 - [x] 2.3 `explore`: run without a kill, all kill moments, repeats, table and `explore.json`
 - [x] 2.4 `spec.reset.command`
-- [ ] 3.1 Known answers: too early, too late, timer, and an app without commits
+- [x] 3.1 Known answers: too early, too late, timer, and an app without commits
 - [x] 3.2 SmallRye #3655 with a YAML file only
 - [x] 3.3 Guide, README, design page, changelog
 - [ ] 3.4 `mvn -Pall verify` passes, reviews, pull request
