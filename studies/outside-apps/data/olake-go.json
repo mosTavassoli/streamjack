@@ -1,0 +1,1655 @@
+[ {
+  "phase" : "observe-without-proxy",
+  "run" : {
+    "app" : "olake-go",
+    "id" : "960c66cb",
+    "viaProxy" : false,
+    "point" : null,
+    "status" : "COUNTED",
+    "detail" : "",
+    "kill" : null,
+    "records" : {
+      "m1" : {
+        "partition" : 0,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m2" : {
+        "partition" : 1,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m3" : {
+        "partition" : 0,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m4" : {
+        "partition" : 1,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m5" : {
+        "partition" : 0,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m6" : {
+        "partition" : 1,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m7" : {
+        "partition" : 0,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m8" : {
+        "partition" : 1,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m9" : {
+        "partition" : 0,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m10" : {
+        "partition" : 1,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m11" : {
+        "partition" : 0,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m12" : {
+        "partition" : 1,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m13" : {
+        "partition" : 0,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m14" : {
+        "partition" : 1,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m15" : {
+        "partition" : 0,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m16" : {
+        "partition" : 1,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m17" : {
+        "partition" : 0,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m18" : {
+        "partition" : 1,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m19" : {
+        "partition" : 0,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m20" : {
+        "partition" : 1,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m21" : {
+        "partition" : 0,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m22" : {
+        "partition" : 1,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m23" : {
+        "partition" : 0,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m24" : {
+        "partition" : 1,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m25" : {
+        "partition" : 0,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m26" : {
+        "partition" : 1,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m27" : {
+        "partition" : 0,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m28" : {
+        "partition" : 1,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m29" : {
+        "partition" : 0,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m30" : {
+        "partition" : 1,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m31" : {
+        "partition" : 0,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m32" : {
+        "partition" : 1,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m33" : {
+        "partition" : 0,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m34" : {
+        "partition" : 1,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m35" : {
+        "partition" : 0,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m36" : {
+        "partition" : 1,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m37" : {
+        "partition" : 0,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m38" : {
+        "partition" : 1,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m39" : {
+        "partition" : 0,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      },
+      "m40" : {
+        "partition" : 1,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      }
+    },
+    "commits" : [ ],
+    "millis" : 84362
+  }
+}, {
+  "phase" : "observe",
+  "run" : {
+    "app" : "olake-go",
+    "id" : "2d813b8c",
+    "viaProxy" : true,
+    "point" : null,
+    "status" : "COUNTED",
+    "detail" : "",
+    "kill" : null,
+    "records" : {
+      "m1" : {
+        "partition" : 0,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m2" : {
+        "partition" : 1,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m3" : {
+        "partition" : 0,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m4" : {
+        "partition" : 1,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m5" : {
+        "partition" : 0,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m6" : {
+        "partition" : 1,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m7" : {
+        "partition" : 0,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m8" : {
+        "partition" : 1,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m9" : {
+        "partition" : 0,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m10" : {
+        "partition" : 1,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m11" : {
+        "partition" : 0,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m12" : {
+        "partition" : 1,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m13" : {
+        "partition" : 0,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m14" : {
+        "partition" : 1,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m15" : {
+        "partition" : 0,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m16" : {
+        "partition" : 1,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m17" : {
+        "partition" : 0,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m18" : {
+        "partition" : 1,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m19" : {
+        "partition" : 0,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m20" : {
+        "partition" : 1,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m21" : {
+        "partition" : 0,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m22" : {
+        "partition" : 1,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m23" : {
+        "partition" : 0,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m24" : {
+        "partition" : 1,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m25" : {
+        "partition" : 0,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m26" : {
+        "partition" : 1,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m27" : {
+        "partition" : 0,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m28" : {
+        "partition" : 1,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m29" : {
+        "partition" : 0,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m30" : {
+        "partition" : 1,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m31" : {
+        "partition" : 0,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m32" : {
+        "partition" : 1,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m33" : {
+        "partition" : 0,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m34" : {
+        "partition" : 1,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m35" : {
+        "partition" : 0,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m36" : {
+        "partition" : 1,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m37" : {
+        "partition" : 0,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m38" : {
+        "partition" : 1,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m39" : {
+        "partition" : 0,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      },
+      "m40" : {
+        "partition" : 1,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    }, {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 1,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    } ],
+    "millis" : 94528
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "olake-go",
+    "id" : "8b9ce0c7",
+    "viaProxy" : true,
+    "point" : {
+      "before" : true,
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 20
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "kill" : {
+      "actualOffset" : 20,
+      "inFlight" : 0,
+      "killMillis" : 898,
+      "storedOffset" : null
+    },
+    "records" : {
+      "m1" : {
+        "partition" : 0,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m2" : {
+        "partition" : 1,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m3" : {
+        "partition" : 0,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m4" : {
+        "partition" : 1,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m5" : {
+        "partition" : 0,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m6" : {
+        "partition" : 1,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m7" : {
+        "partition" : 0,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m8" : {
+        "partition" : 1,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m9" : {
+        "partition" : 0,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m10" : {
+        "partition" : 1,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m11" : {
+        "partition" : 0,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m12" : {
+        "partition" : 1,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m13" : {
+        "partition" : 0,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m14" : {
+        "partition" : 1,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m15" : {
+        "partition" : 0,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m16" : {
+        "partition" : 1,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m17" : {
+        "partition" : 0,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m18" : {
+        "partition" : 1,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m19" : {
+        "partition" : 0,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m20" : {
+        "partition" : 1,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m21" : {
+        "partition" : 0,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m22" : {
+        "partition" : 1,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m23" : {
+        "partition" : 0,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m24" : {
+        "partition" : 1,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m25" : {
+        "partition" : 0,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m26" : {
+        "partition" : 1,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m27" : {
+        "partition" : 0,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m28" : {
+        "partition" : 1,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m29" : {
+        "partition" : 0,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m30" : {
+        "partition" : 1,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m31" : {
+        "partition" : 0,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m32" : {
+        "partition" : 1,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m33" : {
+        "partition" : 0,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m34" : {
+        "partition" : 1,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m35" : {
+        "partition" : 0,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m36" : {
+        "partition" : 1,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m37" : {
+        "partition" : 0,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m38" : {
+        "partition" : 1,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m39" : {
+        "partition" : 0,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      },
+      "m40" : {
+        "partition" : 1,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 1,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    }, {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    } ],
+    "millis" : 94231
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "olake-go",
+    "id" : "495c1d2c",
+    "viaProxy" : true,
+    "point" : {
+      "before" : false,
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 0,
+      "offset" : 20
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "kill" : {
+      "actualOffset" : 20,
+      "inFlight" : 0,
+      "killMillis" : 897,
+      "storedOffset" : 20
+    },
+    "records" : {
+      "m1" : {
+        "partition" : 0,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m2" : {
+        "partition" : 1,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m3" : {
+        "partition" : 0,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m4" : {
+        "partition" : 1,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m5" : {
+        "partition" : 0,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m6" : {
+        "partition" : 1,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m7" : {
+        "partition" : 0,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m8" : {
+        "partition" : 1,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m9" : {
+        "partition" : 0,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m10" : {
+        "partition" : 1,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m11" : {
+        "partition" : 0,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m12" : {
+        "partition" : 1,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m13" : {
+        "partition" : 0,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m14" : {
+        "partition" : 1,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m15" : {
+        "partition" : 0,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m16" : {
+        "partition" : 1,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m17" : {
+        "partition" : 0,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m18" : {
+        "partition" : 1,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m19" : {
+        "partition" : 0,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m20" : {
+        "partition" : 1,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m21" : {
+        "partition" : 0,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m22" : {
+        "partition" : 1,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m23" : {
+        "partition" : 0,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m24" : {
+        "partition" : 1,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m25" : {
+        "partition" : 0,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m26" : {
+        "partition" : 1,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m27" : {
+        "partition" : 0,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m28" : {
+        "partition" : 1,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m29" : {
+        "partition" : 0,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m30" : {
+        "partition" : 1,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m31" : {
+        "partition" : 0,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m32" : {
+        "partition" : 1,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m33" : {
+        "partition" : 0,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m34" : {
+        "partition" : 1,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m35" : {
+        "partition" : 0,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m36" : {
+        "partition" : 1,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m37" : {
+        "partition" : 0,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m38" : {
+        "partition" : 1,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m39" : {
+        "partition" : 0,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      },
+      "m40" : {
+        "partition" : 1,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 1,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    }, {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    } ],
+    "millis" : 96714
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "olake-go",
+    "id" : "fb8324c4",
+    "viaProxy" : true,
+    "point" : {
+      "before" : true,
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 1,
+      "offset" : 20
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "kill" : {
+      "actualOffset" : 20,
+      "inFlight" : 0,
+      "killMillis" : 724,
+      "storedOffset" : null
+    },
+    "records" : {
+      "m1" : {
+        "partition" : 0,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m2" : {
+        "partition" : 1,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m3" : {
+        "partition" : 0,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m4" : {
+        "partition" : 1,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m5" : {
+        "partition" : 0,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m6" : {
+        "partition" : 1,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m7" : {
+        "partition" : 0,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m8" : {
+        "partition" : 1,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m9" : {
+        "partition" : 0,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m10" : {
+        "partition" : 1,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m11" : {
+        "partition" : 0,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m12" : {
+        "partition" : 1,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m13" : {
+        "partition" : 0,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m14" : {
+        "partition" : 1,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m15" : {
+        "partition" : 0,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m16" : {
+        "partition" : 1,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m17" : {
+        "partition" : 0,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m18" : {
+        "partition" : 1,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m19" : {
+        "partition" : 0,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m20" : {
+        "partition" : 1,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m21" : {
+        "partition" : 0,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m22" : {
+        "partition" : 1,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m23" : {
+        "partition" : 0,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m24" : {
+        "partition" : 1,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m25" : {
+        "partition" : 0,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m26" : {
+        "partition" : 1,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m27" : {
+        "partition" : 0,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m28" : {
+        "partition" : 1,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m29" : {
+        "partition" : 0,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m30" : {
+        "partition" : 1,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m31" : {
+        "partition" : 0,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m32" : {
+        "partition" : 1,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m33" : {
+        "partition" : 0,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m34" : {
+        "partition" : 1,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m35" : {
+        "partition" : 0,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m36" : {
+        "partition" : 1,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m37" : {
+        "partition" : 0,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m38" : {
+        "partition" : 1,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m39" : {
+        "partition" : 0,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      },
+      "m40" : {
+        "partition" : 1,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 1,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    }, {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    } ],
+    "millis" : 88840
+  }
+}, {
+  "phase" : "kill",
+  "run" : {
+    "app" : "olake-go",
+    "id" : "09ee4705",
+    "viaProxy" : true,
+    "point" : {
+      "before" : false,
+      "group" : "app-#",
+      "topic" : "in-#",
+      "partition" : 1,
+      "offset" : 20
+    },
+    "status" : "COUNTED",
+    "detail" : "",
+    "kill" : {
+      "actualOffset" : 20,
+      "inFlight" : 0,
+      "killMillis" : 629,
+      "storedOffset" : 20
+    },
+    "records" : {
+      "m1" : {
+        "partition" : 0,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m2" : {
+        "partition" : 1,
+        "offset" : 0,
+        "covered" : true,
+        "results" : 1
+      },
+      "m3" : {
+        "partition" : 0,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m4" : {
+        "partition" : 1,
+        "offset" : 1,
+        "covered" : true,
+        "results" : 1
+      },
+      "m5" : {
+        "partition" : 0,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m6" : {
+        "partition" : 1,
+        "offset" : 2,
+        "covered" : true,
+        "results" : 1
+      },
+      "m7" : {
+        "partition" : 0,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m8" : {
+        "partition" : 1,
+        "offset" : 3,
+        "covered" : true,
+        "results" : 1
+      },
+      "m9" : {
+        "partition" : 0,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m10" : {
+        "partition" : 1,
+        "offset" : 4,
+        "covered" : true,
+        "results" : 1
+      },
+      "m11" : {
+        "partition" : 0,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m12" : {
+        "partition" : 1,
+        "offset" : 5,
+        "covered" : true,
+        "results" : 1
+      },
+      "m13" : {
+        "partition" : 0,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m14" : {
+        "partition" : 1,
+        "offset" : 6,
+        "covered" : true,
+        "results" : 1
+      },
+      "m15" : {
+        "partition" : 0,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m16" : {
+        "partition" : 1,
+        "offset" : 7,
+        "covered" : true,
+        "results" : 1
+      },
+      "m17" : {
+        "partition" : 0,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m18" : {
+        "partition" : 1,
+        "offset" : 8,
+        "covered" : true,
+        "results" : 1
+      },
+      "m19" : {
+        "partition" : 0,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m20" : {
+        "partition" : 1,
+        "offset" : 9,
+        "covered" : true,
+        "results" : 1
+      },
+      "m21" : {
+        "partition" : 0,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m22" : {
+        "partition" : 1,
+        "offset" : 10,
+        "covered" : true,
+        "results" : 1
+      },
+      "m23" : {
+        "partition" : 0,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m24" : {
+        "partition" : 1,
+        "offset" : 11,
+        "covered" : true,
+        "results" : 1
+      },
+      "m25" : {
+        "partition" : 0,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m26" : {
+        "partition" : 1,
+        "offset" : 12,
+        "covered" : true,
+        "results" : 1
+      },
+      "m27" : {
+        "partition" : 0,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m28" : {
+        "partition" : 1,
+        "offset" : 13,
+        "covered" : true,
+        "results" : 1
+      },
+      "m29" : {
+        "partition" : 0,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m30" : {
+        "partition" : 1,
+        "offset" : 14,
+        "covered" : true,
+        "results" : 1
+      },
+      "m31" : {
+        "partition" : 0,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m32" : {
+        "partition" : 1,
+        "offset" : 15,
+        "covered" : true,
+        "results" : 1
+      },
+      "m33" : {
+        "partition" : 0,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m34" : {
+        "partition" : 1,
+        "offset" : 16,
+        "covered" : true,
+        "results" : 1
+      },
+      "m35" : {
+        "partition" : 0,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m36" : {
+        "partition" : 1,
+        "offset" : 17,
+        "covered" : true,
+        "results" : 1
+      },
+      "m37" : {
+        "partition" : 0,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m38" : {
+        "partition" : 1,
+        "offset" : 18,
+        "covered" : true,
+        "results" : 1
+      },
+      "m39" : {
+        "partition" : 0,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      },
+      "m40" : {
+        "partition" : 1,
+        "offset" : 19,
+        "covered" : true,
+        "results" : 1
+      }
+    },
+    "commits" : [ {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 1,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    }, {
+      "group" : "app-#",
+      "entries" : [ {
+        "topic" : "in-#",
+        "partition" : 0,
+        "offset" : 20,
+        "error" : 0
+      } ]
+    } ],
+    "millis" : 71218
+  }
+} ]

@@ -1,0 +1,1208 @@
+{
+    "query":  "topic:kafka archived:false pushed:\u003e2025-12-24 stars:\u003e=50",
+    "repositories":  [
+                         {
+                             "rank":  1,
+                             "repo":  "pathwaycom/pathway",
+                             "stars":  61831,
+                             "language":  "Python",
+                             "license":  "NOASSERTION",
+                             "description":  "Python ETL framework for stream processing, real-time analytics, LLM pipelines, and RAG."
+                         },
+                         {
+                             "rank":  2,
+                             "repo":  "DataTalksClub/data-engineering-zoomcamp",
+                             "stars":  47587,
+                             "language":  "Jupyter Notebook",
+                             "license":  null,
+                             "description":  "Data Engineering Zoomcamp is a free 12-week course on building production-ready data pipelines. Join the course here ≡ƒæç≡ƒÅ╝"
+                         },
+                         {
+                             "rank":  3,
+                             "repo":  "apache/kafka",
+                             "stars":  34537,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Apache Kafka - A distributed event streaming platform"
+                         },
+                         {
+                             "rank":  4,
+                             "repo":  "influxdata/telegraf",
+                             "stars":  17969,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "Agent for collecting, processing, aggregating, and writing metrics, logs, and other arbitrary data."
+                         },
+                         {
+                             "rank":  5,
+                             "repo":  "zhisheng17/flink-learning",
+                             "stars":  15100,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "flink learning blog. http://www.54tianzhisheng.cn/  σÉ½ Flink σàÑΘù¿πÇüµªéσ┐╡πÇüσÄƒτÉåπÇüσ«₧µêÿπÇüµÇºΦâ╜Φ░âΣ╝ÿπÇüµ║ÉτáüΦºúµ₧Éτ¡ëσåàσ«╣πÇéµ╢ëσÅè Flink ConnectorπÇüMetricsπÇüLibraryπÇüDataStream APIπÇüTable API \u0026 SQL τ¡ëσåàσ«╣τÜäσ¡ªΣ╣áµíêΣ╛ï∩╝îΦ┐ÿµ£ë Flink ΦÉ╜σ£░σ║öτö¿τÜäσñºσ₧ïΘí╣τ¢«µíêΣ╛ï∩╝êPVUVπÇüµùÑσ┐ùσ¡ÿσé¿πÇüτÖ╛Σ║┐µò░µì«σ«₧µù╢σÄ╗ΘçìπÇüτ¢æµÄºσæèΦ¡ª∩╝ëσêåΣ║½πÇéµ¼óΦ┐Äσñºσ«╢µö»µîüµêæτÜäΣ╕ôµáÅπÇèσñºµò░µì«σ«₧µù╢Φ«íτ«ùσ╝òµôÄ Flink σ«₧µêÿΣ╕ÄµÇºΦâ╜Σ╝ÿσîûπÇï"
+                         },
+                         {
+                             "rank":  6,
+                             "repo":  "sogou/workflow",
+                             "stars":  14446,
+                             "language":  "C++",
+                             "license":  "Apache-2.0",
+                             "description":  "C++ Parallel Computing and Asynchronous Networking Framework"
+                         },
+                         {
+                             "rank":  7,
+                             "repo":  "debezium/debezium",
+                             "stars":  13452,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Change data capture for a variety of databases. Please log issues at https://github.com/debezium/dbz/issues."
+                         },
+                         {
+                             "rank":  8,
+                             "repo":  "IBM/sarama",
+                             "stars":  12519,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "Sarama is a Go library for Apache Kafka."
+                         },
+                         {
+                             "rank":  9,
+                             "repo":  "AutoMQ/automq",
+                             "stars":  10949,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Diskless Kafka┬« on S3. 10x Cost-Effective. No Cross-AZ Traffic Cost. Autoscale in seconds. Single-digit ms latency. Multi-AZ Availability."
+                         },
+                         {
+                             "rank":  10,
+                             "repo":  "ThreeDotsLabs/watermill",
+                             "stars":  9997,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "Building event-driven applications the easy way in Go."
+                         },
+                         {
+                             "rank":  11,
+                             "repo":  "risingwavelabs/risingwave",
+                             "stars":  9478,
+                             "language":  "Rust",
+                             "license":  "Apache-2.0",
+                             "description":  "Event streaming platform for agentic AI. Continuously ingest, transform, and serve event streams in real time, at scale."
+                         },
+                         {
+                             "rank":  12,
+                             "repo":  "redpanda-data/connect",
+                             "stars":  8832,
+                             "language":  "Go",
+                             "license":  null,
+                             "description":  "Fancy stream processing made operationally mundane"
+                         },
+                         {
+                             "rank":  13,
+                             "repo":  "segmentio/kafka-go",
+                             "stars":  8645,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "Kafka library in Go"
+                         },
+                         {
+                             "rank":  14,
+                             "repo":  "HariSekhon/DevOps-Bash-tools",
+                             "stars":  8457,
+                             "language":  "Shell",
+                             "license":  "MIT",
+                             "description":  "1200+ DevOps Bash Scripts - AWS, GCP, Kubernetes, Docker, CI/CD, APIs, SQL, PostgreSQL, MySQL, Hive, Impala, Kafka, Hadoop, Jenkins, GitHub, GitLab, BitBucket, Azure DevOps, TeamCity, Spotify, MP3, LDAP, Code/Build Linting, pkg mgmt for Linux, Mac, Python, Perl, Ruby, NodeJS, Golang, Advanced dotfiles: .bashrc, .vimrc, .gitconfig, .screenrc, tmux.."
+                         },
+                         {
+                             "rank":  15,
+                             "repo":  "Graylog2/graylog2-server",
+                             "stars":  8200,
+                             "language":  "Java",
+                             "license":  "NOASSERTION",
+                             "description":  "Free and open log management"
+                         },
+                         {
+                             "rank":  16,
+                             "repo":  "didi/KnowStreaming",
+                             "stars":  7168,
+                             "language":  "Java",
+                             "license":  "AGPL-3.0",
+                             "description":  "Σ╕Çτ½Öσ╝ÅΣ║æσÄƒτöƒσ«₧µù╢µ╡üµò░µì«σ╣│σÅ░∩╝îΘÇÜΦ┐ç0Σ╛╡σàÑπÇüµÅÆΣ╗╢σîûµ₧äσ╗║Σ╝üΣ╕Üτ║ºKafkaµ£ìσèí∩╝îµ₧üσñºΘÖìΣ╜ÄµôìΣ╜£πÇüσ¡ÿσé¿σÆîτ«íτÉåσ«₧µù╢µ╡üµò░µì«Θù¿µº¢"
+                         },
+                         {
+                             "rank":  17,
+                             "repo":  "dotnetcore/CAP",
+                             "stars":  7136,
+                             "language":  "C#",
+                             "license":  "MIT",
+                             "description":  "Distributed transaction solution in micro-service base on eventually consistency, also an eventbus with Outbox pattern"
+                         },
+                         {
+                             "rank":  18,
+                             "repo":  "flexprice/flexprice",
+                             "stars":  6865,
+                             "language":  "Go",
+                             "license":  "AGPL-3.0",
+                             "description":  "Usage-based pricing and billing for developers ≡ƒöô Cloud or self-hosted ΓÜÖ∩╕Å No-code UI ≡ƒÆ░ Realtime usage metering ≡ƒÄƒ Credits \u0026 top-ups ≡ƒöæ Control feature access"
+                         },
+                         {
+                             "rank":  19,
+                             "repo":  "apache/flink-cdc",
+                             "stars":  6501,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Flink CDC is a streaming data integration tool"
+                         },
+                         {
+                             "rank":  20,
+                             "repo":  "apache/camel",
+                             "stars":  6456,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Apache Camel is an open source integration framework with 350+ connectors. Write routes in Java, YAML, or XML. Run on Spring Boot, Quarkus, or standalone. Apache License 2.0."
+                         },
+                         {
+                             "rank":  21,
+                             "repo":  "MaterializeInc/materialize",
+                             "stars":  6426,
+                             "language":  "Rust",
+                             "license":  "NOASSERTION",
+                             "description":  "The live data layer for apps and AI agents. Create up-to-the-second views into your business, just using SQL"
+                         },
+                         {
+                             "rank":  22,
+                             "repo":  "apache/pinot",
+                             "stars":  6189,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Apache Pinot: a real-time analytics database for low-latency SQL and vector search, serving user-facing and agent-facing applications"
+                         },
+                         {
+                             "rank":  23,
+                             "repo":  "obsidiandynamics/kafdrop",
+                             "stars":  6160,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Kafka Web UI"
+                         },
+                         {
+                             "rank":  24,
+                             "repo":  "strimzi/strimzi-kafka-operator",
+                             "stars":  6017,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Apache Kafka┬« running on Kubernetes"
+                         },
+                         {
+                             "rank":  25,
+                             "repo":  "opengoofy/hippo4j",
+                             "stars":  5998,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "≡ƒôî σ╝éµ¡Ñτ║┐τ¿ïµ▒áµíåµ₧╢∩╝îµö»µîüτ║┐τ¿ïµ▒áσè¿µÇüσÅÿµ¢┤\u0026τ¢æµÄº\u0026µèÑΦ¡ª∩╝îµùáΘ£ÇΣ┐«µö╣Σ╗úτáüΦ╜╗µ¥╛σ╝òσàÑπÇéAsynchronous thread pool framework, support Thread Pool Dynamic Change \u0026 monitoring \u0026 Alarm, no need to modify the code easily introduced."
+                         },
+                         {
+                             "rank":  26,
+                             "repo":  "dpkp/kafka-python",
+                             "stars":  5904,
+                             "language":  "Python",
+                             "license":  "Apache-2.0",
+                             "description":  "Python client for Apache Kafka"
+                         },
+                         {
+                             "rank":  27,
+                             "repo":  "ag2ai/faststream",
+                             "stars":  5414,
+                             "language":  "Python",
+                             "license":  "Apache-2.0",
+                             "description":  "Asynchronous Python framework for event-driven services. A thin client for Kafka, RabbitMQ, NATS, Redis and MQTT with full access to native broker features, plus AsyncAPI docs, in-memory tests and observability out of the box."
+                         },
+                         {
+                             "rank":  28,
+                             "repo":  "asyncapi/spec",
+                             "stars":  5364,
+                             "language":  "JavaScript",
+                             "license":  "Apache-2.0",
+                             "description":  "The AsyncAPI specification allows you to create machine-readable definitions of your asynchronous APIs."
+                         },
+                         {
+                             "rank":  29,
+                             "repo":  "Mikaelemmmm/go-zero-looklook",
+                             "stars":  5235,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "≡ƒöÑσƒ║Σ║Ägo-zero(go zero) σ╛«µ£ìσèíσà¿µèÇµ£»µáêσ╝ÇσÅæµ£ÇΣ╜│σ«₧Φ╖╡Θí╣τ¢«πÇéDevelop best practice projects based on the full technology stack of go zero (go zero) microservices."
+                         },
+                         {
+                             "rank":  30,
+                             "repo":  "ArroyoSystems/arroyo",
+                             "stars":  5110,
+                             "language":  "Rust",
+                             "license":  "Apache-2.0",
+                             "description":  "Distributed stream processing engine in Rust"
+                         },
+                         {
+                             "rank":  31,
+                             "repo":  "travisjeffery/jocko",
+                             "stars":  5012,
+                             "language":  "Rust",
+                             "license":  "MIT",
+                             "description":  "Kafka implemented in Rust with built-in coordination (No ZK dep, single binary install, Cloud Native)"
+                         },
+                         {
+                             "rank":  32,
+                             "repo":  "memgraph/memgraph",
+                             "stars":  4713,
+                             "language":  "C++",
+                             "license":  "NOASSERTION",
+                             "description":  "High-performance open-source in-memory graph database for GraphRAG, AI memory, agentic AI, and real-time graph analytics. Cypher-compatible, built in C++."
+                         },
+                         {
+                             "rank":  33,
+                             "repo":  "build-trust/ockam",
+                             "stars":  4652,
+                             "language":  "Rust",
+                             "license":  "Apache-2.0",
+                             "description":  "Orchestrate end-to-end encryption, cryptographic identities, mutual authentication, and authorization policies between distributed applications ΓÇô at massive scale."
+                         },
+                         {
+                             "rank":  34,
+                             "repo":  "redpanda-data/console",
+                             "stars":  4360,
+                             "language":  "TypeScript",
+                             "license":  null,
+                             "description":  "Redpanda Console is a developer-friendly UI for managing your Kafka/Redpanda workloads. Console gives you a simple, interactive approach for gaining visibility into your topics, masking data, managing consumer groups, and exploring real-time data with time-travel debugging."
+                         },
+                         {
+                             "rank":  35,
+                             "repo":  "tchiotludo/akhq",
+                             "stars":  3887,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Kafka GUI for Apache Kafka to manage topics, topics data, consumers group, schema registry, connect and more..."
+                         },
+                         {
+                             "rank":  36,
+                             "repo":  "nytimes/gizmo",
+                             "stars":  3767,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "A Microservice Toolkit from The New York Times"
+                         },
+                         {
+                             "rank":  37,
+                             "repo":  "conduktor/kafka-stack-docker-compose",
+                             "stars":  3623,
+                             "language":  "Shell",
+                             "license":  "Apache-2.0",
+                             "description":  "docker compose files to create a fully working kafka stack"
+                         },
+                         {
+                             "rank":  38,
+                             "repo":  "svix/svix-webhooks",
+                             "stars":  3539,
+                             "language":  "Rust",
+                             "license":  "MIT",
+                             "description":  "The open source and enterprise-ready webhooks service ≡ƒªÇ"
+                         },
+                         {
+                             "rank":  39,
+                             "repo":  "PeerDB-io/peerdb",
+                             "stars":  3349,
+                             "language":  "Go",
+                             "license":  "AGPL-3.0",
+                             "description":  "Fast, Simple and a cost effective tool to replicate data from Postgres to Data Warehouses, Queues and Storage"
+                         },
+                         {
+                             "rank":  40,
+                             "repo":  "MoRan1607/BigDataGuide",
+                             "stars":  3272,
+                             "language":  null,
+                             "license":  null,
+                             "description":  "σñºµò░µì«σ¡ªΣ╣á∩╝îΣ╗ÄΘ¢╢σ╝Çσºïσ¡ªΣ╣áσñºµò░µì«∩╝îσîàσÉ½σñºµò░µì«σ¡ªΣ╣áσÉäΘÿ╢µ«╡σ¡ªΣ╣áΦºåΘóæπÇüΘ¥óΦ»òΦ╡äµûÖ"
+                         },
+                         {
+                             "rank":  41,
+                             "repo":  "microsurging/surging",
+                             "stars":  3260,
+                             "language":  "C#",
+                             "license":  "MIT",
+                             "description":  "Surging is a micro-service engine that provides a lightweight, high-performance, modular RPC request pipeline.  support Event-based Asynchronous Pattern and reactive programming."
+                         },
+                         {
+                             "rank":  42,
+                             "repo":  "twmb/franz-go",
+                             "stars":  3182,
+                             "language":  "Go",
+                             "license":  "BSD-3-Clause",
+                             "description":  "franz-go is a feature complete, pure Go library for Kafka from 0.8.0 through 4.4+. Producing, consuming, transacting, administrating, etc."
+                         },
+                         {
+                             "rank":  43,
+                             "repo":  "smartloli/EFAK",
+                             "stars":  3173,
+                             "language":  "Java",
+                             "license":  null,
+                             "description":  "A AI-Driven, Distributed and high-performance monitoring system, for comprehensive monitoring and management of kafka cluster."
+                         },
+                         {
+                             "rank":  44,
+                             "repo":  "cruise-control-for-kafka/cruise-control",
+                             "stars":  3064,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Cruise-control is the first of its kind to fully automate the dynamic workload rebalance and self-healing of a Kafka cluster. It provides great value to Kafka users by simplifying the operation of Kafka clusters."
+                         },
+                         {
+                             "rank":  45,
+                             "repo":  "kafbat/kafka-ui",
+                             "stars":  2900,
+                             "language":  "TypeScript",
+                             "license":  "Apache-2.0",
+                             "description":  "Open-Source Web UI for managing Apache Kafka clusters"
+                         },
+                         {
+                             "rank":  46,
+                             "repo":  "cosen1024/Java-Interview",
+                             "stars":  2696,
+                             "language":  null,
+                             "license":  "Apache-2.0",
+                             "description":  "πÇîJavaΘ¥óΦ»òσ░ÅµèäπÇìΣ╕ÇΣ╗╜ΘÇÜσÉæτÉåµâ│Σ║ÆΦüöτ╜æσà¼σÅ╕τÜäΘ¥óΦ»òµ▒çµÇ╗∩╝îσîàµï¼ Javaσƒ║τíÇπÇüJavaσ╣╢σÅæπÇüJVMπÇüMySQLπÇüRedisπÇüSpringπÇüMyBatisπÇüKafkaπÇüΦ«íτ«ùµ£║µôìΣ╜£τ│╗τ╗ƒπÇüΦ«íτ«ùµ£║τ╜æτ╗£πÇüτ│╗τ╗ƒΦ«╛Φ«íπÇüσêåσ╕âσ╝ÅπÇüJava Θí╣τ¢«σ«₧µêÿτ¡ë"
+                         },
+                         {
+                             "rank":  47,
+                             "repo":  "datazip-inc/olake-go",
+                             "stars":  2647,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "OLake Go: open-source replication from databases, Kafka and S3 to Apache Iceberg and Parquet. Sources: Postgres, MySQL, MongoDB, Oracle, MSSQL, DB2, Kafka, S3. Formerly datazip-inc/olake. Table maintenance lives in datazip-inc/olake-fusion."
+                         },
+                         {
+                             "rank":  48,
+                             "repo":  "lovoo/goka",
+                             "stars":  2552,
+                             "language":  "Go",
+                             "license":  "BSD-3-Clause",
+                             "description":  "Goka is a compact yet powerful distributed stream processing library for Apache Kafka written in Go."
+                         },
+                         {
+                             "rank":  49,
+                             "repo":  "danielqsj/kafka_exporter",
+                             "stars":  2543,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Kafka exporter for Prometheus"
+                         },
+                         {
+                             "rank":  50,
+                             "repo":  "openmeterio/openmeter",
+                             "stars":  2507,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Metering and Billing for AI, API and DevOps. Collect and aggregate millions of usage events in real-time and enable usage-based billing."
+                         },
+                         {
+                             "rank":  51,
+                             "repo":  "BrighterCommand/Brighter",
+                             "stars":  2497,
+                             "language":  "C#",
+                             "license":  "MIT",
+                             "description":  "A framework for building messaging apps with .NET and C#."
+                         },
+                         {
+                             "rank":  52,
+                             "repo":  "confluentinc/schema-registry",
+                             "stars":  2472,
+                             "language":  "Java",
+                             "license":  "NOASSERTION",
+                             "description":  "Confluent Schema Registry for Kafka"
+                         },
+                         {
+                             "rank":  53,
+                             "repo":  "geekyouth/SZT-bigdata",
+                             "stars":  2469,
+                             "language":  "Scala",
+                             "license":  "NOASSERTION",
+                             "description":  "µ╖▒σ£│σ£░Θôüσñºµò░µì«σ«óµ╡üσêåµ₧Éτ│╗τ╗ƒ≡ƒÜç≡ƒÜä≡ƒîƒ"
+                         },
+                         {
+                             "rank":  54,
+                             "repo":  "phongnguyend/Practical.CleanArchitecture",
+                             "stars":  2463,
+                             "language":  "C#",
+                             "license":  "MIT",
+                             "description":  "Full-stack .Net 11 Clean Architecture (Microservices, Modular Monolith, Monolith), Blazor, Angular 22, React 19, Vue 3.5, BFF with YARP, NextJs 16, Mobiles (React Native, Flutter, Kotlin, MAUI, Capacitor), Domain-Driven Design, CQRS, SOLID, OpenID Connect, EF Core, OpenTelemetry, SignalR, Health Checks, Rate Limiting, Clouds (Azure, AWS, GCP), ..."
+                         },
+                         {
+                             "rank":  55,
+                             "repo":  "akvorado/akvorado",
+                             "stars":  2460,
+                             "language":  "Go",
+                             "license":  "AGPL-3.0",
+                             "description":  "Flow collector, enricher and visualizer"
+                         },
+                         {
+                             "rank":  56,
+                             "repo":  "syslog-ng/syslog-ng",
+                             "stars":  2386,
+                             "language":  "C",
+                             "license":  "NOASSERTION",
+                             "description":  "syslog-ng is an enhanced log daemon, supporting a wide range of input and output methods: syslog, unstructured text, queueing, SQL \u0026 NoSQL."
+                         },
+                         {
+                             "rank":  57,
+                             "repo":  "rsyslog/rsyslog",
+                             "stars":  2360,
+                             "language":  "C",
+                             "license":  "LGPL-3.0",
+                             "description":  "High-performance log ingestion and ETL engine"
+                         },
+                         {
+                             "rank":  58,
+                             "repo":  "timeplus-io/proton",
+                             "stars":  2293,
+                             "language":  "C++",
+                             "license":  "Apache-2.0",
+                             "description":  "The fastest unified streaming SQL engine in a single C++ binary.        ΓÜí Millisecond latency. 100+ GB/s throughput. Continuously compute stateful context from streams, logs, metrics, events, and CDC."
+                         },
+                         {
+                             "rank":  59,
+                             "repo":  "karafka/karafka",
+                             "stars":  2253,
+                             "language":  "Ruby",
+                             "license":  "NOASSERTION",
+                             "description":  "Ruby and Rails efficient Kafka processing framework"
+                         },
+                         {
+                             "rank":  60,
+                             "repo":  "warpstreamlabs/bento",
+                             "stars":  2246,
+                             "language":  "Go",
+                             "license":  "NOASSERTION",
+                             "description":  "Fancy stream processing made operationally mundane. This repository is a fork of the original project before the license was changed."
+                         },
+                         {
+                             "rank":  61,
+                             "repo":  "sequinstream/sequin",
+                             "stars":  2244,
+                             "language":  "Elixir",
+                             "license":  "MIT",
+                             "description":  "Postgres change data capture to streams, queues, and search indexes like Kafka, SQS, Elasticsearch, HTTP endpoints, and more"
+                         },
+                         {
+                             "rank":  62,
+                             "repo":  "php-enqueue/enqueue-dev",
+                             "stars":  2222,
+                             "language":  "PHP",
+                             "license":  "MIT",
+                             "description":  "Message Queue, Job Queue, Broadcasting, WebSockets packages for PHP, Symfony, Laravel, Magento. DEVELOPMENT REPOSITORY - provided by Forma-Pro"
+                         },
+                         {
+                             "rank":  63,
+                             "repo":  "Blizzard/node-rdkafka",
+                             "stars":  2208,
+                             "language":  "JavaScript",
+                             "license":  "MIT",
+                             "description":  "Node.js bindings for librdkafka"
+                         },
+                         {
+                             "rank":  64,
+                             "repo":  "reugn/go-streams",
+                             "stars":  2178,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "A lightweight stream processing library for Go"
+                         },
+                         {
+                             "rank":  65,
+                             "repo":  "php-rdkafka/php-rdkafka",
+                             "stars":  2175,
+                             "language":  "C",
+                             "license":  "MIT",
+                             "description":  "Production-ready, stable Kafka client for PHP"
+                         },
+                         {
+                             "rank":  66,
+                             "repo":  "Syngnat/GoNavi",
+                             "stars":  2129,
+                             "language":  "TypeScript",
+                             "license":  "Apache-2.0",
+                             "description":  "High-performance multi-data-source database client ΓÇö ~30MB, AI \u0026 MCP ready, zero Electron bloat. | Θ½ÿµÇºΦâ╜σñÜµò░µì«µ║Éµò░µì«σ║ôσ«óµê╖τ½»∩╝Üτ║ª 30MB∩╝îAI Σ╕Ä MCP σ░▒τ╗¬∩╝îσæèσê½ Electron Φå¿ΦâÇπÇé"
+                         },
+                         {
+                             "rank":  67,
+                             "repo":  "lensesio/fast-data-dev",
+                             "stars":  2076,
+                             "language":  "Shell",
+                             "license":  "Apache-2.0",
+                             "description":  "Kafka Docker for development. Kafka, Zookeeper, Schema Registry, Kafka-Connect, , 20+ connectors"
+                         },
+                         {
+                             "rank":  68,
+                             "repo":  "confluentinc/examples",
+                             "stars":  2066,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Apache Kafka, Apache Flink and Confluent Platform examples and demos"
+                         },
+                         {
+                             "rank":  69,
+                             "repo":  "fede1024/rust-rdkafka",
+                             "stars":  2023,
+                             "language":  "Rust",
+                             "license":  "MIT",
+                             "description":  "A fully asynchronous, futures-based Kafka client library for Rust based on librdkafka"
+                         },
+                         {
+                             "rank":  70,
+                             "repo":  "javahongxi/whatsmars",
+                             "stars":  1965,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "JavaτöƒµÇüτáöτ⌐╢(Spring Boot + Redis + Dubbo + RocketMQ"
+                         },
+                         {
+                             "rank":  71,
+                             "repo":  "nubskr/walrus",
+                             "stars":  1952,
+                             "language":  "Rust",
+                             "license":  "MIT",
+                             "description":  "≡ƒª¡ Distributed log streaming engine built from first principles"
+                         },
+                         {
+                             "rank":  72,
+                             "repo":  "faust-streaming/faust",
+                             "stars":  1892,
+                             "language":  "Python",
+                             "license":  "NOASSERTION",
+                             "description":  "Python Stream Processing. A Faust fork"
+                         },
+                         {
+                             "rank":  73,
+                             "repo":  "robustmq/robustmq",
+                             "stars":  1884,
+                             "language":  "Rust",
+                             "license":  "Apache-2.0",
+                             "description":  "Communication infrastructure for the AI era ΓÇö one binary, one broker, one storage layer, any protocol"
+                         },
+                         {
+                             "rank":  74,
+                             "repo":  "collabH/bigdata-growth",
+                             "stars":  1847,
+                             "language":  "Python",
+                             "license":  "MIT",
+                             "description":  "σñºµò░µì«τƒÑΦ»åΣ╗ôσ║ôµ╢ëσÅèσê░µò░µì«Σ╗ôσ║ôσ╗║µ¿íπÇüσ«₧µù╢Φ«íτ«ùπÇüσñºµò░µì«πÇüµò░µì«Σ╕¡σÅ░πÇüτ│╗τ╗ƒΦ«╛Φ«íπÇüJavaπÇüτ«ùµ│òτ¡ëπÇé"
+                         },
+                         {
+                             "rank":  75,
+                             "repo":  "OBenner/data-engineering-interview-questions",
+                             "stars":  1845,
+                             "language":  "Python",
+                             "license":  "NOASSERTION",
+                             "description":  "More than 2000+ Data engineer interview questions."
+                         },
+                         {
+                             "rank":  76,
+                             "repo":  "looplab/eventhorizon",
+                             "stars":  1683,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Event Sourcing for Go!"
+                         },
+                         {
+                             "rank":  77,
+                             "repo":  "FrigadeHQ/trench",
+                             "stars":  1682,
+                             "language":  "TypeScript",
+                             "license":  "MIT",
+                             "description":  "Trench ΓÇö Open-Source Analytics Infrastructure. A single production-ready Docker image built on ClickHouse, Kafka, and Node.js for tracking events. Easily build product analytics dashboards, LLM RAGs, observability platforms, or any other analytics product."
+                         },
+                         {
+                             "rank":  78,
+                             "repo":  "aklivity/zilla",
+                             "stars":  1671,
+                             "language":  "Java",
+                             "license":  "NOASSERTION",
+                             "description":  "≡ƒªÄ A lightweight, streaming-native, multi-protocol gateway for AI, APIs, and real-time data. Route LLM requests across providers, govern MCP tools, and connect Kafka, MQTT, and HTTP through one high-performance engine with shared security and observability."
+                         },
+                         {
+                             "rank":  79,
+                             "repo":  "quixio/quix-streams",
+                             "stars":  1585,
+                             "language":  "Python",
+                             "license":  "Apache-2.0",
+                             "description":  "Python Streaming DataFrames for Kafka"
+                         },
+                         {
+                             "rank":  80,
+                             "repo":  "confluentinc/demo-scene",
+                             "stars":  1566,
+                             "language":  "Shell",
+                             "license":  "Apache-2.0",
+                             "description":  "Scripts and samples to support Confluent Demos, Talks, and Blogs. Not all of the examples in this repository are kept up to date. For automated tutorials and QA\u0027d code, see https://github.com/confluentinc/tutorials/"
+                         },
+                         {
+                             "rank":  81,
+                             "repo":  "orlangure/gnomock",
+                             "stars":  1485,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "Test your code without writing mocks with ephemeral Docker containers ≡ƒôª Setup popular services with just a couple lines of code ΓÅ▒∩╕Å No bash, no yaml, only code ≡ƒÆ╗"
+                         },
+                         {
+                             "rank":  82,
+                             "repo":  "filodb/FiloDB",
+                             "stars":  1467,
+                             "language":  "Scala",
+                             "license":  "Apache-2.0",
+                             "description":  "Distributed Prometheus time series database"
+                         },
+                         {
+                             "rank":  83,
+                             "repo":  "kafka-rust/kafka-rust",
+                             "stars":  1458,
+                             "language":  "Rust",
+                             "license":  "MIT",
+                             "description":  "Rust client for Apache Kafka"
+                         },
+                         {
+                             "rank":  84,
+                             "repo":  "akka/alpakka-kafka",
+                             "stars":  1418,
+                             "language":  "Scala",
+                             "license":  "NOASSERTION",
+                             "description":  "Alpakka Kafka connector - Alpakka is a Reactive Enterprise Integration library for Java and Scala, based on Reactive Streams and Akka."
+                         },
+                         {
+                             "rank":  85,
+                             "repo":  "aio-libs/aiokafka",
+                             "stars":  1407,
+                             "language":  "Python",
+                             "license":  "Apache-2.0",
+                             "description":  "asyncio client for kafka"
+                         },
+                         {
+                             "rank":  86,
+                             "repo":  "fhmq/hmq",
+                             "stars":  1389,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "High performance mqtt broker"
+                         },
+                         {
+                             "rank":  87,
+                             "repo":  "HariSekhon/Dockerfiles",
+                             "stars":  1385,
+                             "language":  "Shell",
+                             "license":  "MIT",
+                             "description":  "50+ DockerHub public images for Docker \u0026 Kubernetes - DevOps, CI/CD, GitHub Actions, CircleCI, Jenkins, TeamCity, Alpine, CentOS, Debian, Fedora, Ubuntu, Hadoop, Kafka, ZooKeeper, HBase, Cassandra, Solr, SolrCloud, Presto, Apache Drill, Nifi, Spark, Consul, Riak"
+                         },
+                         {
+                             "rank":  88,
+                             "repo":  "wait4x/wait4x",
+                             "stars":  1382,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Wait4X allows you to wait for a port or a service to enter the requested state."
+                         },
+                         {
+                             "rank":  89,
+                             "repo":  "Bronya0/Kafka-King",
+                             "stars":  1364,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "A modern and practical kafka GUI client ≡ƒÆò≡ƒÄëKafka-King µÿ»Σ╕Çµ¼╛τÄ░Σ╗úσîûπÇüσ«₧τö¿τÜä Kafka GUI σ«óµê╖τ½»∩╝îµù¿σ£¿ΘÇÜΦ┐çτ¢┤ΦºéτÜäµíîΘ¥óτòîΘ¥óτ«Çσîû Apache Kafka τ«íτÉåπÇéΣ╜£Σ╕║Σ╕Çµ¼╛Φ╖¿σ╣│σÅ░σ║öτö¿τ¿ïσ║Å∩╝îσ«âΣ╕║σ╝ÇσÅæΣ║║σæÿσÆîτ«íτÉåσæÿµÅÉΣ╛¢Σ║åσ╝║σñºτÜäσ╖Ñσà╖∩╝îσÅ»Σ╕Ä Kafka Θ¢åτ╛ñΣ║ñΣ║Æ∩╝îµùáΘ£ÇΣ╛¥Φ╡ûσæ╜Σ╗ñΦíîτòîΘ¥óµêûσƒ║Σ║Ä Web τÜäΦºúσå│µû╣µíêπÇé"
+                         },
+                         {
+                             "rank":  90,
+                             "repo":  "arkflow-rs/arkflow",
+                             "stars":  1324,
+                             "language":  "Rust",
+                             "license":  "Apache-2.0",
+                             "description":  "High performance Rust stream processing engine seamlessly integrates AI capabilities, providing powerful real-time data processing and intelligent analysis. "
+                         },
+                         {
+                             "rank":  91,
+                             "repo":  "zendesk/ruby-kafka",
+                             "stars":  1279,
+                             "language":  "Ruby",
+                             "license":  "Apache-2.0",
+                             "description":  "A Ruby client library for Apache Kafka"
+                         },
+                         {
+                             "rank":  92,
+                             "repo":  "pmacct/pmacct",
+                             "stars":  1265,
+                             "language":  "C",
+                             "license":  "NOASSERTION",
+                             "description":  "pmacct is a small set of multi-purpose passive network monitoring tools [NetFlow IPFIX sFlow libpcap BGP BMP RPKI IGP Streaming Telemetry]."
+                         },
+                         {
+                             "rank":  93,
+                             "repo":  "kevwan/go-stash",
+                             "stars":  1225,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "go-stash is a high performance, free and open source server-side data processing pipeline that ingests data from Kafka, processes it, and then sends it to ElasticSearch."
+                         },
+                         {
+                             "rank":  94,
+                             "repo":  "java-up-up/damai",
+                             "stars":  1214,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "≡ƒöÑ ≡ƒöÑ σ«ÿµû╣µÄ¿ΦìÉ ≡ƒöÑ ≡ƒöÑ Θ½ÿσ╣╢σÅæσñºΘ║ªτ╜æσö«τÑ¿τ│╗τ╗ƒ∩╝îΣ╜┐τö¿ SpringCloudπÇüKafkaπÇüRedisπÇüSentinelπÇüElasticSearchπÇüShardingSphere τ¡ë∩╝îΘÇÜΦ┐çΣ╝ÿσîûΘöüτÜäτ¡ûτòÑπÇüσñÜτ║ºτ╝ôσ¡ÿτ«íτÉåπÇüµò░µì«µÅÉσëìΘóäτâ¡πÇüτ▓╛τí«τÜäσ«Üσê╢ΘÖÉµ╡üτ¡ëσñÜτºìτ¡ûτòÑ∩╝îµÿ╛ΦæùτÜäΘÖìΣ╜ÄΣ╕ïσìòσ╗╢Φ┐ƒπÇéµ¡ñσñûΦ┐ÿΦºúσå│σÉäτºìΘ½ÿσ╣╢σÅæΘÜ╛ΘóÿτÜäσ«₧ΘÖàΦÉ╜σ£░Φºúσå│µû╣µíêπÇéµÿ»Θ¥óΦ»òπÇüσ░▒Σ╕ÜπÇüµÅÉΘ½ÿµèÇµ£»τÜäΣ╕ìΣ║îΘÇëµï⌐∩╝ü"
+                         },
+                         {
+                             "rank":  95,
+                             "repo":  "imiphp/imi",
+                             "stars":  1178,
+                             "language":  "PHP",
+                             "license":  "NOASSERTION",
+                             "description":  "imi µÿ»Σ╕Çµ¼╛µö»µîüΘò┐Φ┐₧µÄÑσ╛«µ£ìσèíσêåσ╕âσ╝ÅτÜä PHP σ╝ÇσÅæµíåµ₧╢∩╝îσ«âσÅ»Σ╗ÑΦ┐ÉΦíîσ£¿ PHP-FPMπÇüSwooleπÇüWorkermanπÇüRoadRunner τ¡ëσñÜτºìσ«╣σÖ¿τÄ»σóâΣ╕ïπÇéσ«âµö»µîü HttpApiπÇüWebSocketπÇüTCPπÇüUDPπÇüMQTT µ£ìσèíτÜäσ╝ÇσÅæπÇéτë╣σê½ΘÇéσÉêΣ║ÆΦüöτ╜æσ╛«µ£ìσèíπÇüσì│µù╢ΘÇÜΦ«»Φüèσñ⌐imπÇüτë⌐Φüöτ╜æτ¡ëσ£║µÖ»∩╝üQQτ╛ñ∩╝Ü17916227"
+                         },
+                         {
+                             "rank":  96,
+                             "repo":  "confluentinc/cp-all-in-one",
+                             "stars":  1162,
+                             "language":  "Python",
+                             "license":  null,
+                             "description":  "docker-compose.yml files for cp-all-in-one , cp-all-in-one-community, cp-all-in-one-cloud, Apache Kafka Confluent Platform"
+                         },
+                         {
+                             "rank":  97,
+                             "repo":  "HariSekhon/Nagios-Plugins",
+                             "stars":  1154,
+                             "language":  "Python",
+                             "license":  "NOASSERTION",
+                             "description":  "450+ AWS, Hadoop, Cloud, Kafka, Docker, Elasticsearch, RabbitMQ, Redis, HBase, Solr, Cassandra, ZooKeeper, HDFS, Yarn, Hive, Presto, Drill, Impala, Consul, Spark, Jenkins, Travis CI, Git, MySQL, Linux, DNS, Whois, SSL Certs, Yum Security Updates, Kubernetes, Cloudera etc..."
+                         },
+                         {
+                             "rank":  98,
+                             "repo":  "dapr/quickstarts",
+                             "stars":  1117,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Runnable Dapr quickstarts and tutorials in C#, Go, Java, JavaScript and Python. Workflow examples, how to build AI agents, pub/sub with Redis, Kafka bindings, state management and service invocation."
+                         },
+                         {
+                             "rank":  99,
+                             "repo":  "childe/gohangout",
+                             "stars":  1099,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "Σ╜┐τö¿ golang µ¿íΣ╗┐τÜä LogstashπÇéτö¿Σ║Äµ╢êΦ┤╣ Kafka µò░µì«∩╝îσñäτÉåσÉÄσåÖσàÑ ESπÇüClickhouse τ¡ëπÇé"
+                         },
+                         {
+                             "rank":  100,
+                             "repo":  "confluentinc/librdkafka",
+                             "stars":  1098,
+                             "language":  "C",
+                             "license":  "NOASSERTION",
+                             "description":  "The Apache Kafka C/C++ library"
+                         },
+                         {
+                             "rank":  101,
+                             "repo":  "deviceinsight/kafkactl",
+                             "stars":  1080,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Command Line Tool for managing Apache Kafka"
+                         },
+                         {
+                             "rank":  102,
+                             "repo":  "lensesio/stream-reactor",
+                             "stars":  1070,
+                             "language":  "Scala",
+                             "license":  "Apache-2.0",
+                             "description":  "A collection of Kafka Connect sinks and sources maintained by Lenses.io."
+                         },
+                         {
+                             "rank":  103,
+                             "repo":  "Byron4j/CookBook",
+                             "stars":  1063,
+                             "language":  "Java",
+                             "license":  "MIT",
+                             "description":  "≡ƒÄë≡ƒÄë≡ƒÄëJAVAΘ½ÿτ║ºµ₧╢µ₧äσ╕êµèÇµ£»µáê==Σ╗╗Σ╜òµèÇΦâ╜ΘÇÜΦ┐ç ΓÇ£σê╗µäÅτ╗âΣ╣áΓÇ¥ Θâ╜σÅ»Σ╗ÑΦ╛╛σê░Φ₧ìΣ╝ÜΦ┤»ΘÇÜτÜäσóâτòî∩╝îσ░▒σâÅτâ╣ΘÑ¬Σ╕Çµá╖∩╝îΦ┐ÖΘçîµ£ëΣ╕ÇΣ╗╜JAVAσ╝ÇσÅæµèÇµ£»µëïσåî∩╝îσÅ¬Θ£ÇΦªüσó₧σèáΦç¬σ╖▒τ╗âΣ╣áτÜäµ¼íµò░πÇé≡ƒÅâ≡ƒÅâ≡ƒÅâ"
+                         },
+                         {
+                             "rank":  104,
+                             "repo":  "sauljabin/kaskade",
+                             "stars":  1045,
+                             "language":  "Python",
+                             "license":  "MIT",
+                             "description":  "kaskade is a text user interface for kafka, which allows you to interact and consume topics from your terminal in style!"
+                         },
+                         {
+                             "rank":  105,
+                             "repo":  "summer-rs/summer-rs",
+                             "stars":  1040,
+                             "language":  "Rust",
+                             "license":  "MIT",
+                             "description":  "≡ƒìâsummer-rs is a application framework written in rust inspired by java\u0027s spring-boot"
+                         },
+                         {
+                             "rank":  106,
+                             "repo":  "authorjapps/zerocode",
+                             "stars":  1017,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "zerocode-tdd is a community-developed, free, open source, outcome-driven automated testing framework for your microservices, data pipelines, ETL, API, data streams(Kafka), Databases and Load scenarios. all defined in simple JSON or YAML - with zero coding."
+                         },
+                         {
+                             "rank":  107,
+                             "repo":  "dttung2905/kafka-in-production",
+                             "stars":  991,
+                             "language":  null,
+                             "license":  "MIT",
+                             "description":  ":books: Tech blogs \u0026 talks by companies that run Kafka in production"
+                         },
+                         {
+                             "rank":  108,
+                             "repo":  "linkedin/brooklin",
+                             "stars":  976,
+                             "language":  "Java",
+                             "license":  "BSD-2-Clause",
+                             "description":  "An extensible distributed system for reliable nearline data streaming at scale"
+                         },
+                         {
+                             "rank":  109,
+                             "repo":  "ydf0509/funboost",
+                             "stars":  893,
+                             "language":  "Python",
+                             "license":  null,
+                             "description":  "pip install funboost∩╝îpythonσà¿σèƒΦâ╜σêåσ╕âσ╝Åσç╜µò░Φ░âσ║ªµíåµ₧╢,funboostτÜäσèƒΦâ╜µÿ»σà¿Θ¥óµÇºΘçìΘçÅτ║º∩╝îτö¿µê╖Φâ╜µâ│σ╛ùσê░τÜäσèƒΦâ╜99%σà¿Θâ╜µ£ë;funboostτÜäΣ╜┐τö¿µû╣σ╝Åµÿ»Φ╜╗ΘçÅτ║º∩╝îσÅ¬µ£ë@boostΣ╕ÇΦíîΣ╗úτáüΘ£ÇΦªüσåÖπÇéµö»µîüpythonµëÇµ£ëτ▒╗σ₧ïτÜäσ╣╢σÅæµ¿íσ╝ÅσÆîΣ╕ÇσêçτƒÑσÉìµ╢êµü»ΘÿƒσêùΣ╕¡Θù┤Σ╗╢∩╝îµö»µîüσªé celery dramatiqτ¡ëµíåµ₧╢µò┤Σ╜ôΣ╜£Σ╕║funboostΣ╕¡Θù┤Σ╗╢∩╝îpythonσç╜µò░σèáΘÇƒσÖ¿∩╝îµíåµ₧╢σîàτ╜ùΣ╕çΦ▒í∩╝îτö¿µê╖Φâ╜µâ│σê░τÜäµÄºσê╢σèƒΦâ╜σà¿Θâ╜µ£ëπÇéΣ╕Çτ╗ƒτ╝ûτ¿ïµÇ¥τ╗┤∩╝îσà╝σ«╣50% pythonΣ╕Üσèíσ£║µÖ»∩╝îΘÇéτö¿Φîâσ¢┤σ╣┐πÇéσÅ¬Θ£ÇΦªüΣ╕ÇΦíîΣ╗úτáüσì│σÅ»σêåσ╕âσ╝ÅµëºΦíîpythonΣ╕Çσêçσç╜µò░∩╝î99%τö¿Φ┐çfunboostτÜäpythoner µäƒσÅùµÿ»πÇÇτ«Çµÿô µû╣Σ╛┐ Φç¬τö▒ σ╝║σñº∩╝îτ¢╕Φºüµü¿µÖÜ πÇé"
+                         },
+                         {
+                             "rank":  110,
+                             "repo":  "PlaytikaOSS/testcontainers-spring-boot",
+                             "stars":  876,
+                             "language":  "Java",
+                             "license":  "MIT",
+                             "description":  "Container auto-configurations for Spring Boot based integration tests"
+                         },
+                         {
+                             "rank":  111,
+                             "repo":  "allegro/hermes",
+                             "stars":  872,
+                             "language":  "Java",
+                             "license":  "NOASSERTION",
+                             "description":  "Fast and reliable message broker built on top of Kafka."
+                         },
+                         {
+                             "rank":  112,
+                             "repo":  "risesoft-y9/WorkFlow-Engine",
+                             "stars":  866,
+                             "language":  "Java",
+                             "license":  "GPL-3.0",
+                             "description":  "σ╖ÑΣ╜£µ╡üσ╝òµôÄσ»╣σåàµÅÉΣ╛¢σìòΣ╜ì/µ£║σà│µ╡üτ¿ïτ«íτÉåΦºäσêÖσÆîσåàΘâ¿Σ╕Üσèíµ╡üτ¿ïτÜäµò░σ¡ùσîûΦÉ╜σ£░σ«₧Φ╖╡∩╝¢σ»╣σñûµÅÉΣ╛¢Φç¬σè¿σîûσ£░τ¼¼Σ╕ëµû╣Σ╕ÜσèíΘ⌐▒σè¿πÇüµÄÑσÅúµÄÑσàÑσÆîτ«ùµ│òσìòσàâΘ⌐▒σè¿Φâ╜σè¢πÇéσ╖ÑΣ╜£µ╡üσ╝òµôÄσ£¿µÅÉΣ╛¢σ║òσ▒éΘ⌐▒σè¿σ╝òµôÄτÜäσÉîµù╢σ»╣σà¿σ▒ÇΘÇÅµÿÄτ¢æµÄºπÇüσ«ëσà¿Θÿ▓σ╛íσÆîσ¢╜Σ║ºσîûτë╣Φë▓σèƒΦâ╜Φ┐¢ΦíîσààσêåΦÇâΦÖæ∩╝îµÿ»σåàΘâ¿µ╡üτ¿ïτ«íτÉåσÆîΣ╕Üσèíτ«ùµ│òΘ⌐▒σè¿τÜäΣ╕ìΣ║îΣ╣ïΘÇëπÇé"
+                         },
+                         {
+                             "rank":  113,
+                             "repo":  "netsampler/goflow2",
+                             "stars":  842,
+                             "language":  "Go",
+                             "license":  "BSD-3-Clause",
+                             "description":  "High performance sFlow/IPFIX/NetFlow Collector"
+                         },
+                         {
+                             "rank":  114,
+                             "repo":  "mailgun/kafka-pixy",
+                             "stars":  792,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "gRPC/REST proxy for Kafka"
+                         },
+                         {
+                             "rank":  115,
+                             "repo":  "vdesabou/kafka-docker-playground",
+                             "stars":  786,
+                             "language":  "Shell",
+                             "license":  "MIT",
+                             "description":  "≡ƒÉ│Γ£¿ Fully automated Apache Kafka┬« and Confluent Docker based examples // ≡ƒæ╖ΓÇìΓÖé∩╕Å Easily build examples or reproduction models"
+                         },
+                         {
+                             "rank":  116,
+                             "repo":  "Farfetch/kafkaflow",
+                             "stars":  780,
+                             "language":  "C#",
+                             "license":  "MIT",
+                             "description":  "Apache Kafka .NET Framework to create applications simple to use and extend."
+                         },
+                         {
+                             "rank":  117,
+                             "repo":  "thingsboard/tbmq",
+                             "stars":  779,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "The ultimate distributed MQTT broker. Handles 100M+ connections and 10M msg/sec with ease. Built on Kafka to provide industrial-grade persistence and eliminate data loss."
+                         },
+                         {
+                             "rank":  118,
+                             "repo":  "shortlink-org/shortlink",
+                             "stars":  766,
+                             "language":  "TypeScript",
+                             "license":  "MIT",
+                             "description":  "Shortlink service (Microservice example) Γ¡É∩╕Å Star the repo if you like it!"
+                         },
+                         {
+                             "rank":  119,
+                             "repo":  "TouK/nussknacker",
+                             "stars":  748,
+                             "language":  "Scala",
+                             "license":  "Apache-2.0",
+                             "description":  "Low-code tool for automating actions on real time data | Stream processing for the users."
+                         },
+                         {
+                             "rank":  120,
+                             "repo":  "laravel-kafka/php",
+                             "stars":  745,
+                             "language":  "PHP",
+                             "license":  "MIT",
+                             "description":  "Use Kafka Producers and Consumers in your laravel app with ease!"
+                         },
+                         {
+                             "rank":  121,
+                             "repo":  "adyliu/jafka",
+                             "stars":  719,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "a fast and simple distributed publish-subscribe messaging system (mq)"
+                         },
+                         {
+                             "rank":  122,
+                             "repo":  "redpanda-data/kminion",
+                             "stars":  712,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "KMinion is a feature-rich Prometheus exporter for Apache Kafka written in Go. It is lightweight and highly configurable so that it will meet your requirements."
+                         },
+                         {
+                             "rank":  123,
+                             "repo":  "risesoft-y9/DataFlow-Engine",
+                             "stars":  697,
+                             "language":  "Java",
+                             "license":  "GPL-3.0",
+                             "description":  "µò░µì«µ╡üσ╝òµôÄµÿ»Σ╕Çµ¼╛Θ¥óσÉæµò░µì«Θ¢åµêÉπÇüµò░µì«σÉîµ¡ÑπÇüµò░µì«Σ║ñµìóπÇüµò░µì«σà▒Σ║½πÇüΣ╗╗σèíΘàìτ╜«πÇüΣ╗╗σèíΦ░âσ║ªτÜäσ║òσ▒éµò░µì«Θ⌐▒σè¿σ╝òµôÄπÇéµò░µì«µ╡üσ╝òµôÄΘççτö¿τ«íµëºσêåτª╗πÇüσñÜµ╡üσ▒éπÇüµÅÆΣ╗╢σ║ôτ¡ëΣ╜ôτ│╗σ║öσ»╣σñºΦºäµ¿íµò░µì«Σ╗╗σèíπÇüµò░µì«Θ½ÿΘóæΣ╕èµèÑπÇüµò░µì«Θ½ÿΘóæΘççΘ¢åπÇüσ╝éµ₧äµò░µì«σà╝σ«╣τÜäσ«₧ΘÖàµò░µì«Θù«ΘóÿπÇé"
+                         },
+                         {
+                             "rank":  124,
+                             "repo":  "rasadov/EcommerceAPI",
+                             "stars":  695,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Modular e-commerce backend with a GraphQL gateway and gRPC microservices for accounts, products, orders, payments, and recommendations."
+                         },
+                         {
+                             "rank":  125,
+                             "repo":  "kafka4beam/brod",
+                             "stars":  686,
+                             "language":  "Erlang",
+                             "license":  "Apache-2.0",
+                             "description":  "Apache Kafka client library for Erlang/Elixir"
+                         },
+                         {
+                             "rank":  126,
+                             "repo":  "KouShenhai/KCloud-Platform-IoT",
+                             "stars":  684,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "KCloud-Platform-IoT∩╝êΦÇüσ»çIoTΣ║æσ╣│σÅ░∩╝ëµÿ»Σ╕ÇΣ╕¬Σ╝üΣ╕Üτ║ºσìòΣ╜ôµ₧╢µ₧äσÆîσ╛«µ£ìσèíµ₧╢µ₧äτÜäIoTΣ║æσ╣│σÅ░πÇéΘççτö¿DDD(ΘóåσƒƒΘ⌐▒σè¿Φ«╛Φ«í)µÇ¥µâ│∩╝îσƒ║Σ║ÄSpring Boot 4.2.0πÇüSpring Cloud 2026.0.0πÇüSpring Cloud Alibaba Plus 2026.0.0.0 µ£Çµû░τëêµ£¼σ╝ÇσÅæτÜäΣ║æµ£ìσèíσñÜτºƒµê╖IoTσ╣│σÅ░∩╝îσ«╢Σ║║Σ╗¼∩╝îτé╣Σ╕¬star∩╝üµï£µëÿσòª~"
+                         },
+                         {
+                             "rank":  127,
+                             "repo":  "scality/Zenko",
+                             "stars":  673,
+                             "language":  "Gherkin",
+                             "license":  "Apache-2.0",
+                             "description":  "Zenko is the open source multi-cloud data controller: own and keep control of your data on any cloud."
+                         },
+                         {
+                             "rank":  128,
+                             "repo":  "shaiwz/data-platform-open",
+                             "stars":  662,
+                             "language":  "Java",
+                             "license":  "NOASSERTION",
+                             "description":  "≡ƒöÑ≡ƒöÑ≡ƒöÑσÅ»Φºåσîûµïûµï╜σ╝Åσñºµò░µì«Θ¢åµêÉσ╣│σÅ░πÇüσñºµò░µì«σ╣│σÅ░πÇüσñºµò░µì«∩╝îσîàσÉ½µò░µì«µ╡üπÇüµò░µì«µ║ÉπÇüµò░µì«σ»╣Θ╜ÉπÇüµƒÑΦ»óµ¿íµ¥┐πÇüµÖ║Φâ╜Θù«µò░πÇüAIΘ¢åµêÉπÇüσ«îσûäτÜäτ¢æµÄºτ¡ëπÇéσâÅτö╗µ╡üτ¿ïσ¢╛Σ╕Çµá╖Σ╕öµùáΣ╗úτáüµû╣σ╝ÅσÉîµ¡ÑπÇüµ╕àµ┤ùµò░µì«πÇé"
+                         },
+                         {
+                             "rank":  129,
+                             "repo":  "zarusz/SlimMessageBus",
+                             "stars":  659,
+                             "language":  "C#",
+                             "license":  "Apache-2.0",
+                             "description":  "Lightweight message bus interface for .NET (pub/sub and request-response) with transport plugins for popular message brokers."
+                         },
+                         {
+                             "rank":  130,
+                             "repo":  "Aiven-Open/karapace",
+                             "stars":  645,
+                             "language":  "Python",
+                             "license":  "Apache-2.0",
+                             "description":  "Karapace - Your Apache Kafka┬« essentials in one tool"
+                         },
+                         {
+                             "rank":  131,
+                             "repo":  "fengzhizi715/NetDiscovery",
+                             "stars":  643,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "NetDiscovery µÿ»Σ╕Çµ¼╛σƒ║Σ║Ä Vert.xπÇüRxJava 2 τ¡ëµíåµ₧╢σ«₧τÄ░τÜäΘÇÜτö¿τê¼ΦÖ½µíåµ₧╢/Σ╕¡Θù┤Σ╗╢πÇé"
+                         },
+                         {
+                             "rank":  132,
+                             "repo":  "gangly/datafaker",
+                             "stars":  641,
+                             "language":  "Python",
+                             "license":  null,
+                             "description":  "Datafaker is a large-scale test data and flow test data generation tool. Datafaker fakes data and inserts to  varied data sources. µ╡ïΦ»òµò░µì«τöƒµêÉσ╖Ñσà╖"
+                         },
+                         {
+                             "rank":  133,
+                             "repo":  "Mongey/terraform-provider-kafka",
+                             "stars":  628,
+                             "language":  "Go",
+                             "license":  "MIT",
+                             "description":  "Terraform provider for managing Apache Kafka Topics + ACLs"
+                         },
+                         {
+                             "rank":  134,
+                             "repo":  "linkedin/venice",
+                             "stars":  624,
+                             "language":  "Java",
+                             "license":  "BSD-2-Clause",
+                             "description":  "Venice, Derived Data Platform for Planet-Scale Workloads."
+                         },
+                         {
+                             "rank":  135,
+                             "repo":  "ConduitIO/conduit",
+                             "stars":  617,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Conduit streams data between data stores. Kafka Connect replacement. No JVM required."
+                         },
+                         {
+                             "rank":  136,
+                             "repo":  "kafkaex/kafka_ex",
+                             "stars":  612,
+                             "language":  "Elixir",
+                             "license":  "MIT",
+                             "description":  "Kafka client library for Elixir"
+                         },
+                         {
+                             "rank":  137,
+                             "repo":  "dapr/components-contrib",
+                             "stars":  606,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Pluggable components for Dapr: pub/sub with Kafka, RabbitMQ and other message brokers, state stores, secrets management, distributed lock, bindings, and LLM providers and agent memory for AI agents. Covers AWS, Azure, GCP and open source backends."
+                         },
+                         {
+                             "rank":  138,
+                             "repo":  "Accenture/reactive-interaction-gateway",
+                             "stars":  604,
+                             "language":  "Elixir",
+                             "license":  "Apache-2.0",
+                             "description":  "Create low-latency, interactive user experiences for stateless microservices."
+                         },
+                         {
+                             "rank":  139,
+                             "repo":  "infoslack/awesome-kafka",
+                             "stars":  595,
+                             "language":  null,
+                             "license":  null,
+                             "description":  "A list about Apache Kafka"
+                         },
+                         {
+                             "rank":  140,
+                             "repo":  "apache/dubbo-go-pixiu",
+                             "stars":  581,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Based on the proxy gateway service of dubbo-go, it solves the problem that the external protocol calls the internal Dubbo cluster. At present, it supports HTTP and gRPC[developing]."
+                         },
+                         {
+                             "rank":  141,
+                             "repo":  "shining-stars-l/javaup",
+                             "stars":  571,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "≡ƒÜÇ Φ╢àτ║ºσà½Φéíµûç ≡ƒÜÇ - σæèσê½µ¡╗Φ«░τí¼ΦâîτÜä Java σà¿µáêµèÇµ£»τƒÑΦ»åσ║ô∩╝ü100Σ╕ç+σ¡ùτÜäΦ«▓Φºú∩╝îσÄƒτÉåσëûµ₧É + Σ╕░σ»îΣ╗úτáüτñ║Σ╛ï + µ╕àµÖ░µ╡üτ¿ïσ¢╛Φºú∩╝îΦ«⌐Σ╜áτ£ƒµ¡úτÉåΦºúµ»ÅΣ╕ÇΣ╕¬µèÇµ£»τé╣∩╝ü"
+                         },
+                         {
+                             "rank":  142,
+                             "repo":  "LGouellec/streamiz",
+                             "stars":  543,
+                             "language":  "C#",
+                             "license":  "MIT",
+                             "description":  ".NET Stream Processing Library for Apache Kafka ≡ƒÜÇ"
+                         },
+                         {
+                             "rank":  143,
+                             "repo":  "housepower/clickhouse_sinker",
+                             "stars":  531,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Easily load data  from kafka to ClickHouse"
+                         },
+                         {
+                             "rank":  144,
+                             "repo":  "ittqqzz/ECommerceRecommendSystem",
+                             "stars":  527,
+                             "language":  "Java",
+                             "license":  null,
+                             "description":  "τö╡σòåσñºµò░µì«σòåσôüσ«₧µù╢µÄ¿ΦìÉτ│╗τ╗ƒ∩╝îVue + TypeScript + ElementUI+ Spring + Spark"
+                         },
+                         {
+                             "rank":  145,
+                             "repo":  "ozontech/file.d",
+                             "stars":  511,
+                             "language":  "Go",
+                             "license":  "BSD-3-Clause",
+                             "description":  "A blazing fast tool for building data pipelines: read, process and output events. Our community: https://t.me/file_d_community"
+                         },
+                         {
+                             "rank":  146,
+                             "repo":  "osalvador/ReplicaDB",
+                             "stars":  507,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "ReplicaDB is open source tool for database replication, designed for efficiently transferring bulk data between relational and non-relational databases"
+                         },
+                         {
+                             "rank":  147,
+                             "repo":  "zendesk/racecar",
+                             "stars":  505,
+                             "language":  "Ruby",
+                             "license":  "Apache-2.0",
+                             "description":  "Racecar: a simple framework for Kafka consumers in Ruby"
+                         },
+                         {
+                             "rank":  148,
+                             "repo":  "glassflow/clickhouse-etl",
+                             "stars":  503,
+                             "language":  "TypeScript",
+                             "license":  "Apache-2.0",
+                             "description":  "GlassFlow ETL: Open source data ingestion and transformations for ClickHouse pipelines"
+                         },
+                         {
+                             "rank":  149,
+                             "repo":  "DataDog/kafka-kit",
+                             "stars":  501,
+                             "language":  "Go",
+                             "license":  "Apache-2.0",
+                             "description":  "Kafka storage rebalancing, automated replication throttle, cluster API and more"
+                         },
+                         {
+                             "rank":  150,
+                             "repo":  "apache/camel-examples",
+                             "stars":  488,
+                             "language":  "Java",
+                             "license":  "Apache-2.0",
+                             "description":  "Apache Camel Examples"
+                         }
+                     ],
+    "sort":  "stars desc",
+    "total":  442,
+    "date":  "2026-12-24"
+}

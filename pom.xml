@@ -130,6 +130,8 @@
                 <module>studies/loss-fuzzer</module>
                 <!-- After loss-fuzzer: its opt-in study runs that packaged app. -->
                 <module>studies/commit-point-prototype</module>
+                <!-- The outside apps themselves run only on request. -->
+                <module>studies/outside-apps</module>
                 <!-- Test-only plain Java fixture with study pins (its outbox-plan.md). -->
                 <module>studies/outbox-fixture</module>
                 <!-- Own Boot parent: keep the Spring release graph isolated from the Quarkus BOM. -->

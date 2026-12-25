@@ -1,0 +1,16 @@
+# Everything that is not set here keeps its default, including the commit every 5 seconds.
+input:
+  redpanda:
+    seed_brokers: ["${BOOTSTRAP}"]
+    topics: ["${INPUT}"]
+    consumer_group: "${GROUP}"
+
+pipeline:
+  processors:
+    - mapping: root = content().uppercase()
+
+output:
+  redpanda:
+    seed_brokers: ["${BOOTSTRAP}"]
+    topic: "${OUTPUT}"
+    key: ${! @kafka_key }
