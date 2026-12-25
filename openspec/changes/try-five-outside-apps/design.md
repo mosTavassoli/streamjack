@@ -65,6 +65,10 @@ Written down on 2026-12-24 after ASTRA's plan review, before any code or run. Th
 | "The app's code explains why" | We can point to the lines, including what the kill changed. Anything unexplained is published separately |
 | "Three attempts" | One attempt is one configuration that we start and check |
 
+**Decided after the runs, on 2026-12-25:** for Svix Bridge, "the same wrong result" means that one message is stored
+twice, even if it is a different message in each repeat. The rule did not say which was meant. The maintainer chose this
+reading knowing the results, and the pass depends on it: Svix is the only app with a finding.
+
 ## What the test code must do differently
 
 The first experiment's code is not enough for these apps. ASTRA found these gaps:

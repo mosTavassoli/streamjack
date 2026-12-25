@@ -56,7 +56,9 @@ repeated three times:
 | After offset 5 | 1 of 3 |
 
 What repeated is the kind of result, one message stored twice. It was usually a different message each time. We
-count that as the same wrong result under the 3-of-3 rule. The 15 of 24 in the table above is not a rate, because
+count that as the same wrong result under the 3-of-3 rule. The rule did not say which was meant, and we decided this
+after seeing the results. If it had to be the same message every time, rule 2 would not be met and the result would
+be a drop. The 15 of 24 in the table above is not a rate, because
 only points that had already shown a duplicate were repeated. Every counted duplicate was for a record on
 partition 0, not the partition that triggered the kill.
 
