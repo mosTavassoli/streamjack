@@ -133,8 +133,8 @@ final class ConsumerDemo {
                         + " test record(s) before the trial, for example " + old.iterator().next());
             }
         } catch (ResultCommand.Failed failed) {
-            throw new TrialPreflight.Rejected(failed.getMessage() + ". It must work before the app starts, so create the"
-                    + " table first if your app does that itself");
+            throw new TrialPreflight.Rejected(failed.getMessage() + ". It must work before the app starts. If your"
+                    + " app creates its own table, create it before the trial");
         }
     }
 

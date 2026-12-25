@@ -32,7 +32,7 @@ class ResultCommandIT {
         DATABASE.start();
         try (var connection = DATABASE.createConnection(""); var statement = connection.createStatement()) {
             statement.execute("CREATE TABLE early (id text); CREATE TABLE late (id text);"
-                    + " CREATE TABLE safe (id text UNIQUE); CREATE TABLE old (id text); INSERT INTO old VALUES ('hit')");
+                    + " CREATE TABLE broken (id text); CREATE TABLE safe (id text UNIQUE); CREATE TABLE old (id text); INSERT INTO old VALUES ('hit')");
         }
     }
 
@@ -68,6 +68,22 @@ class ResultCommandIT {
         assertEquals(0, trial.exit(), trial.text());
         assertTrue(trial.text().contains("Result: CLEAN."), trial.text());
         assertTrue(trial.text().contains("Results: 2 line(s) named a test record, 1 did not."), trial.text());
+    }
+
+    @Test
+    void neverCallsAFailedQueryALoss(@TempDir Path temp) throws Exception {
+        // The query works while the table is empty, and fails as soon as the app has stored a row.
+        var trial = run(temp, "broken", "SELECT id FROM broken WHERE 1 / (length(id) * 0) = 1", Map.of());
+        assertEquals(5, trial.exit(), trial.text());
+        assertTrue(trial.text().contains("NOT VERIFIED") && trial.text().contains("exited with code"), trial.text());
+        assertFalse(trial.text().contains("LOSS"), trial.text());
+        var summary = new ObjectMapper().readTree(trial.artifacts().resolve("summary.json").toFile());
+        assertEquals("[\"PARTIAL_EVIDENCE\"]", summary.path("reasons").toString());
+        assertEquals(2, summary.path("inputs").size());
+        summary.path("inputs").forEach(input -> {
+            assertFalse(input.has("results"), input::toString);
+            assertTrue(input.path("reasons").isEmpty(), input::toString);
+        });
     }
 
     @Test

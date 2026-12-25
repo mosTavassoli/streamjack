@@ -22,10 +22,20 @@
 
 ## Risks
 
+- **A command that fails but exits with 0** is taken as complete, and its missing lines look like lost records. We cannot
+  notice that. The guide says so and names the usual cases.
 - **A result that comes later than we wait** looks like a loss. That is why it is called a possible loss, as today.
 - **Tables without the key.** Then the user must add it to a column or use a value that contains it. Not every app can.
 - **The kill must hit the right moment.** The released tool kills after a set time. With a fast database it may need
   several tries to catch a problem. Counting results in a database does not change that.
+
+## Review
+
+Claude Opus 5.6 reviewed it on 2026-12-25 in a separate session, at the maintainer's request. It is the same model that
+wrote the code, so it is less independent. Verdict: ready after fixes. It showed that a failed reading still left zero
+results in `summary.json`, that the tests did not notice when failed readings were ignored, and the risk above. These
+points were fixed or documented. Two cases still have no committed test: results together with a correlation header, which
+the reviewer ran by hand, and a record that is in the results and in the DLQ.
 
 ## Check before the release
 

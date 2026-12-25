@@ -119,7 +119,9 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
             if (both) {
                 inputReasons.add(Reason.BOTH_DESTINATIONS);
             }
-            if (!expectActions && outputs + results == 0 && dlq == 0) {
+            // Without a reading, nothing is known about the results. That must not look like a missing one.
+            boolean unread = expectResults && reading == null;
+            if (!expectActions && !unread && outputs + results == 0 && dlq == 0) {
                 inputReasons.add(Reason.MISSING_DESTINATION);
             }
             ActionResult action = null;
@@ -137,7 +139,7 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
             }
             reasons.addAll(inputReasons);
             inputs.add(new Input(id, settled, outputs, dlq, both, List.copyOf(inputReasons), action,
-                    expectResults ? results : null));
+                    expectResults && !unread ? results : null));
         }
         Status status = missed ? Status.MISSED_WINDOW : reasons.isEmpty() ? Status.CLEAN : Status.NOT_CLEAN;
         return new TrialSummary(history.runId(), status, List.copyOf(reasons), history.completeness(),
@@ -156,7 +158,7 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                 : partial ? "NOT VERIFIED. The evidence is incomplete."
                 : status == Status.CLEAN
                         ? actions ? "CLEAN. Every test record was covered by a commit and recorded exactly one action."
-                        : results ? "CLEAN. Every test record was covered by a commit and seen once, in the results or the DLQ."
+                        : results ? "CLEAN. Every test record was covered by a commit and seen once, in the results or in a configured DLQ."
                         : "CLEAN. Every test record was covered by a commit and seen once, in the output topic or the DLQ."
                         : "NOT CLEAN. At least one test record needs attention.").append('\n');
         text.append(partial
@@ -210,7 +212,7 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
         String counts = "%s: %d, DLQ: %d".formatted(command ? "results" : "output topic", stored, input.dlq());
         if (stored == 0 && input.dlq() == 0) {
             return input.settled()
-                    ? "POSSIBLE LOSS. A committed offset covered this record, but it was not seen in " + place + " or the DLQ "
+                    ? "POSSIBLE LOSS. A committed offset covered this record, but it was not seen in " + place + (command ? " or a configured DLQ " : " or the DLQ ")
                             + "while streamjack watched after the restart."
                     : "NOT SETTLED. No committed offset covered this record; it may be read again.";
         }

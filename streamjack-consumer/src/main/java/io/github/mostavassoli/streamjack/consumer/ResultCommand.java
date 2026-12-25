@@ -23,6 +23,7 @@ final class ResultCommand {
     static final String SOURCE = "result-command";
     static final Duration TIMEOUT = Duration.ofSeconds(30);
     static final int MAX_OUTPUT = 1024 * 1024;
+    static final int MAX_RESULTS = 10_000;
     private static final long POLL = Duration.ofMillis(500).toNanos();
     /** On top of the quiet time, for results that are still changing and for a slow command. */
     private static final Duration ALLOWANCE = Duration.ofSeconds(60);
@@ -57,16 +58,25 @@ final class ResultCommand {
         }
     }
 
+    @FunctionalInterface
+    interface Source {
+        Reading read() throws Failed, InterruptedException;
+    }
+
     /** Reads until two readings at least {@code quiet} apart, and all between them, are the same. */
     Reading readStable(Duration quiet) throws Failed, InterruptedException {
+        return readStable(quiet, clock, this::read);
+    }
+
+    static Reading readStable(Duration quiet, MonotonicClock clock, Source source) throws Failed, InterruptedException {
         long deadline = clock.now() + 2 * quiet.toNanos() + ALLOWANCE.toNanos();
-        Reading last = read();
+        Reading last = source.read();
         // After the reading, because a change during a slow one could be missing from it.
         long since = clock.now();
         while (clock.now() < deadline) {
             clock.sleep(Math.min(POLL, quiet.toNanos()));
             long started = clock.now();
-            Reading now = read();
+            Reading now = source.read();
             if (!now.equals(last)) {
                 last = now;
                 since = clock.now();
@@ -83,7 +93,7 @@ final class ResultCommand {
             process = new ProcessBuilder(argv).redirectError(errors == null ? ProcessBuilder.Redirect.DISCARD
                     : ProcessBuilder.Redirect.appendTo(errors.toFile())).start();
         } catch (IOException failed) {
-            throw new Failed("Result command could not be started");
+            throw new Failed("Result command could not be started: " + argv.getFirst());
         }
         long deadline = System.nanoTime() + timeout.toNanos();
         try {
@@ -118,15 +128,20 @@ final class ResultCommand {
         }
     }
 
-    private Reading count(String output) {
+    private Reading count(String output) throws Failed {
         var counts = new LinkedHashMap<String, Integer>();
         int other = 0;
-        for (String line : output.lines().map(String::strip).filter(line -> !line.isEmpty()).toList()) {
+        // Some Windows programs start their output with a byte order mark.
+        String text = output.startsWith("\uFEFF") ? output.substring(1) : output;
+        for (String line : text.lines().map(String::strip).filter(line -> !line.isEmpty()).toList()) {
             if (expected.contains(line)) {
                 counts.merge(line, 1, Integer::sum);
             } else {
                 other++;
             }
+        }
+        if (counts.values().stream().mapToInt(Integer::intValue).sum() > MAX_RESULTS) {
+            throw new Failed("Result command printed more than " + MAX_RESULTS + " results of test records");
         }
         return new Reading(counts, other);
     }

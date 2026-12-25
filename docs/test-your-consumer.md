@@ -159,7 +159,7 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 | `spec.schedule.toleranceMillis` | Default `500`; how late stop may start before the window is missed. |
 | `spec.timeouts.assignmentSeconds` | Default `45`; wait for Kafka ownership on startup and a new owner after restart. |
 | `spec.timeouts.recoverySeconds` | Default `15`; full window after reassignment, even if a covering commit is already visible. Increase it for apps that write output later. |
-| `spec.timeouts.quietSeconds` | Default `2`; required quiet on output and DLQ. Quiet and drain together are bounded by twice this value plus five seconds. |
+| `spec.timeouts.quietSeconds` | Default `2`; required quiet on output and DLQ, and time without a change in the results. Quiet and drain together are bounded by twice this value plus five seconds. |
 
 Seconds fields accept `1`–`600`. Stop delay accepts `0`–`3600000` ms and tolerance accepts `0`–`60000` ms.
 
@@ -216,7 +216,11 @@ prints lines works, such as `mysql`, `clickhouse-client` or your own script. The
 - **To check more than the key,** add it to the query, for example `WHERE status = 'PAID'`. A wrong row then counts as
   missing.
 - Streamjack reads until nothing has changed for `quietSeconds`. If the command fails, takes over 30 seconds or prints
-  over 1 MB, the result is `NOT VERIFIED`, never a loss. Its error output is in `results.log`.
+  over 1 MB, the result is `NOT VERIFIED`, not a loss. Its error output is in `results.log`.
+- **The command must exit with an error code when anything goes wrong.** Otherwise Streamjack takes its output as
+  complete, and a failed query looks like lost records. `psql -c` does this. `psql` reading a file or its input needs
+  `-v ON_ERROR_STOP=1`, and a script with a pipe needs `set -o pipefail`. It must not exit before all is printed.
+- **If your app has a DLQ, set `spec.topics.dlq`.** Otherwise a record that went there looks lost.
 - Lines that name no test record are ignored. The report says how many there were.
 - `spec.results` cannot be combined with `spec.topics.output` or `spec.action`.
 
