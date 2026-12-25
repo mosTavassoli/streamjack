@@ -110,6 +110,10 @@ final class Docker {
         return run("inspect", "--format", "{{.State.Running}}", container).equals("true");
     }
 
+    static int exitCode(String container) throws IOException {
+        return Integer.parseInt(run("inspect", "--format", "{{.State.ExitCode}}", container));
+    }
+
     static void saveLogs(String container, Path file) throws IOException {
         waitFor(new ProcessBuilder("docker", "logs", container).redirectErrorStream(true)
                 .redirectOutput(file.toFile()).start(), Duration.ofMinutes(1));

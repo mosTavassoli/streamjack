@@ -18,7 +18,7 @@
 
 ## 4. Run it, one app at a time
 
-- [ ] 4.1 Read the app's build files, build it, and get it working without a kill
+- [x] 4.1 Read the app's build files, build it, and get it working without a kill
 - [ ] 4.2 Commit its result check before its first kill
 - [ ] 4.3 Run it with and without the proxy, run the kill points, and repeat every problem three times
 - [ ] 4.4 Save every run, including those that do not count
@@ -28,6 +28,8 @@ ten runs hit three different commits, not five), go-zero-looklook (10 of 10, eve
 Svix Bridge, first try: only 3 of 10 kill runs counted. After the one allowed correction: 10 of 10, nothing lost. In 15 of
 24 counted kills and repeats one message was stored twice, at two kill points in 3 of 3 repeats. SOL: rules 2 and 3 are met
 for this app. A commit was a useful moment to kill, but it is not shown that the chosen commit matters.
+OLake Go: both no-kill baselines had all 40 correct rows exactly once. Two commits through the proxy give
+four planned kill runs.
 
 ## 5. Decide
 

@@ -49,6 +49,7 @@ final class Harness implements AutoCloseable {
     private static final String KAFKA = "apache/kafka:4.2.1";
     private static final long IO_SECONDS = 30;
     private static final Duration PROBE = Duration.ofMillis(500);
+    private static final int MAX_RECOVERY_STARTS = 4;
 
     /** One side of the first commit of {@code group} at or past {@code offset}. {@code #} stands for the run id. */
     record Point(boolean before, String group, String topic, int partition, long offset) {
@@ -189,18 +190,22 @@ final class Harness implements AutoCloseable {
                 proxy.awaitReady();
             }
             app.prepare(container, names);
+            boolean bounded = app.bounded();
+            var preloaded = bounded ? publish(app, names) : null;
             Docker.run("start", container);
-            var published = CompletableFuture.supplyAsync(() -> publish(app, names));
+            var published = bounded ? CompletableFuture.completedFuture(preloaded)
+                    : CompletableFuture.supplyAsync(() -> publish(app, names));
             Kill kill = null;
             Status status = null;
             String detail = "";
+            long deadline = System.nanoTime() + messageTime(app).plus(app.patience()).toNanos();
             if (target != null) {
-                long deadline = System.nanoTime() + messageTime(app).plus(app.patience()).toNanos();
                 while (!killed.isDone() && System.nanoTime() < deadline && Docker.running(container)) {
                     Thread.sleep(PROBE);
                 }
                 if (killed.isDone()) {
-                    var oldMembers = members(names.group()).stream().map(MemberDescription::consumerId)
+                    var oldMembers = bounded ? Set.<String>of()
+                            : members(names.group()).stream().map(MemberDescription::consumerId)
                             .collect(Collectors.toSet());
                     kill = checkMoment(killed.get(), target);
                     if (!rightMoment(kill, target)) {
@@ -208,7 +213,9 @@ final class Harness implements AutoCloseable {
                         detail = "stored offset " + kill.storedOffset();
                     }
                     Docker.run("start", container);
-                    if (!awaitNewOwner(names, app.inputPartitions(), oldMembers)) {
+                    if (bounded) {
+                        deadline = System.nanoTime() + app.patience().toNanos();
+                    } else if (!awaitNewOwner(names, app.inputPartitions(), oldMembers)) {
                         status = Status.INCOMPLETE;
                         detail = "app did not take over the input again";
                     }
@@ -218,16 +225,29 @@ final class Harness implements AutoCloseable {
                 }
             }
             var sent = published.get(messageTime(app).toSeconds() + 120, TimeUnit.SECONDS);
-            boolean settled = settle(app, names, sent);
-            if (status == null) {
-                status = settled && Docker.running(container) ? Status.COUNTED : Status.INCOMPLETE;
-                detail = !Docker.running(container) ? "app exited" : settled ? "" : "work still pending";
+            Map<String, Integer> results;
+            if (bounded) {
+                var end = finishBatch(app, names, sent, container, deadline, kill == null ? 1 : MAX_RECOVERY_STARTS);
+                results = end.results();
+                if (status == null) {
+                    status = end.failure().isEmpty() ? Status.COUNTED : Status.INCOMPLETE;
+                }
+                if (!end.failure().isEmpty()) {
+                    detail = detail.isEmpty() ? end.failure() : detail + "; " + end.failure();
+                }
+            } else {
+                boolean settled = settle(app, names, sent);
+                if (status == null) {
+                    status = settled && Docker.running(container) ? Status.COUNTED : Status.INCOMPLETE;
+                    detail = !Docker.running(container) ? "app exited" : settled ? "" : "work still pending";
+                }
+                results = app.results(names, this);
             }
             if (proxy != null && !proxy.problems().isEmpty()) {
                 status = Status.INCOMPLETE;
                 detail = "proxy: " + proxy.problems();
             }
-            var records = records(names, sent, app.results(names, this));
+            var records = records(names, sent, results);
             var commits = proxy == null ? List.<Commit>of() : proxy.commits().stream().map(commit -> new Commit(
                     commit.group().replace(id, "#"), commit.entries().stream().map(entry -> new Entry(
                             entry.topic().replace(id, "#"), entry.partition(), entry.offset(), entry.error())).toList()))
@@ -262,6 +282,11 @@ final class Harness implements AutoCloseable {
     String execute(String service, List<String> options, List<String> command) throws Exception {
         return Docker.run(concat(concat(concat(List.of("exec"), options), List.of(services.get(service))), command)
                 .toArray(String[]::new));
+    }
+
+    String runHelper(List<String> options, List<String> imageAndCommand) throws IOException {
+        return Docker.run(Docker.lockedDown("run", concat(List.of("--rm", "--network", inner, "--memory", "512m"),
+                options), imageAndCommand));
     }
 
     String serviceLog(String name) throws Exception {
@@ -302,6 +327,49 @@ final class Harness implements AutoCloseable {
             stored = now;
         }
         return new Kill(kill.actualOffset(), kill.inFlight(), kill.killMillis(), stored);
+    }
+
+    private record BatchEnd(Map<String, Integer> results, String failure) {
+    }
+
+    /** A successful restart may only restore offsets. Never require this short-lived job to remain a group member. */
+    private BatchEnd finishBatch(App app, Names names, Map<String, Sent> sent, String container, long deadline,
+                                 int starts) throws Exception {
+        for (int attempt = 1; ; attempt++) {
+            while (Docker.running(container)) {
+                if (System.nanoTime() >= deadline) {
+                    return new BatchEnd(Map.of(), "sync timed out; results not read");
+                }
+                Thread.sleep(PROBE);
+            }
+            if (System.nanoTime() >= deadline) {
+                return new BatchEnd(Map.of(), "sync exit not observed in time; results not read");
+            }
+            int exit = Docker.exitCode(container);
+            if (exit != 0) {
+                return readBatch(app, names, "sync exited " + exit);
+            }
+            var offsets = committed(names.group());
+            if (sent.values().stream().allMatch(one -> offsets.getOrDefault(one.partition(), 0L) > one.offset())) {
+                Thread.sleep(app.quiet());
+                return readBatch(app, names, "");
+            }
+            if (attempt >= starts || System.nanoTime() >= deadline) {
+                return readBatch(app, names, "offsets still pending after " + attempt + " sync start(s)");
+            }
+            Docker.run("start", container);
+        }
+    }
+
+    private BatchEnd readBatch(App app, Names names, String failure) throws InterruptedException {
+        try {
+            return new BatchEnd(app.results(names, this), failure);
+        } catch (InterruptedException stopped) {
+            throw stopped;
+        } catch (Exception failed) {
+            String message = "result check failed: " + failed.getMessage();
+            return new BatchEnd(Map.of(), failure.isEmpty() ? message : failure + "; " + message);
+        }
     }
 
     /**

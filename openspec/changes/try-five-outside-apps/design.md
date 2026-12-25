@@ -95,6 +95,12 @@ In this order. Each app gets its own result check before its first kill.
 | Svix Bridge | After each record | Messages in our own Svix server | Starts at the newest record by default. Set `earliest` |
 | OLake Go | Once, near the end | Rows in the Iceberg table | Needs the most memory. Use the setting `consumer_group_id` |
 
+OLake is a bounded sync. Preload the input before discovery, and look at the current Iceberg snapshot, not loose
+Parquet files. After a kill, allow up to four sync starts in the same container within one recovery window. A sync
+may restore Kafka offsets from Iceberg and exit without processing new rows. Require a clean exit and final offset
+coverage, not a consumer-group owner that may already have left. A timed-out sync or unreadable snapshot is not a
+counted run. This does not change the thresholds or the way the four continuously running apps are tested.
+
 ## When an app does not work
 
 An app gets three attempts at a working configuration. If it still does not process our records in a run without a kill,

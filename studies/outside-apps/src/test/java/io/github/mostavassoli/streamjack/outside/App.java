@@ -33,6 +33,11 @@ interface App {
 
     int inputPartitions();
 
+    /** A bounded sync reads a preloaded topic and exits when it has finished. */
+    default boolean bounded() {
+        return false;
+    }
+
     /** Roles of further topics, created with one partition each. */
     List<String> otherTopics();
 
