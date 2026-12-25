@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 
 record ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records,
                       Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet,
-                      String correlationHeader, Action action, Results results) {
+                      String correlationHeader, Action action, Results results, Reset reset) {
     private static final String VERSION = "streamjack.dev/v1alpha1";
     private static final int MAX_RECORDS = 1000;
     private static final ObjectMapper YAML = new ObjectMapper(YAMLFactory.builder()
@@ -30,7 +30,13 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                    Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet,
                    String correlationHeader, Action action) {
         this(bootstrap, topics, group, start, records, stop, schedule, assignmentTimeout, recoveryTimeout, quiet,
-                correlationHeader, action, null);
+                correlationHeader, action, null, null);
+    }
+
+    /** The same trial, with Streamjack's own clients at another address. The app keeps the one in its command. */
+    ConsumerConfig withBootstrap(String address) {
+        return new ConsumerConfig(address, topics, group, start, records, stop, schedule, assignmentTimeout,
+                recoveryTimeout, quiet, correlationHeader, action, results, reset);
     }
 
     static ConsumerConfig read(Path file) throws IOException {
@@ -38,12 +44,14 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         require(VERSION.equals(text(root.path("apiVersion"), "apiVersion")), "apiVersion must be " + VERSION);
         require("ConsumerTest".equals(text(root.path("kind"), "kind")), "kind must be ConsumerTest");
         var spec = object(root.path("spec"), "spec", "bootstrap", "topics", "group", "commands", "records",
-                "stop", "schedule", "timeouts", "correlationHeader", "action", "results");
+                "stop", "schedule", "timeouts", "correlationHeader", "action", "results", "reset");
         String correlationHeader = spec.has("correlationHeader")
                 ? name(spec.path("correlationHeader"), "spec.correlationHeader") : null;
         Action action = spec.has("action") ? action(spec.path("action")) : null;
         Results results = spec.has("results") ? new Results(argv(object(spec.path("results"), "spec.results", "command")
                 .path("command"), "spec.results.command")) : null;
+        Reset reset = spec.has("reset") ? new Reset(argv(object(spec.path("reset"), "spec.reset", "command")
+                .path("command"), "spec.reset.command")) : null;
         require(action == null || results == null, "spec.action and spec.results cannot be used together");
         String bootstrap = nonblank(spec.path("bootstrap"), "spec.bootstrap");
         var topics = object(spec.path("topics"), "spec.topics", "input", "output", "dlq");
@@ -82,7 +90,7 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                 new Stop(stopCommand, Duration.ofSeconds(stopSeconds)),
                 new Schedule(Duration.ofMillis(delay), Duration.ofMillis(tolerance)),
                 seconds(timeouts, "assignmentSeconds", 45), seconds(timeouts, "recoverySeconds", 15),
-                seconds(timeouts, "quietSeconds", 2), correlationHeader, action, results);
+                seconds(timeouts, "quietSeconds", 2), correlationHeader, action, results, reset);
     }
 
     private static Action action(JsonNode node) {
@@ -240,6 +248,10 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
     }
 
     record Results(List<String> command) {
+    }
+
+    /** Runs before a trial, while the app is not running. */
+    record Reset(List<String> command) {
     }
 
     record Input(String key, String value, Map<String, String> headers) {

@@ -2,7 +2,9 @@ package io.github.mostavassoli.streamjack.consumer;
 
 import java.io.IOException;
 import java.io.PrintStream;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -47,6 +49,7 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
     private final String name;
     private final String clusterId = Uuid.randomUuid().toString();
     private final Address address;
+    private final BehindProxy behind;
     private final PrintStream err;
     private final Thread shutdown = new Thread(this::remove, "disposable-kafka-cleanup");
     private State state = State.ABSENT;
@@ -56,24 +59,34 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
     /** {@code UNCERTAIN}: Docker was asked to create the container, but did not say whether it did. */
     private enum State { ABSENT, UNCERTAIN, CREATED }
 
-    private DisposableKafka(Address address, PrintStream err) {
+    private DisposableKafka(Address address, BehindProxy behind, PrintStream err) {
         name = NAME_PREFIX + address.port() + "-" + UUID.randomUUID();
         this.address = address;
+        this.behind = behind;
         this.err = err;
     }
 
     static DisposableKafka start(ConsumerConfig config, PrintStream out, PrintStream err)
             throws InterruptedException, TrialPreflight.Rejected {
+        return start(config, null, out, err);
+    }
+
+    /**
+     * With {@code behind}, Kafka tells the app to use the port in {@code spec.bootstrap}, where a proxy must listen, but
+     * is itself reached at the two other ports.
+     */
+    static DisposableKafka start(ConsumerConfig config, BehindProxy behind, PrintStream out, PrintStream err)
+            throws InterruptedException, TrialPreflight.Rejected {
         var address = Address.parse(config.bootstrap());
         requireFreePort(address);
         requireDocker();
         requireImage(out);
-        var kafka = new DisposableKafka(address, err);
+        var kafka = new DisposableKafka(address, behind, err);
         Runtime.getRuntime().addShutdownHook(kafka.shutdown);
         boolean ready = false;
         try {
             kafka.launch();
-            provision(config.bootstrap(), kafka.clusterId, config.topics().all(), config.group(), READY);
+            provision(behind == null ? config.bootstrap() : behind.bootstrap(), kafka.clusterId, config.topics().all(), config.group(), READY);
             ready = true;
             return kafka;
         } catch (TrialPreflight.Rejected failed) {
@@ -154,7 +167,7 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
             throw new TrialPreflight.Rejected("Stopped before Kafka was started");
         }
         state = State.UNCERTAIN;
-        var create = docker(COMMAND, createArguments(name, clusterId, address).toArray(String[]::new));
+        var create = docker(COMMAND, createArguments(name, clusterId, address, behind).toArray(String[]::new));
         // Docker can print warnings before the ID.
         String last = lastLine(create.output());
         if (create.exit() != 0 || !last.matches("[0-9a-f]{64}")) {
@@ -170,26 +183,49 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
     }
 
     static List<String> createArguments(String name, String clusterId, Address address) {
+        return createArguments(name, clusterId, address, null);
+    }
+
+    static List<String> createArguments(String name, String clusterId, Address address, BehindProxy behind) {
+        if (behind != null) {
+            int controller = List.of(9093, 9094, 9095).stream()
+                    .filter(port -> port != behind.appPort() && port != behind.directPort()).findFirst().orElseThrow();
+            return createArguments(name, List.of(behind.appPort(), behind.directPort()), List.of(
+                    "CLUSTER_ID=" + clusterId,
+                    "KAFKA_LISTENERS=PROXIED://:" + behind.appPort() + ",DIRECT://:" + behind.directPort()
+                            + ",CONTROLLER://localhost:" + controller,
+                    "KAFKA_ADVERTISED_LISTENERS=PROXIED://" + HOST + ":" + address.port() + ",DIRECT://" + HOST + ":"
+                            + behind.directPort(),
+                    "KAFKA_INTER_BROKER_LISTENER_NAME=DIRECT",
+                    "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PROXIED:PLAINTEXT,DIRECT:PLAINTEXT",
+                    "KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:" + controller));
+        }
         int port = address.port();
         // The broker also connects to its own advertised address, so it listens on the same port inside the container.
         int controller = port == 9093 ? 9094 : 9093;
-        var arguments = new ArrayList<>(List.of("create", "--pull", "never", "--name", name,
-                "--publish", "127.0.0.1:" + port + ":" + port));
-        // Setting any KAFKA_ variable replaces the image's whole default configuration.
-        for (String setting : List.of(
+        return createArguments(name, List.of(port), List.of(
                 "CLUSTER_ID=" + clusterId,
-                "KAFKA_NODE_ID=1",
-                "KAFKA_PROCESS_ROLES=broker,controller",
                 "KAFKA_LISTENERS=PLAINTEXT://:" + port + ",CONTROLLER://localhost:" + controller,
                 "KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://" + HOST + ":" + port,
-                "KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER",
                 "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT",
-                "KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:" + controller,
+                "KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:" + controller));
+    }
+
+    private static List<String> createArguments(String name, List<Integer> ports, List<String> addresses) {
+        var arguments = new ArrayList<>(List.of("create", "--pull", "never", "--name", name));
+        ports.forEach(port -> arguments.addAll(List.of("--publish", "127.0.0.1:" + port + ":" + port)));
+        // Setting any KAFKA_ variable replaces the image's whole default configuration.
+        var settings = new ArrayList<>(addresses);
+        settings.addAll(List.of(
+                "KAFKA_NODE_ID=1",
+                "KAFKA_PROCESS_ROLES=broker,controller",
+                "KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER",
                 "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1",
                 "KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1",
                 "KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1",
                 "KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR=1",
-                "KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR=1")) {
+                "KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR=1"));
+        for (String setting : settings) {
             arguments.add("--env");
             arguments.add(setting);
         }
@@ -352,6 +388,20 @@ final class DisposableKafka implements ConsumerTestCli.Kafka {
     }
 
     private record Result(int exit, String output) {
+    }
+
+    /** {@code appPort} is for the proxy's connections, {@code directPort} for Streamjack's own. */
+    record BehindProxy(int appPort, int directPort) {
+        static BehindProxy onFreePorts() throws IOException {
+            try (var app = new ServerSocket(0, 1, InetAddress.getByName(HOST));
+                 var direct = new ServerSocket(0, 1, InetAddress.getByName(HOST))) {
+                return new BehindProxy(app.getLocalPort(), direct.getLocalPort());
+            }
+        }
+
+        String bootstrap() {
+            return HOST + ":" + directPort;
+        }
     }
 
     record Address(int port) {

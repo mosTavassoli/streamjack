@@ -15,9 +15,14 @@ public final class ConsumerTestCli {
     private static final String DISPOSABLE_KAFKA = "--disposable-kafka";
     private static final String HELP = """
             Usage: java -jar streamjack-consumer-cli.jar run <config.yaml> [output-folder] [--disposable-kafka]
+                   java -jar streamjack-consumer-cli.jar explore <config.yaml> [output-folder] --disposable-kafka
+                       [--commits <1-20>]
                    java -jar streamjack-consumer-cli.jar --help
 
-            Run one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
+            run: one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
+            explore: no time to choose. Runs the app without a kill, then kills it just before and just after each
+            of its first commits (default 5), every time with a fresh Kafka, and repeats every problem three times.
+            This takes many minutes. Also writes explore.json, and one folder for each trial.
             Only run config files you trust: they launch local commands.
             Topics must be pre-created, unless you pass --disposable-kafka. It needs Docker 28.3.3 or
             later and spec.bootstrap set to 127.0.0.1:<port>. It starts a fresh Kafka container on that port, creates
@@ -33,6 +38,7 @@ public final class ConsumerTestCli {
               3  Runtime failure
               4  Preflight rejected
               5  MISSED_WINDOW or PARTIAL evidence
+            For explore: 0 nothing found, 1 problem found, 5 too little could be tested.
             """;
 
     private ConsumerTestCli() {
@@ -48,6 +54,9 @@ public final class ConsumerTestCli {
 
     static int execute(String[] arguments, PrintStream out, PrintStream err, Collect collect, StartKafka startKafka) {
         var positional = new ArrayList<>(List.of(arguments));
+        if (!positional.isEmpty() && "explore".equals(positional.getFirst())) {
+            return explore(positional, out, err);
+        }
         boolean disposable = positional.remove(DISPOSABLE_KAFKA);
         String[] args = positional.toArray(String[]::new);
         if ((args.length == 1 && "--help".equals(args[0]))
@@ -76,6 +85,9 @@ public final class ConsumerTestCli {
         try {
             Files.createDirectories(artifacts);
             var appLog = artifacts.resolve("app.log");
+            if (config.reset() != null) {
+                ResetCommand.run(config.reset().command(), artifacts.resolve(ResetCommand.FILE));
+            }
             final Evidence evidence;
             if (disposable) {
                 try (var kafka = startKafka.start(config, out, err)) {
@@ -100,6 +112,88 @@ public final class ConsumerTestCli {
                 return 5;
             }
             return summary.status() == TrialSummary.Status.CLEAN ? 0 : 1;
+        } catch (TrialPreflight.Rejected failure) {
+            err.println("Consumer test preflight rejected: " + failure.getMessage());
+            return 4;
+        } catch (Exception failed) {
+            if (failed instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            err.println("Consumer test could not finish: " + failed.getMessage());
+            return 3;
+        }
+    }
+
+    private static int explore(List<String> arguments, PrintStream out, PrintStream err) {
+        final ConsumerConfig config;
+        final Path artifacts;
+        final int port;
+        int commits = Explorer.DEFAULT_COMMITS;
+        try {
+            if (arguments.equals(List.of("explore", "--help"))) {
+                out.print(HELP);
+                return 0;
+            }
+            int option = arguments.indexOf("--commits");
+            if (option >= 0) {
+                String value = option + 1 < arguments.size() ? arguments.get(option + 1) : "";
+                if (!value.matches("[0-9]{1,2}") || Integer.parseInt(value) < 1
+                        || Integer.parseInt(value) > Explorer.MAX_COMMITS) {
+                    throw new IllegalArgumentException("--commits must be a number from 1 to " + Explorer.MAX_COMMITS);
+                }
+                commits = Integer.parseInt(value);
+                arguments.subList(option, option + 2).clear();
+            }
+            if (!arguments.remove(DISPOSABLE_KAFKA)) {
+                throw new IllegalArgumentException("explore needs --disposable-kafka");
+            }
+            if (arguments.size() < 2 || arguments.size() > 3
+                    || arguments.stream().anyMatch(argument -> argument.startsWith("--"))) {
+                err.print(HELP);
+                return 2;
+            }
+            config = ConsumerConfig.read(Path.of(arguments.get(1)));
+            port = DisposableKafka.Address.parse(config.bootstrap()).port();
+            if (config.action() != null) {
+                throw new IllegalArgumentException("explore does not support spec.action yet");
+            }
+            if (!config.stop().command().isEmpty()) {
+                throw new IllegalArgumentException("explore does not support spec.stop.command: it must kill at once");
+            }
+            if (config.results() != null && config.reset() == null) {
+                throw new IllegalArgumentException("explore runs many trials, so spec.results also needs spec.reset.command"
+                        + " to remove the results of the trial before");
+            }
+            artifacts = (arguments.size() == 3 ? Path.of(arguments.get(2))
+                    : Path.of("streamjack-results", UUID.randomUUID().toString())).toAbsolutePath().normalize();
+            if (Files.exists(artifacts.resolve(Explorer.FILE))) {
+                throw new IllegalArgumentException("Output folder already has an " + Explorer.FILE + ": " + artifacts);
+            }
+        } catch (IOException | IllegalArgumentException invalid) {
+            err.println("Invalid ConsumerTest config or arguments: " + invalid.getMessage());
+            return 2;
+        }
+        try {
+            Files.createDirectories(artifacts);
+            out.println("Exploring up to " + commits + " commits. Every trial starts a fresh Kafka, so this takes a while.");
+            var report = new Explorer(artifacts, out, (folder, viaProxy, target) -> {
+                if (config.reset() != null) {
+                    ResetCommand.run(config.reset().command(), folder.resolve(ResetCommand.FILE));
+                }
+                var behind = viaProxy ? DisposableKafka.BehindProxy.onFreePorts() : null;
+                var kafka = DisposableKafka.start(config, behind, out, err);
+                try {
+                    return behind == null ? CommitTrial.run(config, folder, CommitTrial.Route.DIRECT, null)
+                            : CommitTrial.run(config.withBootstrap(behind.bootstrap()), folder,
+                                    new CommitTrial.Route(port, behind.appPort()), target);
+                } finally {
+                    kafka.close();
+                }
+            }).run(commits);
+            out.println();
+            out.print(Explorer.text(report));
+            out.println("Output folder: " + artifacts);
+            return report.exitCode();
         } catch (TrialPreflight.Rejected failure) {
             err.println("Consumer test preflight rejected: " + failure.getMessage());
             return 4;

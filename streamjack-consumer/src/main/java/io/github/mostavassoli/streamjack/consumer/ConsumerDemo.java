@@ -106,8 +106,11 @@ final class ConsumerDemo {
                         }
                         restartedOwner = RestartObservation.run(stopped, processes, config.start(),
                                 wait -> groupView(admin, config.group(), input, wait).owners(), config.assignmentTimeout(),
-                                clock, reasons, owner -> observeRestart(config, input, admin, baseline, observer,
-                                        originals, events, reasons, clock, correlationToId, results, reading));
+                                clock, reasons, owner -> {
+                                    transition(events, RESTARTED, originals, config.group(), "restart");
+                                    observe(config, input, admin, baseline, observer, originals, events, reasons,
+                                            clock, correlationToId, results, reading);
+                                });
                     }
                 } finally {
                     reasons.addAll(processes.stop().issues());
@@ -125,7 +128,7 @@ final class ConsumerDemo {
         return new Run(history, children, timing, restartedOwner, reading.get());
     }
 
-    private static void requireNoOldResults(ResultCommand results) throws InterruptedException, TrialPreflight.Rejected {
+    static void requireNoOldResults(ResultCommand results) throws InterruptedException, TrialPreflight.Rejected {
         try {
             var old = results.read().counts().keySet();
             if (!old.isEmpty()) {
@@ -179,13 +182,13 @@ final class ConsumerDemo {
         }
     }
 
-    private static void observeRestart(ConsumerConfig config, TopicPartition input, Admin admin,
+    /** Waits for the app to finish its work, then collects where each record ended. */
+    static void observe(ConsumerConfig config, TopicPartition input, Admin admin,
                                        TrialPreflight.Baseline baseline, TopicObserver observer,
                                        Map<String, Coordinates> originals, List<HistoryEvent> events, List<String> reasons,
                                        MonotonicClock clock, Map<String, String> correlationToId,
                                        ResultCommand results, AtomicReference<ResultCommand.Reading> reading)
             throws InterruptedException {
-        transition(events, RESTARTED, originals, config.group(), "restart");
         long end = originals.values().stream().mapToLong(Coordinates::offset).max().orElse(-1) + 1;
         boolean covered = EvidenceBarrier.observeRecovery(end, config.recoveryTimeout(), clock,
                 wait -> KafkaObservations.committedOffset(admin, config.group(), input, wait),
@@ -214,30 +217,56 @@ final class ConsumerDemo {
         reasons.addAll(evidence.reasons());
     }
 
+    /** Sends every record, whether or not the app is still alive. */
+    static void publish(ConsumerConfig config, Map<String, Coordinates> originals, List<HistoryEvent> events)
+            throws InterruptedException, ExecutionException, TimeoutException {
+        try (var producer = producer(config)) {
+            for (var record : config.records()) {
+                published(producer.send(message(config, record)).get(IO_WAIT.toMillis(), TimeUnit.MILLISECONDS), record,
+                        config, originals, events);
+            }
+        }
+    }
+
+    private static KafkaProducer<String, String> producer(ConsumerConfig config) {
+        return new KafkaProducer<>(Map.of(
+                "bootstrap.servers", config.bootstrap(), "acks", "all", "max.block.ms", IO_WAIT.toMillis(),
+                "key.serializer", StringSerializer.class.getName(),
+                "value.serializer", StringSerializer.class.getName()));
+    }
+
+    private static ProducerRecord<String, String> message(ConsumerConfig config, ConsumerConfig.Input record) {
+        var message = new ProducerRecord<>(config.topics().input(), 0, record.key(), record.value());
+        record.headers().forEach((name, value) ->
+                message.headers().add(new RecordHeader(name, value.getBytes(StandardCharsets.UTF_8))));
+        return message;
+    }
+
+    private static void published(RecordMetadata sent, ConsumerConfig.Input record, ConsumerConfig config,
+                                  Map<String, Coordinates> originals, List<HistoryEvent> events) {
+        var position = new Coordinates(sent.topic(), sent.partition(), sent.offset());
+        originals.put(record.key(), position);
+        add(events, PRODUCED, record.key(), "producer", position, config.group(), "initial");
+    }
+
     private static TimedStop.Result publishAndStop(ConsumerConfig config, TopicPartition input, Admin admin,
                                                    ProcessController processes,
                                                    ProcessController.Child initial, String owner,
                                                    Map<String, Coordinates> originals, List<HistoryEvent> events,
                                                    MonotonicClock clock, TimedStop.Snapshots snapshots,
                                                    ActionCounter counter) throws Exception {
-        try (var producer = new KafkaProducer<String, String>(Map.of(
-                "bootstrap.servers", config.bootstrap(), "acks", "all", "max.block.ms", IO_WAIT.toMillis(),
-                "key.serializer", StringSerializer.class.getName(),
-                "value.serializer", StringSerializer.class.getName()))) {
+        try (var producer = producer(config)) {
             long publishedAt = clock.now();
             for (var record : config.records()) {
                 if (!initial.alive()) {
                     break;
                 }
-                var message = new ProducerRecord<>(config.topics().input(), 0, record.key(), record.value());
-                record.headers().forEach((name, value) ->
-                        message.headers().add(new RecordHeader(name, value.getBytes(StandardCharsets.UTF_8))));
                 final RecordMetadata sent;
                 try {
                     if (counter != null) {
                         counter.beginPublish(record.correlation(config.correlationHeader()));
                     }
-                    sent = producer.send(message).get(IO_WAIT.toMillis(), TimeUnit.MILLISECONDS);
+                    sent = producer.send(message(config, record)).get(IO_WAIT.toMillis(), TimeUnit.MILLISECONDS);
                 } catch (ExecutionException | TimeoutException failed) {
                     if (!initial.alive()) {
                         break;
@@ -245,9 +274,7 @@ final class ConsumerDemo {
                     throw failed;
                 }
                 publishedAt = clock.now();
-                var position = new Coordinates(sent.topic(), sent.partition(), sent.offset());
-                originals.put(record.key(), position);
-                add(events, PRODUCED, record.key(), "producer", position, config.group(), "initial");
+                published(sent, record, config, originals, events);
             }
             var sampler = snapshots.sampleInBackground(() -> {
                 var group = groupView(admin, config.group(), input, IO_WAIT);
@@ -265,7 +292,7 @@ final class ConsumerDemo {
         }
     }
 
-    private static GroupView groupView(Admin admin, String group, TopicPartition input, Duration wait)
+    static GroupView groupView(Admin admin, String group, TopicPartition input, Duration wait)
             throws InterruptedException, ExecutionException, TimeoutException {
         try {
             var description = admin.describeConsumerGroups(List.of(group)).all()
@@ -284,15 +311,15 @@ final class ConsumerDemo {
         }
     }
 
-    private record GroupView(List<String> owners, Set<String> memberIds) {
+    record GroupView(List<String> owners, Set<String> memberIds) {
     }
 
-    private static void transition(List<HistoryEvent> events, HistoryEvent.Type type,
+    static void transition(List<HistoryEvent> events, HistoryEvent.Type type,
                                    Map<String, Coordinates> originals, String group, String phase) {
         originals.forEach((key, coordinates) -> add(events, type, key, LIFECYCLE, coordinates, group, phase));
     }
 
-    private static void addCommit(List<HistoryEvent> events, TopicPartition input, String group, long offset,
+    static void addCommit(List<HistoryEvent> events, TopicPartition input, String group, long offset,
                                   String phase) {
         add(events, OFFSET_COMMITTED, null, ADMIN, new Coordinates(input.topic(), input.partition(), offset),
                 group, phase);
