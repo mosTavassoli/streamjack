@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **No more guessing when to kill:** the new command `explore` runs your app without a kill, then kills it just before and
+  just after each of its first commits, and repeats every problem three times
+  ([guide](docs/test-your-consumer.md#find-the-kill-moment-automatically)). It found the known loss in SmallRye #3655
+  [without being told a time](studies/loss-fuzzer/README.md#found-without-a-chosen-time).
+- **Reset between trials:** `spec.reset.command` runs before every trial, for example to empty a table.
 - **Results in a database:** set `spec.results.command` to a command that prints one line per stored result, such as a
   `psql` query. Streamjack counts missing and repeated records with it, so apps without an output topic can be tested
   ([guide](docs/test-your-consumer.md#check-results-in-a-database)). Existing config files keep their meaning.

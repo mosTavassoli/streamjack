@@ -56,6 +56,55 @@ Use `java -jar streamjack-consumer-cli.jar --help` for usage.
 
 To repeat the sample, run the same command with a new output folder.
 
+## Find the kill moment automatically
+
+Not in the 0.6.0 release: build the jar from a checkout.
+
+`run` kills your app once, at the time you choose. A wrong time can miss the bug. `explore` needs no time:
+
+```text
+java -jar streamjack-consumer-cli.jar explore orders-test.yaml explore-1 --disposable-kafka
+```
+
+It uses the same config file as `run` and works in this order:
+
+1. It runs your app twice without a kill, with and without the proxy described below. Everything must be right.
+2. It notes the first five commits that move your group's offset forward. Change the number with `--commits 1` to `20`.
+3. For each, it runs your app again and kills it just **before** the commit reaches Kafka, and in another trial just
+   **after** Kafka accepted it. Then it restarts the app and checks every record, like `run`.
+4. If a record was possibly lost or repeated, it repeats that kill three more times.
+
+This is the bundled sample, which commits after its work:
+
+```text
+Kill moment        Counted  Possibly lost                      Repeated
+before commit 1    4/4      -                                  ok (4x)
+after commit 1     1/1      -                                  -
+before commit 2    4/4      -                                  fail (4x)
+after commit 2     1/1      -                                  -
+Result: PROBLEM FOUND. 2 of 4 kill moments repeated a record, and none lost one. Most Kafka apps repeat work after a crash. It is a bug if yours must not. 4 of 4 kill moments could be tested.
+```
+
+- **Repeated** records are normal for most Kafka apps. They are a bug if your app must do its work only once.
+- **Counted** is how many trials really tested that moment. The others are listed with their reason. If fewer than three in
+  four kill moments count and nothing was found, the result is `NOT VERIFIED`, not `NOTHING FOUND`.
+- **"Nothing found" is not a proof.** A moment without a problem is tried only once, and a loss can depend on a second more
+  or less.
+- **It is slow.** Every trial starts a new Kafka and waits for a restart. The sample took 6 minutes with
+  `--commits 2`, and a slower app took 20 minutes.
+- **With a database,** old rows would be counted again. So `spec.results` also needs `spec.reset.command`, which runs
+  before every trial, for example to empty the table. **It deletes what you tell it to delete.** Use a disposable database.
+  The work must be finished when the command exits.
+- **How it works:** your app connects to Streamjack, which passes its traffic on to Kafka and can stop it at a commit. Use
+  exactly the address from `spec.bootstrap` in your app.
+- **Limits:** a classic consumer group, one partition, no encryption and no transactions. The app must be a normal
+  process that Streamjack can kill at once, so `spec.stop.command` and `spec.action` do not work here, and
+  `spec.schedule` is not used. The kill is not
+  instant: only Kafka traffic is stopped, so your app can still finish a write to a database.
+
+`explore.json` in the output folder has every trial. Each trial has its own folder with `app.log`, `history.json` and
+`summary.json`. Exit codes: `0` nothing found, `1` problem found, `5` too little could be tested. `2` to `4` are as below.
+
 ## Test your own consumer
 
 You need the jar, your app, and one YAML file. Configure your app with the same broker, topics (input, output,
@@ -151,6 +200,7 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 | `spec.records[].headers` | Optional map of string header names to string values; default empty. |
 | `spec.correlationHeader` | Optional exact Kafka header name shared by input and observed output/DLQ. Default: match by Kafka key. |
 | `spec.results.command` | Optional argv list that prints one line per stored result, for apps that write to a database. [See below](#check-results-in-a-database). Not in the 0.6.0 release. |
+| `spec.reset.command` | Optional argv list that runs before every trial, while your app is not running, for example to empty a table. It must exit with 0 within 60 seconds. Not in the 0.6.0 release. |
 | `spec.action` | Optional fake HTTP action. When set, expect one accepted call per input. See below. |
 | `spec.records[].count` | Default `1`. When supplied, expands `{i}` in key and value from `1` through `count`. For more than one record, the key must contain `{i}`. Max 1,000 inputs per trial. |
 | `spec.stop.command` | Optional stop argv. Without it, Streamjack force-stops the direct foreground process. |

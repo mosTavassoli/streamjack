@@ -1,0 +1,59 @@
+{
+  "apiVersion": "streamjack.dev/v1alpha1",
+  "kind": "ConsumerTest",
+  "spec": {
+    "bootstrap": "127.0.0.1:9092",
+    "topics": {
+      "input": "orders",
+      "output": "orders-out",
+      "dlq": "orders-dlq"
+    },
+    "group": {
+      "type": "classic",
+      "id": "orders-group"
+    },
+    "commands": {
+      "start": [
+        "java",
+        "-Dkafka.bootstrap.servers=127.0.0.1:9092",
+        "-Dmp.messaging.incoming.par.enabled=true",
+        "-Dmp.messaging.incoming.par.topic=orders",
+        "-Dmp.messaging.incoming.par.group.id=orders-group",
+        "-Dmp.messaging.incoming.par.failure-strategy=delayed-retry-topic",
+        "-Dmp.messaging.incoming.par.delayed-retry-topic.topics=orders_retry_1000",
+        "-Dmp.messaging.incoming.par.delayed-retry-topic.max-retries=1",
+        "-Dmp.messaging.incoming.par.dead-letter-queue.topic=orders-dlq",
+        "-Dmp.messaging.incoming.par.session.timeout.ms=6000",
+        "-Dmp.messaging.incoming.par.heartbeat.interval.ms=1000",
+        "-Dloss.output.topic=orders-out",
+        "-Dloss.history.file=app-history.jsonl",
+        "-Dloss.history.source=explore",
+        "-jar",
+        "studies/loss-fuzzer/target/quarkus-app/quarkus-run.jar"
+      ]
+    },
+    "records": [
+      {
+        "key": "fail-slow",
+        "value": "fail-slow"
+      },
+      {
+        "key": "fail-fast",
+        "value": "fail-fast"
+      },
+      {
+        "key": "fast-ok",
+        "value": "fast-ok"
+      },
+      {
+        "key": "slow-ok",
+        "value": "slow-ok"
+      }
+    ],
+    "timeouts": {
+      "assignmentSeconds": 90,
+      "recoverySeconds": 40,
+      "quietSeconds": 5
+    }
+  }
+}
