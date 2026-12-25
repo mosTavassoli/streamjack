@@ -26,6 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -203,6 +204,7 @@ final class Harness implements AutoCloseable {
                 while (!killed.isDone() && System.nanoTime() < deadline && Docker.running(container)) {
                     Thread.sleep(PROBE);
                 }
+                awaitOwnKill(killed);
                 if (killed.isDone()) {
                     var oldMembers = bounded ? Set.<String>of()
                             : members(names.group()).stream().map(MemberDescription::consumerId)
@@ -297,6 +299,15 @@ final class Harness implements AutoCloseable {
         Long stored = kill.storedOffset();
         return target.before() ? stored == null || stored < target.offset()
                 : stored != null && stored == kill.actualOffset();
+    }
+
+    /** The container can look stopped a moment before our own kill is recorded. That is not an exit of the app. */
+    private static void awaitOwnKill(CompletableFuture<Kill> killed) throws Exception {
+        try {
+            killed.get(10, TimeUnit.SECONDS);
+        } catch (TimeoutException exitedByItself) {
+            // The caller sees that there was no kill.
+        }
     }
 
     /** Runs while the proxy holds all of the app's Kafka traffic. */

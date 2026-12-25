@@ -46,6 +46,22 @@ class HarnessIT {
         }
     }
 
+    /** An app that exits by itself: a real duplicate and a real loss must both be reported. Runs in every full build. */
+    @Test
+    void givesTheKnownAnswersForAppsThatExit() throws Exception {
+        try (var harness = new Harness(TARGET, "once")) {
+            for (var app : List.of(Samples.SAFE_ONCE, Samples.EARLY_ONCE)) {
+                var observed = harness.observe(app);
+                assertClean(observed);
+                var points = Harness.points(observed, 1);
+                assertEquals(2, points.size(), observed::toString);
+                for (var point : points) {
+                    check(harness.kill(app, point));
+                }
+            }
+        }
+    }
+
     /** All kill points of all samples. Opt in with {@code -Doutside.samples=true}. */
     @Test
     @EnabledIfSystemProperty(named = "outside.samples", matches = "true")
@@ -88,11 +104,11 @@ class HarnessIT {
         assertEquals(Status.COUNTED, run.status(), run::toString);
         boolean before = run.point().before();
         switch (run.app()) {
-            case "safe" -> {
+            case "safe", "safe-once" -> {
                 assertEquals(List.of(), run.lost(), run::toString);
                 assertEquals(before ? List.of(committedRecord(run)) : List.of(), run.repeated(), run::toString);
             }
-            case "early" -> {
+            case "early", "early-once" -> {
                 assertEquals(before ? List.of() : List.of(committedRecord(run)), run.lost(), run::toString);
                 assertEquals(List.of(), run.repeated(), run::toString);
             }

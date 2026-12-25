@@ -91,6 +91,10 @@ final class Docker {
         var file = Files.createTempFile("outside-copy", ".txt");
         try {
             Files.writeString(file, content);
+            // docker cp keeps the mode. On Linux and macOS a temporary file is private, and the app is another user.
+            if (!file.toFile().setReadable(true, false)) {
+                throw new IOException("Could not make " + file + " readable");
+            }
             run("cp", file.toString(), container + ":" + path);
         } finally {
             Files.deleteIfExists(file);

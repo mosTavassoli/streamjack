@@ -131,10 +131,14 @@ maintainer as reviewers. ASTRA reviewed the plan and SOL the Svix finding.
 
 On 2026-12-25 the maintainer decided that Claude Opus 5.6 reviews the code instead of SOL and ASTRA. It ran in a
 separate session, but it is the same model that wrote the OLake code, so it is less independent. Its verdict on
-`feff7f7` was "ready after fixes", with no run counted wrongly. The code fixes wait until the OLake kills are done,
-so that all OLake runs use the same code:
+`feff7f7` was "ready after fixes", with no run counted wrongly. The code was fixed after the last OLake kill, so the
+saved runs of the five apps used the code before these fixes. They were not run again, because the fixes cannot
+change a run that counted:
 
-- The driver can take its own kill for an exit of the app. Such a run does not count, so this can only lower the count.
-- Configuration files copied into a container are probably unreadable for the app on Linux and macOS.
-- A result that could not be read is saved as zero results. This affects only runs that do not count.
-- No sample app with a known answer covers an app that exits by itself.
+- **Fixed:** the driver could take its own kill for an exit of the app. Such a run did not count.
+- **Fixed, but tested only on Windows:** configuration files copied into a container were private on Linux and macOS,
+  so the app could probably not read them.
+- **Fixed:** two sample apps that exit by themselves now test that path, one with a known loss and one with a known
+  duplicate.
+- **Accepted:** a result that could not be read is saved as zero results. The run does not count, and its `detail`
+  says why. None of the saved OLake runs is affected.

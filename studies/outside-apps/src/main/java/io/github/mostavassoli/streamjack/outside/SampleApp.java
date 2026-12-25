@@ -16,7 +16,8 @@ import org.apache.kafka.common.serialization.StringSerializer;
  * Apps with known answers. {@code safe} commits each record after its work, {@code early} commits before it, and
  * {@code timer} lets the client commit finished work about once a second.
  *
- * <p>Arguments: mode, bootstrap, input topic, output topic, group.
+ * <p>Arguments: mode, bootstrap, input topic, output topic, group, and optionally {@code once} to exit at the end of
+ * the input.
  */
 public final class SampleApp {
     private SampleApp() {
@@ -39,7 +40,8 @@ public final class SampleApp {
                      "key.serializer", StringSerializer.class.getName(),
                      "value.serializer", StringSerializer.class.getName()))) {
             consumer.subscribe(List.of(args[2]));
-            while (true) {
+            boolean once = args.length > 5 && args[5].equals("once");
+            while (!once || !atEnd(consumer)) {
                 for (var record : consumer.poll(Duration.ofMillis(200))) {
                     var next = Map.of(new TopicPartition(record.topic(), record.partition()),
                             new OffsetAndMetadata(record.offset() + 1));
@@ -54,5 +56,12 @@ public final class SampleApp {
                 }
             }
         }
+    }
+
+    /** False until partitions are assigned, which after a kill takes until the old member has timed out. */
+    private static boolean atEnd(KafkaConsumer<String, String> consumer) {
+        var assigned = consumer.assignment();
+        return !assigned.isEmpty() && consumer.endOffsets(assigned).entrySet().stream()
+                .allMatch(end -> consumer.position(end.getKey()) >= end.getValue());
     }
 }
