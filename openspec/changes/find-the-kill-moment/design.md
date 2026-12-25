@@ -17,6 +17,8 @@ Kafka tells clients the proxy's address, so the app cannot go around it. Streamj
 | Runs that do not count are shown, never hidden | Otherwise "nothing found" could mean "nothing tested" |
 | The verdict needs at least three in four runs that count | The same limit as in the five-app experiment |
 | `spec.schedule` is ignored by `explore`, with a note | There is no time to choose |
+| Repeats alone get another message than losses | Found with the first sample run: most Kafka apps repeat work after a crash, so it must not sound like a loss |
+| `spec.reset.command` also runs before `run` | A setting that is silently ignored would be worse |
 | The app is killed with the existing process control | `spec.stop.command` is refused at first: it can take seconds, which is too slow here |
 
 ## Exit codes

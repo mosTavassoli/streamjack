@@ -1,0 +1,233 @@
+{
+  "apiVersion": "streamjack.dev/explore/v1alpha1",
+  "result": "PROBLEM_FOUND",
+  "message": "1 of 4 kill moments possibly lost a record. 4 of 4 kill moments could be tested.",
+  "trials": [
+    {
+      "folder": "01-no-kill",
+      "moment": "no kill",
+      "status": "COUNTED",
+      "reasons": [],
+      "lost": [],
+      "repeated": []
+    },
+    {
+      "folder": "02-no-kill-commits-watched",
+      "moment": "no kill, commits watched",
+      "status": "COUNTED",
+      "reasons": [],
+      "lost": [],
+      "repeated": []
+    },
+    {
+      "folder": "03-before-commit-1",
+      "moment": "before commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": null
+      },
+      "lost": [],
+      "repeated": [
+        "fail-fast",
+        "fast-ok"
+      ]
+    },
+    {
+      "folder": "04-before-commit-1",
+      "moment": "before commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": null
+      },
+      "lost": [],
+      "repeated": [
+        "fail-fast",
+        "fast-ok"
+      ]
+    },
+    {
+      "folder": "05-before-commit-1",
+      "moment": "before commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": null
+      },
+      "lost": [],
+      "repeated": [
+        "fail-fast",
+        "fast-ok"
+      ]
+    },
+    {
+      "folder": "06-before-commit-1",
+      "moment": "before commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": null
+      },
+      "lost": [],
+      "repeated": [
+        "fail-fast",
+        "fast-ok"
+      ]
+    },
+    {
+      "folder": "07-after-commit-1",
+      "moment": "after commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [
+        "fail-slow"
+      ],
+      "repeated": []
+    },
+    {
+      "folder": "08-after-commit-1",
+      "moment": "after commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [
+        "fail-slow"
+      ],
+      "repeated": []
+    },
+    {
+      "folder": "09-after-commit-1",
+      "moment": "after commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [
+        "fail-slow"
+      ],
+      "repeated": []
+    },
+    {
+      "folder": "10-after-commit-1",
+      "moment": "after commit 1",
+      "plannedOffset": 3,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 3,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [
+        "fail-slow"
+      ],
+      "repeated": []
+    },
+    {
+      "folder": "11-before-commit-2",
+      "moment": "before commit 2",
+      "plannedOffset": 4,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 4,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [],
+      "repeated": [
+        "slow-ok"
+      ]
+    },
+    {
+      "folder": "12-before-commit-2",
+      "moment": "before commit 2",
+      "plannedOffset": 4,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 4,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [],
+      "repeated": [
+        "slow-ok"
+      ]
+    },
+    {
+      "folder": "13-before-commit-2",
+      "moment": "before commit 2",
+      "plannedOffset": 4,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 4,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [],
+      "repeated": [
+        "slow-ok"
+      ]
+    },
+    {
+      "folder": "14-before-commit-2",
+      "moment": "before commit 2",
+      "plannedOffset": 4,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 4,
+        "millis": 0,
+        "storedOffset": 3
+      },
+      "lost": [],
+      "repeated": [
+        "slow-ok"
+      ]
+    },
+    {
+      "folder": "15-after-commit-2",
+      "moment": "after commit 2",
+      "plannedOffset": 4,
+      "status": "COUNTED",
+      "reasons": [],
+      "kill": {
+        "commitOffset": 4,
+        "millis": 0,
+        "storedOffset": 4
+      },
+      "lost": [],
+      "repeated": []
+    }
+  ]
+}

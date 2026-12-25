@@ -43,6 +43,9 @@ repeated calls without real refunds or emails.
 
 A clean result covers only the crash you tested. It does not prove that the consumer can never lose or repeat work.
 
+You do not have to guess when to kill it. When built from a checkout, `explore` kills your app just before and just after
+its first commits and repeats every problem ([guide](docs/test-your-consumer.md#find-the-kill-moment-automatically)).
+
 ## What it found
 
 We reported eight problems to Spring, SmallRye, Micronaut, and Svix, or confirmed ones that others had reported. Each has a

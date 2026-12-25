@@ -96,6 +96,28 @@ mvn -B -Pall -pl :loss-fuzzer -am "-Dit.test=BlackBoxParityIT" "-Dtest=NoSuchTes
 Each invocation saves the CLI history, summary, log and exit code alongside the app JSONL in a fresh
 `run-*` directory under `studies/loss-fuzzer/target/loss-fuzzer/black-box/`.
 
+## Found without a chosen time
+
+The 7 seconds above were chosen by someone who knew the bug. On 2026-12-25 the
+[`explore` command](../../docs/test-your-consumer.md#find-the-kill-moment-automatically) got only the config files in
+[`explore/`](explore/) and no time. It is our own tool on a bug that we already knew, on one Windows machine, once for
+each version.
+
+| Version of the app | After commit 1 | Other kill moments |
+|---|---|---|
+| Concurrent (the bug) | **`fail-slow` possibly lost, 4 of 4 trials** | No loss. Records repeated in both trials before a commit |
+| Sequential | No loss | No loss. Records repeated in both trials before a commit |
+
+"Both trials before a commit" means before commit 1 and before commit 2, each with its three repeats. The app made only two
+commits that moved the offset, so there were four kill moments. All 27 trials counted. They took 20 and 16 minutes.
+
+To run it again, from the repository root:
+
+```text
+mvn -Pall -pl :loss-fuzzer,:streamjack-consumer -am package -DskipTests
+java -jar streamjack-consumer/target/streamjack-consumer-cli.jar explore studies/loss-fuzzer/explore/smallrye-concurrent.yaml explore-1 --disposable-kafka
+```
+
 ## Checking a proposed fix
 
 The SmallRye version is a Maven property, so the same experiment can run against any SmallRye build. Build the
