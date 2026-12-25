@@ -36,6 +36,10 @@ The runner SHALL run the command before it sends the first record.
 - **WHEN** that first reading already contains the key of a test record
 - **THEN** the trial is rejected before the app is started
 
+#### Scenario: Command does not work yet
+- **WHEN** that first reading fails, for example because the table does not exist
+- **THEN** the trial is rejected before the app is started
+
 ### Requirement: Keep existing files working
 The runner SHALL treat files without `spec.results` as before.
 

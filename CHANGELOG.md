@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Results in a database:** set `spec.results.command` to a command that prints one line per stored result, such as a
+  `psql` query. Streamjack counts missing and repeated records with it, so apps without an output topic can be tested
+  ([guide](docs/test-your-consumer.md#check-results-in-a-database)). Existing config files keep their meaning.
+
 ## 0.6.0
 
 You can now test your own consumer without setting up Kafka: download `streamjack-consumer-cli.jar`, write one YAML file,

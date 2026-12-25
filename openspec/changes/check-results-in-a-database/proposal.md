@@ -24,7 +24,8 @@ spec:
 
 - The command prints one line per stored result. The line is the key of the test record.
 - Streamjack counts the lines for each key: one is OK, none is a possible loss, two or more is a duplicate.
-- `topics.output` and `topics.dlq` become optional when `results` is set. With a DLQ, a record may end there instead.
+- `results` takes the place of `topics.output`, and `topics.dlq` becomes optional. With a DLQ, a record may end there
+  instead. (Changed while building: both an output topic and results in one trial would make "stored once" unclear.)
 
 **Why a command and not database drivers:** it works with every database that has a command-line client, and with files
 and web APIs too. Streamjack needs no drivers, no passwords and no SQL of its own.

@@ -16,6 +16,7 @@
 | A failed, slow or too large command makes the evidence `PARTIAL` | "Could not read the table" must never look like "the record is lost" |
 | No result for any record: the verdict stays, with a hint to check the query | It can be a real loss of everything, or a wrong query |
 | Only standard output is read. Standard error goes to a log file | Clients print warnings there |
+| The command must work before the app starts, or the trial is rejected | A wrong query is found at once. Without a first reading, old rows could be counted as new. An app that creates its own table needs it created first |
 | Limits: 30 seconds per reading, 1 MB of output | Enough for 1,000 records with duplicates |
 | Matching uses the Kafka key, or the correlation header if one is set | The same as today |
 

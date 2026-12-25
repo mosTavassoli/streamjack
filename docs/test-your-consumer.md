@@ -1,7 +1,7 @@
 # Test your own Kafka consumer
 
 Streamjack sends records to disposable Kafka, stops and restarts your app, and checks what reached the output
-or dead-letter topic (DLQ). Your app runs in a separate process or container. It needs no Streamjack library.
+or dead-letter topic (DLQ), or [your database](#check-results-in-a-database). Your app runs in a separate process or container. It needs no Streamjack library.
 
 ## What you need
 
@@ -144,12 +144,13 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 | `apiVersion`, `kind` | `streamjack.dev/v1alpha1` and `ConsumerTest`. |
 | `spec` | Holds the settings below. |
 | `spec.bootstrap` | Kafka bootstrap address or comma-separated addresses. |
-| `spec.topics.input`, `.output`, `.dlq` | Empty source, success destination, and dead-letter destination. |
+| `spec.topics.input`, `.output`, `.dlq` | Empty source, success destination, and dead-letter destination. With `spec.results`, leave out `output`; `dlq` is optional. |
 | `spec.group.type`, `.id` | Type `classic` and an unused group ID. |
 | `spec.commands.start` | Non-empty argv list for the foreground app. The same command is used at restart. |
 | `spec.records[].key`, `.value` | Ordered UTF-8 test inputs. Each key must be unique after expansion and use only ASCII letters and digits, `_`, `-`, or `.`. `${key}` in the value inserts the expanded key. |
 | `spec.records[].headers` | Optional map of string header names to string values; default empty. |
 | `spec.correlationHeader` | Optional exact Kafka header name shared by input and observed output/DLQ. Default: match by Kafka key. |
+| `spec.results.command` | Optional argv list that prints one line per stored result, for apps that write to a database. [See below](#check-results-in-a-database). Not in the 0.6.0 release. |
 | `spec.action` | Optional fake HTTP action. When set, expect one accepted call per input. See below. |
 | `spec.records[].count` | Default `1`. When supplied, expands `{i}` in key and value from `1` through `count`. For more than one record, the key must contain `{i}`. Max 1,000 inputs per trial. |
 | `spec.stop.command` | Optional stop argv. Without it, Streamjack force-stops the direct foreground process. |
@@ -181,6 +182,45 @@ source commit in all three concurrent runs.
 If a stop command fails, Streamjack force-stops only the foreground launcher, marks the window missed, and
 does not restart. Check whether the target is still running. Ctrl+C attempts cleanup; hard-killing Streamjack
 itself cannot run cleanup.
+
+### Check results in a database
+
+Not in the 0.6.0 release: build the jar from a checkout.
+
+If your app writes to a database instead of an output topic, give Streamjack a command that prints **one line per stored
+result**. The line must be the Kafka key of the test record, or the value of the correlation header if you set one.
+
+```yaml
+apiVersion: streamjack.dev/v1alpha1
+kind: ConsumerTest
+spec:
+  bootstrap: "127.0.0.1:9092"
+  topics: {input: orders-in}
+  group: {type: classic, id: orders-test-1}
+  commands:
+    start: ["java", "-jar", "orders.jar"]
+  results:
+    command: ["docker", "exec", "orders-db", "psql", "-U", "app", "-d", "shop", "-Atc", "SELECT order_id FROM orders"]
+  records:
+    - {key: "order-{i}", value: "an order with the id ${key}", count: 5}
+```
+
+A key that is printed once is OK. Not printed is a possible loss, and printed twice is a duplicate. Any program that
+prints lines works, such as `mysql`, `clickhouse-client` or your own script. The command is not run in a shell.
+
+- **Use a disposable database, and a query that only reads.** Streamjack runs the command several times.
+- **Start without old results.** Streamjack runs the command once before it starts your app. If it fails, or already
+  prints a test key, the trial is rejected. So create the table first if your app does that itself, and empty it or use
+  other keys for the next run.
+- **Do not use `DISTINCT`** or a query that hides repeated rows, or duplicates cannot be found.
+- **To check more than the key,** add it to the query, for example `WHERE status = 'PAID'`. A wrong row then counts as
+  missing.
+- Streamjack reads until nothing has changed for `quietSeconds`. If the command fails, takes over 30 seconds or prints
+  over 1 MB, the result is `NOT VERIFIED`, never a loss. Its error output is in `results.log`.
+- Lines that name no test record are ignored. The report says how many there were.
+- `spec.results` cannot be combined with `spec.topics.output` or `spec.action`.
+
+`summary.json` has the count of each record in `inputs[].results`, and all lines in `resultLines`.
 
 ### Count simulated HTTP actions
 
@@ -235,7 +275,7 @@ as zero-action evidence. Counts cover only the bounded trial, not arbitrary futu
 The `Result:` line summarizes what the trial verified:
 
 - **CLEAN:** the group's committed offset covered every test record, and each record was seen once in the
-  output topic **or** the DLQ during the trial.
+  output topic (or your results) **or** the DLQ during the trial.
 - **NOT CLEAN:** at least one record needs attention. Read its line under `Records`.
 - **NOT VERIFIED:** the evidence was incomplete, or the planned stop or recovery could not be confirmed.
   The CLI does not show per-record outcomes; see `summary.json` for the observed counts.
@@ -267,8 +307,8 @@ usually `INCONCLUSIVE`: separate Kafka observations do not prove when the handle
 
 Classic groups only; one partition per topic and one timed stop per trial. Correlation is by exact Kafka key
 or a single configured Kafka header. The runner observes output and DLQ appends and, if enabled, accepted
-calls at the fake action counter. It does not observe handler execution, database writes, or real side effects,
-and cannot establish exactly-once processing.
+calls at the fake action counter or what your result command prints. It does not observe handler execution or other
+side effects, and cannot establish exactly-once processing.
 
 ## Troubleshooting
 
