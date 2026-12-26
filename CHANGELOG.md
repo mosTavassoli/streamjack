@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+## 0.7.0
+
 - **No more guessing when to kill:** the new command `explore` runs your app without a kill, then kills it just before and
   just after each of its first commits, and repeats every problem three times
-  ([guide](docs/test-your-consumer.md#find-the-kill-moment-automatically)). It found the known loss in SmallRye #3655
+  ([guide](docs/test-your-consumer.md#find-the-kill-moment-automatically)). In a Windows experiment, `explore` flagged
+  possible record loss in the known SmallRye #3655 case
   [without being told a time](studies/loss-fuzzer/README.md#found-without-a-chosen-time).
 - **Reset between trials:** `spec.reset.command` runs before every trial, for example to empty a table.
 - **Results in a database:** set `spec.results.command` to a command that prints one line per stored result, such as a

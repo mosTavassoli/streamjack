@@ -5,7 +5,7 @@ import picocli.CommandLine;
 
 public final class Streamjack {
 
-    static final String VERSION = "streamjack 0.6.0";
+    static final String VERSION = "streamjack 0.7.0";
 
     private Streamjack() {
     }
