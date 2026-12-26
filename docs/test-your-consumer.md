@@ -7,7 +7,7 @@ or dead-letter topic (DLQ), or [your database](#check-results-in-a-database). Yo
 
 - Java 21. Maven 3.9+ only if you build the jar from a checkout. To skip the build, download
   `streamjack-consumer-cli.jar` from a [release](https://github.com/mosTavassoli/streamjack/releases/latest)
-  (0.6.0 or later).
+  (0.7.0 or later for `explore`, database result checks, and resets).
 - Docker running Linux containers, for the sample and for `--disposable-kafka` (Engine 28.3.3+). Leave local port
   `9092` free.
 - Disposable Kafka only. Use synthetic data, no production brokers or real credentials. Run only config files you
@@ -57,8 +57,6 @@ Use `java -jar streamjack-consumer-cli.jar --help` for usage.
 To repeat the sample, run the same command with a new output folder.
 
 ## Find the kill moment automatically
-
-Not in the 0.6.0 release: build the jar from a checkout.
 
 `run` kills your app once, at the time you choose. A wrong time can miss the bug. `explore` needs no time:
 
@@ -199,8 +197,8 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 | `spec.records[].key`, `.value` | Ordered UTF-8 test inputs. Each key must be unique after expansion and use only ASCII letters and digits, `_`, `-`, or `.`. `${key}` in the value inserts the expanded key. |
 | `spec.records[].headers` | Optional map of string header names to string values; default empty. |
 | `spec.correlationHeader` | Optional exact Kafka header name shared by input and observed output/DLQ. Default: match by Kafka key. |
-| `spec.results.command` | Optional argv list that prints one line per stored result, for apps that write to a database. [See below](#check-results-in-a-database). Not in the 0.6.0 release. |
-| `spec.reset.command` | Optional argv list that runs before every trial, while your app is not running, for example to empty a table. It must exit with 0 within 60 seconds. Not in the 0.6.0 release. |
+| `spec.results.command` | Optional argv list that prints one line per stored result, for apps that write to a database. [See below](#check-results-in-a-database). |
+| `spec.reset.command` | Optional argv list that runs before every trial, while your app is not running, for example to empty a table. It must exit with 0 within 60 seconds. |
 | `spec.action` | Optional fake HTTP action. When set, expect one accepted call per input. See below. |
 | `spec.records[].count` | Default `1`. When supplied, expands `{i}` in key and value from `1` through `count`. For more than one record, the key must contain `{i}`. Max 1,000 inputs per trial. |
 | `spec.stop.command` | Optional stop argv. Without it, Streamjack force-stops the direct foreground process. |
@@ -234,8 +232,6 @@ does not restart. Check whether the target is still running. Ctrl+C attempts cle
 itself cannot run cleanup.
 
 ### Check results in a database
-
-Not in the 0.6.0 release: build the jar from a checkout.
 
 If your app writes to a database instead of an output topic, give Streamjack a command that prints **one line per stored
 result**. The line must be the Kafka key of the test record, or the value of the correlation header if you set one.

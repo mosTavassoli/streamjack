@@ -36,14 +36,14 @@ crash moment, not proof that sequential processing is always safe. [How it works
 ## Test your own consumer
 
 Follow the [quickstart](docs/test-your-consumer.md): one YAML file, one command. Streamjack can start a
-throwaway Kafka for each run (`--disposable-kafka`). It checks an output topic or, when built from a checkout,
+throwaway Kafka for each run (`--disposable-kafka`). It checks an output topic or
 [your database](docs/test-your-consumer.md#check-results-in-a-database). If your app or
 agent calls a tool, a [fake HTTP action](docs/test-your-consumer.md#count-simulated-http-actions) counts missing or
 repeated calls without real refunds or emails.
 
 A clean result covers only the crash you tested. It does not prove that the consumer can never lose or repeat work.
 
-You do not have to guess when to kill it. When built from a checkout, `explore` kills your app just before and just after
+You do not have to guess when to kill it. `explore` kills your app just before and just after
 its first commits and repeats every problem ([guide](docs/test-your-consumer.md#find-the-kill-moment-automatically)).
 
 ## What it found
@@ -53,7 +53,7 @@ runnable reproducer. See [upstream reports](docs/upstream.md) for the status and
 
 We also killed [five open-source Kafka apps that we did not write](studies/outside-apps/README.md) at their offset
 commits. None lost a record. Four had the right final result, and Svix Bridge sometimes stored a message twice. This
-was an experiment with its own test code. The released tool cannot do it.
+was an experiment with its own test code, not a result from the released CLI.
 
 <a name="findings"></a>
 

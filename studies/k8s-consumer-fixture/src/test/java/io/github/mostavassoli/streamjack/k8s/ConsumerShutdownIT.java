@@ -29,7 +29,7 @@ import static io.github.mostavassoli.streamjack.k8s.Verdict.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConsumerShutdownIT {
-    private static final String BUILD = "0.6.0";
+    private static final String BUILD = "0.7.0";
     private static final Pattern FORWARD = Pattern.compile("Forwarding from 127\\.0\\.0\\.1:(\\d+) -> 8080");
     private static final String REPORT = "study-report";
     private final String cluster = "sj-k8s-" + UUID.randomUUID().toString().substring(0, 8);

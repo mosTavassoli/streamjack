@@ -12,7 +12,7 @@
     </parent>
     <groupId>io.github.mostavassoli.streamjack</groupId>
     <artifactId>scs-dlq-fixture</artifactId>
-    <version>0.6.0</version>
+    <version>0.7.0</version>
     <name>streamjack Spring Cloud Stream polled DLQ fixture</name>
     <description>Measures record settlement on failed dead-letter publication. Never published.</description>
 
