@@ -1,0 +1,26 @@
+apiVersion: streamjack.dev/v1alpha1
+kind: ConsumerTest
+spec:
+  bootstrap: "127.0.0.1:9092"
+  # A record in the retry topic is tried again later, so it is not lost.
+  topics: {input: in.id.pg.m.stream.t.events, dlq: in.id.pg.m.retry.t._all_}
+  group: {type: classic, id: in.id.pg.m.stream.t.events}
+  commands:
+    start: ["docker", "start", "--attach", "streamjack-jitsu-bulker"]
+  stop:
+    command: ["docker", "kill", "streamjack-jitsu-bulker"]
+  outage:
+    listen: "127.0.0.1:15432"
+    target: "127.0.0.1:15433"
+    startWhenSent: "event-25"
+    # Jitsu commits every 5 seconds.
+    killAfterMillis: 8000
+  schedule: {toleranceMillis: 2000}
+  reset:
+    command: ["docker", "exec", "streamjack-jitsu-postgres", "psql", "-U", "postgres", "-c",
+              "DROP TABLE IF EXISTS events; CREATE TABLE events (id text)"]
+  results:
+    command: ["docker", "exec", "streamjack-jitsu-postgres", "psql", "-U", "postgres", "-Atc", "SELECT id FROM events"]
+  records:
+    - {key: "event-{i}", value: '{"id":"${key}"}', count: 40}
+  timeouts: {assignmentSeconds: 90, recoverySeconds: 60, quietSeconds: 5}

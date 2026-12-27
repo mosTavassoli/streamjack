@@ -1,0 +1,763 @@
+{
+  "runId" : "167c4e79-44ce-4cb2-9e8f-2c7bfbfe3946",
+  "status" : "NOT_CLEAN",
+  "reasons" : [ "MISSING_DESTINATION" ],
+  "completeness" : {
+    "status" : "COMPLETE",
+    "reasons" : [ ]
+  },
+  "inputs" : [ {
+    "recordId" : "event-1",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-2",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-3",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-4",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-5",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-6",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-7",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-8",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-9",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-10",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-11",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-12",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-13",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-14",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-15",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-16",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-17",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-18",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-19",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-20",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-21",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-22",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-23",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-24",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-25",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ "MISSING_DESTINATION" ],
+    "results" : 0
+  }, {
+    "recordId" : "event-26",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-27",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-28",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-29",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-30",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-31",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-32",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-33",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-34",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-35",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-36",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-37",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-38",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-39",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  }, {
+    "recordId" : "event-40",
+    "settled" : true,
+    "outputs" : 0,
+    "dlq" : 0,
+    "bothDestinations" : false,
+    "reasons" : [ ],
+    "results" : 1
+  } ],
+  "stopTiming" : {
+    "plannedStopDelayNanos" : 8000000000,
+    "actualStopDelayNanos" : 8003428100,
+    "snapshotAgeNanos" : 56730800,
+    "snapshotOwner" : "ba-bulker-1-09721e3a-9a19-420a-b7d6-1b7baef9bcb2",
+    "snapshotCommittedNextOffset" : 25
+  },
+  "missingExpectedDestination" : {
+    "verdict" : "FAIL",
+    "passed" : 39,
+    "failed" : 1,
+    "inconclusive" : 0,
+    "records" : [ {
+      "recordId" : "event-1",
+      "verdict" : "PASS",
+      "eventSequences" : [ 1, 41, 122, 123, 124 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-2",
+      "verdict" : "PASS",
+      "eventSequences" : [ 2, 41, 122, 123, 125 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-3",
+      "verdict" : "PASS",
+      "eventSequences" : [ 3, 41, 122, 123, 126 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-4",
+      "verdict" : "PASS",
+      "eventSequences" : [ 4, 41, 122, 123, 127 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-5",
+      "verdict" : "PASS",
+      "eventSequences" : [ 5, 41, 122, 123, 128 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-6",
+      "verdict" : "PASS",
+      "eventSequences" : [ 6, 41, 122, 123, 129 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-7",
+      "verdict" : "PASS",
+      "eventSequences" : [ 7, 41, 122, 123, 130 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-8",
+      "verdict" : "PASS",
+      "eventSequences" : [ 8, 41, 122, 123, 131 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-9",
+      "verdict" : "PASS",
+      "eventSequences" : [ 9, 41, 122, 123, 132 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-10",
+      "verdict" : "PASS",
+      "eventSequences" : [ 10, 41, 122, 123, 133 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-11",
+      "verdict" : "PASS",
+      "eventSequences" : [ 11, 41, 122, 123, 134 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-12",
+      "verdict" : "PASS",
+      "eventSequences" : [ 12, 41, 122, 123, 135 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-13",
+      "verdict" : "PASS",
+      "eventSequences" : [ 13, 41, 122, 123, 136 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-14",
+      "verdict" : "PASS",
+      "eventSequences" : [ 14, 41, 122, 123, 137 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-15",
+      "verdict" : "PASS",
+      "eventSequences" : [ 15, 41, 122, 123, 138 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-16",
+      "verdict" : "PASS",
+      "eventSequences" : [ 16, 41, 122, 123, 139 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-17",
+      "verdict" : "PASS",
+      "eventSequences" : [ 17, 41, 122, 123, 140 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-18",
+      "verdict" : "PASS",
+      "eventSequences" : [ 18, 41, 122, 123, 141 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-19",
+      "verdict" : "PASS",
+      "eventSequences" : [ 19, 41, 122, 123, 142 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-20",
+      "verdict" : "PASS",
+      "eventSequences" : [ 20, 41, 122, 123, 143 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-21",
+      "verdict" : "PASS",
+      "eventSequences" : [ 21, 41, 122, 123, 144 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-22",
+      "verdict" : "PASS",
+      "eventSequences" : [ 22, 41, 122, 123, 145 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-23",
+      "verdict" : "PASS",
+      "eventSequences" : [ 23, 41, 122, 123, 146 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-24",
+      "verdict" : "PASS",
+      "eventSequences" : [ 24, 41, 122, 123, 147 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-25",
+      "verdict" : "FAIL",
+      "eventSequences" : [ 25, 41, 122, 123 ],
+      "message" : "settled without expected destination or recovery"
+    }, {
+      "recordId" : "event-26",
+      "verdict" : "PASS",
+      "eventSequences" : [ 26, 123, 148 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-27",
+      "verdict" : "PASS",
+      "eventSequences" : [ 27, 123, 149 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-28",
+      "verdict" : "PASS",
+      "eventSequences" : [ 28, 123, 150 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-29",
+      "verdict" : "PASS",
+      "eventSequences" : [ 29, 123, 151 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-30",
+      "verdict" : "PASS",
+      "eventSequences" : [ 30, 123, 152 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-31",
+      "verdict" : "PASS",
+      "eventSequences" : [ 31, 123, 153 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-32",
+      "verdict" : "PASS",
+      "eventSequences" : [ 32, 123, 154 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-33",
+      "verdict" : "PASS",
+      "eventSequences" : [ 33, 123, 155 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-34",
+      "verdict" : "PASS",
+      "eventSequences" : [ 34, 123, 156 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-35",
+      "verdict" : "PASS",
+      "eventSequences" : [ 35, 123, 157 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-36",
+      "verdict" : "PASS",
+      "eventSequences" : [ 36, 123, 158 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-37",
+      "verdict" : "PASS",
+      "eventSequences" : [ 37, 123, 159 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-38",
+      "verdict" : "PASS",
+      "eventSequences" : [ 38, 123, 160 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-39",
+      "verdict" : "PASS",
+      "eventSequences" : [ 39, 123, 161 ],
+      "message" : "destination or recovery observed"
+    }, {
+      "recordId" : "event-40",
+      "verdict" : "PASS",
+      "eventSequences" : [ 40, 123, 162 ],
+      "message" : "destination or recovery observed"
+    } ],
+    "unsettledRecordIds" : [ ],
+    "completenessReasons" : [ ]
+  },
+  "acknowledgedBeforeCompletion" : {
+    "verdict" : "INCONCLUSIVE",
+    "passed" : 0,
+    "failed" : 0,
+    "inconclusive" : 40,
+    "records" : [ {
+      "recordId" : "event-1",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 1, 41, 122, 123, 124 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-2",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 2, 41, 122, 123, 125 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-3",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 3, 41, 122, 123, 126 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-4",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 4, 41, 122, 123, 127 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-5",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 5, 41, 122, 123, 128 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-6",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 6, 41, 122, 123, 129 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-7",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 7, 41, 122, 123, 130 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-8",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 8, 41, 122, 123, 131 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-9",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 9, 41, 122, 123, 132 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-10",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 10, 41, 122, 123, 133 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-11",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 11, 41, 122, 123, 134 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-12",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 12, 41, 122, 123, 135 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-13",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 13, 41, 122, 123, 136 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-14",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 14, 41, 122, 123, 137 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-15",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 15, 41, 122, 123, 138 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-16",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 16, 41, 122, 123, 139 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-17",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 17, 41, 122, 123, 140 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-18",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 18, 41, 122, 123, 141 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-19",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 19, 41, 122, 123, 142 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-20",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 20, 41, 122, 123, 143 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-21",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 21, 41, 122, 123, 144 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-22",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 22, 41, 122, 123, 145 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-23",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 23, 41, 122, 123, 146 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-24",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 24, 41, 122, 123, 147 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-25",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 25, 41, 122, 123 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-26",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 26, 123, 148 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-27",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 27, 123, 149 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-28",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 28, 123, 150 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-29",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 29, 123, 151 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-30",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 30, 123, 152 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-31",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 31, 123, 153 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-32",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 32, 123, 154 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-33",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 33, 123, 155 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-34",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 34, 123, 156 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-35",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 35, 123, 157 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-36",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 36, 123, 158 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-37",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 37, 123, 159 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-38",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 38, 123, 160 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-39",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 39, 123, 161 ],
+      "message" : "insufficient completion or ordering evidence"
+    }, {
+      "recordId" : "event-40",
+      "verdict" : "INCONCLUSIVE",
+      "eventSequences" : [ 40, 123, 162 ],
+      "message" : "insufficient completion or ordering evidence"
+    } ],
+    "unsettledRecordIds" : [ ],
+    "completenessReasons" : [ ]
+  },
+  "resultLines" : {
+    "matched" : 39,
+    "other" : 0
+  },
+  "outage" : {
+    "started" : true,
+    "droppedBytes" : 100
+  }
+}
