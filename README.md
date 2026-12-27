@@ -12,48 +12,51 @@ Streamjack starts your Kafka app, stops it in the middle of its work, restarts i
 missing or there twice. It works on ordinary consumers and on AI agents that read from Kafka. Your app runs in its
 own process and needs no Streamjack library.
 
-## See it catch a bug
+## Quickstart: no build needed
 
-You need Java 21, Maven 3.9+, and Docker running Linux containers. No broker, model service, or API key.
+Download [`streamjack-consumer-cli.jar`](https://github.com/mosTavassoli/streamjack/releases/latest/download/streamjack-consumer-cli.jar)
+and [`sample.yaml`](https://github.com/mosTavassoli/streamjack/releases/latest/download/sample.yaml) into an empty
+folder. You need Java 21, Docker Engine 28.3.3 or later running Linux containers, and local port `9092` free. Run this
+in that folder:
 
-```sh
-mvn -Pall -pl :loss-fuzzer -am verify
+```text
+java -jar streamjack-consumer-cli.jar run sample.yaml sample-run --disposable-kafka
 ```
 
-This runs a bundled SmallRye consumer, not your app. It sends four records, kills the consumer about four seconds
-later, restarts it, and checks each record. From one run on Quarkus 4.0.1, SmallRye Reactive Messaging 5.0.0, and
-Kafka 4.2.1:
-
-| Case | Processed | Lost |
-|---|---|---|
-| Sequential processing | 4/4 | None |
-| Concurrent processing, retry in flight | 3/4 | `fail-slow` |
-
-**A green build means the loss was reproduced.** It became
-[SmallRye #3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655). This is one partition and one
-crash moment, not proof that sequential processing is always safe. [How it works](studies/loss-fuzzer/README.md).
+The sample consumer is bundled in the JAR. Streamjack starts Kafka, runs the sample, and removes the broker afterwards.
+Expect `CLEAN`: one record in the output topic and one in the dead-letter topic, each seen once. No Maven, Kafka setup, or API key needed. [Full quickstart](docs/test-your-consumer.md#quickstart).
 
 ## Test your own consumer
 
-Follow the [quickstart](docs/test-your-consumer.md): one YAML file, one command. Streamjack can start a
-throwaway Kafka for each run (`--disposable-kafka`). It checks an output topic or
-[your database](docs/test-your-consumer.md#check-results-in-a-database). If your app or
+Follow the [guide](docs/test-your-consumer.md#test-your-own-consumer): one YAML file with your app's start command and
+test records, one command. Streamjack can start a throwaway Kafka for each run (`--disposable-kafka`).
+It checks an output topic or [your database](docs/test-your-consumer.md#check-results-in-a-database). If your app or
 agent calls a tool, a [fake HTTP action](docs/test-your-consumer.md#count-simulated-http-actions) counts missing or
 repeated calls without real refunds or emails.
 
 A clean result covers only the crash you tested. It does not prove that the consumer can never lose or repeat work.
 
-You do not have to guess when to kill it. `explore` kills your app just before and just after
-its first commits and repeats every problem ([guide](docs/test-your-consumer.md#find-the-kill-moment-automatically)).
+You do not have to guess when to kill it. With disposable Kafka, `explore` kills your app just before and just after each
+of the first five commits that move the offset (you can change the number). If a record was possibly lost or repeated, it
+tries that kill three more times. It does not work with the fake HTTP action. [Guide and limits](docs/test-your-consumer.md#find-the-kill-moment-automatically).
 
-## What it found
+<a name="see-it-catch-a-bug"></a>
+<a name="what-it-found"></a>
 
-We reported eight problems to Spring, SmallRye, Micronaut, and Svix, or confirmed ones that others had reported. Each has a
-runnable reproducer. See [upstream reports](docs/upstream.md) for the status and who fixed what.
+## What we tested
 
-We also killed [five open-source Kafka apps that we did not write](studies/outside-apps/README.md) at their offset
-commits. None lost a record. Four had the right final result, and Svix Bridge sometimes stored a message twice. This
-was an experiment with its own test code, not a result from the released CLI.
+**With `explore`, before the 0.7.0 release:** Given only test YAML and no hand-picked crash time, it reproduced the known
+[SmallRye #3655](https://github.com/smallrye/smallrye-reactive-messaging/issues/3655) case on one Windows machine. In
+each of two runs with concurrent processing, it flagged `fail-slow` as possibly lost in all four trials after the first
+commit. One run with sequential processing showed repeats but no loss.
+[Configs and results](studies/loss-fuzzer/README.md#found-without-a-chosen-time). This was a known bug, not a new
+discovery.
+
+**With custom experiments:** The [original SmallRye experiment](studies/loss-fuzzer/README.md) found the bug above
+using a timed crash, before `explore` existed. In a separate [five-app study](studies/outside-apps/README.md),
+we saw no lost record. Telegraf and Redpanda Connect repeated some output, which their guarantees allow, and Svix Bridge
+sometimes stored a message twice. These were experiments with their own test code.
+See [upstream reports](docs/upstream.md) for reproducers, who found each issue, and fix status.
 
 <a name="findings"></a>
 
@@ -86,6 +89,9 @@ mvn -Pall verify    # everything, as CI runs it
 
 Both need Docker. No build contacts a model service. For a quick check without Docker, run
 `mvn -pl streamjack-core test`.
+
+To rerun the original SmallRye experiment with Java 21, Maven 3.9+, and Docker, use
+`mvn -Pall -pl :loss-fuzzer -am verify`. A passing test reproduces the loss in that fixture, not in your own app.
 
 ## Safety
 
