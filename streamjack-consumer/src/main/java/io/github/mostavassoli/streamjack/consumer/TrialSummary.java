@@ -16,9 +16,14 @@ import java.util.Locale;
 record TrialSummary(String runId, Status status, List<Reason> reasons, History.Completeness completeness,
                     List<Input> inputs, TimedStop.Timing stopTiming, DeliveryChecks.Result missingExpectedDestination,
                     DeliveryChecks.Result acknowledgedBeforeCompletion,
-                    @JsonInclude(JsonInclude.Include.NON_NULL) ResultLines resultLines) {
+                    @JsonInclude(JsonInclude.Include.NON_NULL) ResultLines resultLines,
+                    @JsonInclude(JsonInclude.Include.NON_NULL) Outage outage) {
     /** What the result command printed: lines that name a test record, and all others. */
     record ResultLines(int matched, int other) {
+    }
+
+    /** {@code droppedBytes} is what the app sent to the database during the outage. It never arrived. */
+    record Outage(boolean started, long droppedBytes) {
     }
 
     enum Status { CLEAN, NOT_CLEAN, MISSED_WINDOW }
@@ -144,7 +149,13 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
         Status status = missed ? Status.MISSED_WINDOW : reasons.isEmpty() ? Status.CLEAN : Status.NOT_CLEAN;
         return new TrialSummary(history.runId(), status, List.copyOf(reasons), history.completeness(),
                 List.copyOf(inputs), stopTiming, destination, timing, reading == null ? null : new ResultLines(
-                        reading.counts().values().stream().mapToInt(Integer::intValue).sum(), reading.otherLines()));
+                        reading.counts().values().stream().mapToInt(Integer::intValue).sum(), reading.otherLines()), null);
+    }
+
+    /** The stop time of a trial with an outage counts from the start of the outage. */
+    TrialSummary withOutage(Outage seen) {
+        return new TrialSummary(runId, status, reasons, completeness, inputs, stopTiming, missingExpectedDestination,
+                acknowledgedBeforeCompletion, resultLines, seen);
     }
 
     /** Plain-language report. The labels in summary.json stay unchanged; the last line repeats them. */
@@ -167,8 +178,13 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                 : "Evidence: complete. Committed offsets, the output topic and the DLQ"
                         + (actions ? " and the action log" : "") + " were all read.\n");
         if (stopTiming != null && stopTiming.actualStopDelayNanos() != null && !inputs.isEmpty()) {
-            text.append(String.format(Locale.ROOT, "Stop: initiated %.1f s after the last test record was written.%n",
-                    stopTiming.actualStopDelayNanos() / 1_000_000_000.0));
+            text.append(String.format(Locale.ROOT, "Stop: initiated %.1f s after %s.%n",
+                    stopTiming.actualStopDelayNanos() / 1_000_000_000.0,
+                    outage == null ? "the last test record was written" : "the outage started"));
+        }
+        if (outage != null && outage.started()) {
+            text.append(String.format(Locale.ROOT, "Outage: nothing reached the database until the app was stopped."
+                    + " %d byte(s) from the app were dropped.%n", outage.droppedBytes()));
         }
         if (resultLines != null) {
             text.append("Results: %d line(s) named a test record, %d did not.%s%n".formatted(resultLines.matched(),

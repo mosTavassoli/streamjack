@@ -64,6 +64,23 @@ class ConsumerConfigTest {
         assertEquals(List.of("demo-dlq"), withDlq.topics().destinations());
     }
 
+    @Test
+    void theOutageSetsTheKillTime(@TempDir Path temp) throws Exception {
+        var config = ConsumerConfig.read(Files.writeString(temp.resolve("test.yaml"), withOutage("")));
+        assertEquals(new ConsumerConfig.Outage(15432, 5432, "order-2", 8000), config.outage());
+        assertEquals(new ConsumerConfig.Schedule(Duration.ofMillis(8000), Duration.ofMillis(25)), config.schedule());
+        assertEquals(config.outage(), config.withBootstrap("127.0.0.1:1").outage());
+    }
+
+    private static String withOutage(String more) {
+        return CONFIG.replace("stopAfterMillis: 100, ", more).replace("  stop:", "  outage: {listen: '127.0.0.1:15432', "
+                + "target: '127.0.0.1:5432', startWhenSent: order-2, killAfterMillis: 8000}\n  stop:");
+    }
+
+    private static Arguments outage(String target, String replacement, String message) {
+        return Arguments.of(withOutage("").replace(target, replacement), message);
+    }
+
     @ParameterizedTest
     @MethodSource("invalid")
     void rejectsInvalidConfigBeforeAnySideEffects(String yaml, String message, @TempDir Path temp) throws Exception {
@@ -120,6 +137,14 @@ class ConsumerConfigTest {
                 changed("assignmentSeconds: 45", "assignmentSeconds: 45, extra: 1", "spec.timeouts.extra is unknown"),
                 changed("recoverySeconds: 20", "recoverySeconds: 0", "spec.timeouts.recoverySeconds must be an integer"),
                 changed("quietSeconds: 3", "quietSeconds: '3'", "spec.timeouts.quietSeconds must be an integer"),
+                Arguments.of(withOutage("stopAfterMillis: 100, "), "cannot be used together"),
+                outage("127.0.0.1:5432", "db.example.com:5432", "spec.outage.target must be 127.0.0.1:<port>"),
+                outage("127.0.0.1:15432", "0.0.0.0:15432", "spec.outage.listen must be 127.0.0.1:<port>"),
+                outage("127.0.0.1:15432", "127.0.0.1:70000", "spec.outage.listen must be 127.0.0.1:<port>"),
+                outage("127.0.0.1:15432", "127.0.0.1:5432", "must be different"),
+                outage("startWhenSent: order-2", "startWhenSent: ' '", "spec.outage.startWhenSent must not be blank"),
+                outage(", killAfterMillis: 8000", "", "spec.outage.killAfterMillis must be an integer"),
+                outage("killAfterMillis: 8000", "killAfterMillis: 8000, seconds: 3", "spec.outage.seconds is unknown"),
                 Arguments.of(CONFIG + "---\nkind: ConsumerTest\n", "Trailing token"),
                 Arguments.of("", "config must be a mapping"));
     }

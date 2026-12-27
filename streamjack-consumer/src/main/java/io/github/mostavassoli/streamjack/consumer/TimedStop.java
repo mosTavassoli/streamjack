@@ -52,6 +52,19 @@ final class TimedStop {
                 cut.memberIds(), List.copyOf(reasons));
     }
 
+    /** The app never sent the text that starts the outage, so it is stopped now and the trial verifies nothing. */
+    static Result withoutOutage(String expectedOwner, MonotonicClock clock, Snapshots snapshots,
+                                BooleanSupplier appAlive, Supplier<ProcessController.StopResult> stop)
+            throws InterruptedException {
+        var now = new ConsumerConfig.Schedule(Duration.ZERO, Duration.ofDays(1));
+        var stopped = at(clock.now(), now, expectedOwner, clock, snapshots, appAlive, stop);
+        var reasons = new ArrayList<>(stopped.reasons());
+        reasons.add(MISSED_PREFIX + "The outage did not start, because the app did not send the text in"
+                + " spec.outage.startWhenSent through spec.outage.listen");
+        return new Result(new Timing(0, null, null, null, stopped.timing().snapshotCommittedNextOffset()),
+                stopped.appStopped(), stopped.targetShutdownConfirmed(), stopped.preStopMemberIds(), List.copyOf(reasons));
+    }
+
     static Timing notStarted(ConsumerConfig.Schedule schedule) {
         return new Timing(schedule.delay().toNanos(), null, null, null, null);
     }
