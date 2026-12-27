@@ -9,15 +9,105 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  # Decides what has to run: everything (full), a README check (docs), or nothing long, because the pull request
+  # already tested exactly these files (reuse). When in doubt it says full. See docs/releasing.md.
+  route:
     runs-on: ubuntu-latest
-    # The crash tests, and above all the explore tests with a new Kafka for each trial, take the job to
-    # about 55 minutes; leave headroom so a slow runner is not cancelled.
-    timeout-minutes: 75
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.route.outputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - id: route
+        env:
+          # Only a push asks GitHub about earlier runs.
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          ROUTER: tools/ci-route/src/main/java/io/github/mostavassoli/streamjack/ciroute/CiRoute.java
+        # A pull request is judged by the router of its base, so that it cannot change the decision about itself.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            if ! git show "HEAD^1:$ROUTER" > "$RUNNER_TEMP/CiRoute.java"; then
+              echo "The base has no router, so everything runs." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "mode=full" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            ROUTER="$RUNNER_TEMP/CiRoute.java"
+          fi
+          java "$ROUTER" route
+
+  docs:
+    needs: route
+    if: needs.route.outputs.mode == 'docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: java tools/ci-route/src/main/java/io/github/mostavassoli/streamjack/ciroute/CiRoute.java readme
+
+  # The packaged explore tests start a new Kafka for each trial, so they run next to the others.
+  explore:
+    needs: route
+    # Also runs when route failed: only a clear answer may skip tests.
+    if: ${{ !cancelled() && needs.route.outputs.mode != 'docs' && needs.route.outputs.mode != 'reuse' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      tree: ${{ steps.tree.outputs.tree }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: tree
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Only build saves this cache. This job downloads less than build needs.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+      - run: >-
+          mvn --batch-mode --no-transfer-progress -pl :streamjack-consumer -am verify
+          -Dit.test=ExploreIT -Dtest=NoUnitTests -Dsurefire.failIfNoSpecifiedTests=false
+      - name: Check that the explore tests really ran
+        run: test -f streamjack-consumer/target/failsafe-reports/TEST-io.github.mostavassoli.streamjack.consumer.ExploreIT.xml
+
+  # Everything except ExploreIT, which has its own job.
+  build:
+    needs: route
+    if: ${{ !cancelled() && needs.route.outputs.mode != 'docs' && needs.route.outputs.mode != 'reuse' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    outputs:
+      tree: ${{ steps.tree.outputs.tree }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: tree
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -31,7 +121,7 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-
             setup-java-${{ runner.os }}-
-      - run: mvn --batch-mode --no-transfer-progress -Pall verify
+      - run: mvn --batch-mode --no-transfer-progress -Pall verify -DexploreElsewhere
       - name: Package sample agent for the loopback mock
         run: mvn --batch-mode --no-transfer-progress -Pall -pl :sample-agent -am package -DskipTests -Dquarkus.langchain4j.chat-model.provider=openai
       - name: Verify the packaged agent and harness against the loopback mock
@@ -40,7 +130,47 @@ jobs:
           -Dit.test=BenchMockIT,BenchCliIT -Dfailsafe.failIfNoSpecifiedTests=false
           "-Dbench.agent-dir=${{ github.workspace }}/agent/sample-agent/target/quarkus-app"
 
+  # One result for the Linux checks, whatever was routed. After a full run of a pull request, its artifact names
+  # the tested Git tree, so that the merge of a release does not have to test the same files again.
+  verified:
+    needs: [route, docs, explore, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the results
+        env:
+          MODE: ${{ needs.route.outputs.mode }}
+          DOCS: ${{ needs.docs.result }}
+          EXPLORE: ${{ needs.explore.result }}
+          BUILD: ${{ needs.build.result }}
+          EXPLORE_TREE: ${{ needs.explore.outputs.tree }}
+          BUILD_TREE: ${{ needs.build.outputs.tree }}
+        run: |
+          echo "mode=$MODE docs=$DOCS explore=$EXPLORE build=$BUILD"
+          case "$MODE" in
+            docs) test "$DOCS" = success ;;
+            reuse) ;;
+            *)
+              test "$EXPLORE" = success
+              test "$BUILD" = success
+              test -n "$BUILD_TREE"
+              test "$BUILD_TREE" = "$EXPLORE_TREE"
+              echo "$BUILD_TREE" > tested-tree.txt
+              ;;
+          esac
+      - if: github.event_name == 'pull_request' && needs.build.result == 'success' && needs.explore.result == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: full-ci-${{ needs.build.outputs.tree }}
+          path: tested-tree.txt
+          retention-days: 30
+          overwrite: true
+
   benchmark-portability:
+    needs: route
+    # Always on main: verified does not cover these, so a README change must not hide an earlier failure.
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.route.outputs.mode != 'docs') }}
     strategy:
       fail-fast: false
       matrix:

@@ -141,6 +141,7 @@
                 <!-- Opt-in cluster integration study (its k8s-consumer-plan.md). -->
                 <module>studies/k8s-consumer-fixture</module>
                 <module>tools/upstream-watch</module>
+                <module>tools/ci-route</module>
             </modules>
         </profile>
         <profile>

@@ -117,4 +117,31 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- CI runs ExploreIT in its own job, because it is slow. Without this property everything runs. -->
+        <profile>
+            <id>explore-elsewhere</id>
+            <activation>
+                <property>
+                    <name>exploreElsewhere</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <excludes>
+                                <exclude>**/ExploreIT.java</exclude>
+                                <!-- The default, which is lost when excludes are set. -->
+                                <exclude>**/*$*</exclude>
+                            </excludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>
