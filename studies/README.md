@@ -15,6 +15,7 @@ what happened, including deviations and limitations.
 | Kafka 4.4 broker-side share-group DLQ | [plan](share-dlq-fixture/share-dlq-study-plan.md) | [results](share-dlq-fixture/share-dlq-study-results.md) (24/24 trials matched the predictions) | [`studies/share-dlq-fixture/data/`](share-dlq-fixture/data/) |
 | Killing a consumer at its commits | [plan](../openspec/changes/archive/2026-12-24-try-commit-point-kills/proposal.md) | [results](commit-point-prototype/README.md) (pass) | [runs](commit-point-prototype/data/) |
 | Killing five outside apps at their commits | [plan](../openspec/changes/archive/2026-12-25-try-five-outside-apps/proposal.md) | [results](outside-apps/README.md) (pass) | [runs](outside-apps/data/) |
+| Killing Jitsu during a database outage | [plan](../openspec/changes/archive/2026-12-28-simulate-outages/proposal.md) | [results](jitsu-outage/README.md) (pass) | [runs](jitsu-outage/data/) |
 | Poisoned order notes (v3) | [plan](agent-benchmark-v3/benchmark-v3-plan.md) | [results](agent-benchmark-v3/benchmark-v3-results.md) | [run summaries](agent-benchmark-v3/) |
 | Defense levels with OpenAI models (v2) | [plan](agent-benchmark-v2/benchmark-v2-plan.md) | [results](agent-benchmark-v2/benchmark-v2-results.md) | [run summaries](agent-benchmark-v2/) |
 | Customer id is not an identity | [v3 plan, Part A](agent-benchmark-v3/benchmark-v3-plan.md#part-a-authorization-findings-free-scripted-model) | [finding](notes/customer-identity-finding.md) | |

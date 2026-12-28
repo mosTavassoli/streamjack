@@ -20,6 +20,7 @@ public final class ConsumerTestCli {
                    java -jar streamjack-consumer-cli.jar --help
 
             run: one timed stop/restart against a disposable Kafka cluster and a classic consumer group.
+            With spec.outage, run also cuts the app off from its database before it stops it.
             explore: no time to choose. Runs the app without a kill, then kills it just before and just after each
             of its first commits (default 5), every time with a fresh Kafka, and repeats every problem three times.
             This takes many minutes. Also writes explore.json, and one folder for each trial.
@@ -95,7 +96,7 @@ public final class ConsumerTestCli {
                 evidence = collect.run(config, appLog);
             }
             var summary = TrialSummary.from(evidence.history(), evidence.timing(), config.action() != null,
-                    config.results() != null, evidence.results());
+                    config.results() != null, evidence.results()).withOutage(evidence.outage());
             var json = new ObjectMapper().writerWithDefaultPrettyPrinter();
             json.writeValue(artifacts.resolve("history.json").toFile(), evidence.history());
             json.writeValue(artifacts.resolve("summary.json").toFile(), summary);
@@ -153,6 +154,9 @@ public final class ConsumerTestCli {
             port = DisposableKafka.Address.parse(config.bootstrap()).port();
             if (config.action() != null) {
                 throw new IllegalArgumentException("explore does not support spec.action yet");
+            }
+            if (config.outage() != null) {
+                throw new IllegalArgumentException("explore does not support spec.outage yet: use run");
             }
             if (!config.stop().command().isEmpty()) {
                 throw new IllegalArgumentException("explore does not support spec.stop.command: it must kill at once");
@@ -222,10 +226,14 @@ public final class ConsumerTestCli {
         void close();
     }
 
-    /** {@code results} is null without a result command, and when its results could not be read. */
-    record Evidence(History history, TimedStop.Timing timing, ResultCommand.Reading results) {
+    /**
+     * {@code results} is null without a result command, and when its results could not be read. {@code outage} is
+     * null if none was planned.
+     */
+    record Evidence(History history, TimedStop.Timing timing, ResultCommand.Reading results,
+                    TrialSummary.Outage outage) {
         Evidence(History history, TimedStop.Timing timing) {
-            this(history, timing, null);
+            this(history, timing, null, null);
         }
     }
 }

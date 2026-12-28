@@ -222,7 +222,7 @@ class ExplorerTest {
 
     private static TrialSummary summary(int outputs) {
         return new TrialSummary("run", TrialSummary.Status.CLEAN, List.of(), history().completeness(),
-                List.of(new TrialSummary.Input("a", true, outputs, 0, false, List.of())), null, null, null, null);
+                List.of(new TrialSummary.Input("a", true, outputs, 0, false, List.of())), null, null, null, null, null);
     }
 
     private static History history() {

@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 
 record ConsumerConfig(String bootstrap, Topics topics, String group, List<String> start, List<Input> records,
                       Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet,
-                      String correlationHeader, Action action, Results results, Reset reset) {
+                      String correlationHeader, Action action, Results results, Reset reset, Outage outage) {
     private static final String VERSION = "streamjack.dev/v1alpha1";
     private static final int MAX_RECORDS = 1000;
     static final Schedule DEFAULT_SCHEDULE = new Schedule(Duration.ofMillis(4000), Duration.ofMillis(500));
@@ -31,13 +31,13 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                    Stop stop, Schedule schedule, Duration assignmentTimeout, Duration recoveryTimeout, Duration quiet,
                    String correlationHeader, Action action) {
         this(bootstrap, topics, group, start, records, stop, schedule, assignmentTimeout, recoveryTimeout, quiet,
-                correlationHeader, action, null, null);
+                correlationHeader, action, null, null, null);
     }
 
     /** The same trial, with Streamjack's own clients at another address. The app keeps the one in its command. */
     ConsumerConfig withBootstrap(String address) {
         return new ConsumerConfig(address, topics, group, start, records, stop, schedule, assignmentTimeout,
-                recoveryTimeout, quiet, correlationHeader, action, results, reset);
+                recoveryTimeout, quiet, correlationHeader, action, results, reset, outage);
     }
 
     static ConsumerConfig read(Path file) throws IOException {
@@ -45,7 +45,7 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
         require(VERSION.equals(text(root.path("apiVersion"), "apiVersion")), "apiVersion must be " + VERSION);
         require("ConsumerTest".equals(text(root.path("kind"), "kind")), "kind must be ConsumerTest");
         var spec = object(root.path("spec"), "spec", "bootstrap", "topics", "group", "commands", "records",
-                "stop", "schedule", "timeouts", "correlationHeader", "action", "results", "reset");
+                "stop", "schedule", "timeouts", "correlationHeader", "action", "results", "reset", "outage");
         String correlationHeader = spec.has("correlationHeader")
                 ? name(spec.path("correlationHeader"), "spec.correlationHeader") : null;
         Action action = spec.has("action") ? action(spec.path("action")) : null;
@@ -74,7 +74,10 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                 ? integer(stop.path("timeoutSeconds"), "spec.stop.timeoutSeconds", 1, 600) : 10;
         var schedule = spec.has("schedule")
                 ? object(spec.path("schedule"), "spec.schedule", "stopAfterMillis", "toleranceMillis") : null;
-        int delay = schedule != null && schedule.has("stopAfterMillis")
+        Outage outage = spec.has("outage") ? outage(spec.path("outage")) : null;
+        require(outage == null || schedule == null || !schedule.has("stopAfterMillis"),
+                "spec.schedule.stopAfterMillis and spec.outage cannot be used together: killAfterMillis is the kill time");
+        int delay = outage != null ? outage.killAfterMillis() : schedule != null && schedule.has("stopAfterMillis")
                 ? integer(schedule.path("stopAfterMillis"), "spec.schedule.stopAfterMillis", 0, 3_600_000)
                 : Math.toIntExact(DEFAULT_SCHEDULE.delay().toMillis());
         int tolerance = schedule != null && schedule.has("toleranceMillis")
@@ -93,7 +96,26 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
                 new Stop(stopCommand, Duration.ofSeconds(stopSeconds)),
                 new Schedule(Duration.ofMillis(delay), Duration.ofMillis(tolerance)),
                 seconds(timeouts, "assignmentSeconds", 45), seconds(timeouts, "recoverySeconds", 15),
-                seconds(timeouts, "quietSeconds", 2), correlationHeader, action, results, reset);
+                seconds(timeouts, "quietSeconds", 2), correlationHeader, action, results, reset, outage);
+    }
+
+    private static Outage outage(JsonNode node) {
+        var settings = object(node, "spec.outage", "listen", "target", "startWhenSent", "killAfterMillis");
+        int listen = localPort(settings.path("listen"), "spec.outage.listen");
+        int target = localPort(settings.path("target"), "spec.outage.target");
+        require(listen != target, "spec.outage.listen and spec.outage.target must be different");
+        String text = nonblank(settings.path("startWhenSent"), "spec.outage.startWhenSent");
+        require(text.length() <= 200, "spec.outage.startWhenSent must have at most 200 characters");
+        return new Outage(listen, target, text,
+                integer(settings.path("killAfterMillis"), "spec.outage.killAfterMillis", 0, 600_000));
+    }
+
+    /** Only this computer, so that a test cannot sit in front of a production database. */
+    private static int localPort(JsonNode node, String path) {
+        String address = text(node, path);
+        int port = address.matches("127\\.0\\.0\\.1:[0-9]{1,5}") ? Integer.parseInt(address.substring(10)) : 0;
+        require(port >= 1 && port <= 65535, path + " must be 127.0.0.1:<port>");
+        return port;
     }
 
     private static Action action(JsonNode node) {
@@ -257,6 +279,10 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
     record Reset(List<String> command) {
     }
 
+    /** The database is out of reach from the moment the app sends {@code startWhenSent} until the app is dead. */
+    record Outage(int listenPort, int targetPort, String startWhenSent, int killAfterMillis) {
+    }
+
     record Input(String key, String value, Map<String, String> headers) {
         String correlation(String header) {
             return header == null ? key : headers.get(header);
@@ -269,6 +295,7 @@ record ConsumerConfig(String bootstrap, Topics topics, String group, List<String
     record Stop(List<String> command, Duration timeout) {
     }
 
+    /** {@code delay} counts from the last record, or from the start of the outage if one is planned. */
     record Schedule(Duration delay, Duration tolerance) {
     }
 }

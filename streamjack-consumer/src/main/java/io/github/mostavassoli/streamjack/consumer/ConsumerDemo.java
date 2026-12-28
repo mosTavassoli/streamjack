@@ -36,6 +36,7 @@ import org.apache.kafka.common.serialization.StringSerializer;
 final class ConsumerDemo {
     private static final Duration IO_WAIT = Duration.ofSeconds(5);
     static final String TAIL_OPEN = "Recovery deadline expired without a commit covering all published inputs";
+    private static final Duration OUTAGE_WAIT = Duration.ofSeconds(60);
     private static final String ADMIN = "kafka-admin";
     private static final String LIFECYCLE = "process-control";
 
@@ -62,12 +63,14 @@ final class ConsumerDemo {
         var timing = TimedStop.notStarted(config.schedule());
         String restartedOwner = null;
         List<ProcessHandle> children;
+        TrialSummary.Outage outageSeen = null;
         ActionCounter counter;
         var results = config.results() == null ? null : new ResultCommand(config.results().command(),
                 correlationToId.keySet(), appLog == null ? null : appLog.resolveSibling(ResultCommand.FILE),
                 ResultCommand.TIMEOUT, clock);
         var reading = new AtomicReference<ResultCommand.Reading>();
-        try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()))) {
+        try (var admin = Admin.create(Map.of("bootstrap.servers", config.bootstrap()));
+             var outage = OutageRelay.open(config.outage(), clock)) {
             var baseline = TrialPreflight.capture(admin, config);
             // Only now, because it can delete data, and a trial that cannot run should not.
             if (config.reset() != null) {
@@ -100,7 +103,10 @@ final class ConsumerDemo {
                                 ? "App exited before initial assignment" : "Timed out waiting for initial assignment"));
                     } else {
                         var stopped = publishAndStop(config, input, admin, processes, initial, first.owner(),
-                                originals, events, clock, snapshots, counter);
+                                originals, events, clock, snapshots, counter, outage);
+                        if (outage != null && stopped.targetShutdownConfirmed()) {
+                            outage.end();
+                        }
                         timing = stopped.timing();
                         reasons.addAll(stopped.reasons());
                         if (timing.snapshotCommittedNextOffset() != null) {
@@ -122,6 +128,10 @@ final class ConsumerDemo {
                 }
                 children = processes.apps();
             }
+            if (outage != null) {
+                reasons.addAll(outage.problems());
+                outageSeen = new TrialSummary.Outage(outage.started(), outage.droppedBytes());
+            }
         }
         if (counter != null) {
             if (counter.hadPrematureCall()) {
@@ -130,7 +140,7 @@ final class ConsumerDemo {
             collectActions(actionLog, config, correlationToId, originals, events, reasons);
         }
         var history = Histories.finish(UUID.randomUUID().toString(), events, reasons);
-        return new Run(history, children, timing, restartedOwner, reading.get());
+        return new Run(history, children, timing, restartedOwner, reading.get(), outageSeen);
     }
 
     static void requireNoOldResults(ResultCommand results) throws InterruptedException, TrialPreflight.Rejected {
@@ -259,7 +269,7 @@ final class ConsumerDemo {
                                                    ProcessController.Child initial, String owner,
                                                    Map<String, Coordinates> originals, List<HistoryEvent> events,
                                                    MonotonicClock clock, TimedStop.Snapshots snapshots,
-                                                   ActionCounter counter) throws Exception {
+                                                   ActionCounter counter, OutageRelay outage) throws Exception {
         try (var producer = producer(config)) {
             long publishedAt = clock.now();
             for (var record : config.records()) {
@@ -289,8 +299,12 @@ final class ConsumerDemo {
                 return new TimedStop.AdminState(found.size() == 1 ? found.getFirst() : null, committed);
             });
             try {
-                return TimedStop.at(publishedAt, config.schedule(), owner, clock, snapshots,
-                        initial::alive, processes::stop);
+                if (outage == null) {
+                    return TimedStop.at(publishedAt, config.schedule(), owner, clock, snapshots,
+                            initial::alive, processes::stop);
+                }
+                return TimedStop.inOutage(outage::awaitStart, publishedAt + OUTAGE_WAIT.toNanos(), config.schedule(),
+                        owner, clock, snapshots, initial::alive, processes::stop);
             } finally {
                 sampler.interrupt();
             }
@@ -337,9 +351,9 @@ final class ConsumerDemo {
     }
 
     record Run(History history, List<ProcessHandle> children, TimedStop.Timing timing, String restartedOwner,
-               ResultCommand.Reading results) {
+               ResultCommand.Reading results, TrialSummary.Outage outage) {
         ConsumerTestCli.Evidence evidence() {
-            return new ConsumerTestCli.Evidence(history, timing, results);
+            return new ConsumerTestCli.Evidence(history, timing, results, outage);
         }
     }
 }
