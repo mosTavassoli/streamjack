@@ -7,7 +7,7 @@ file?
 written for that experiment, and reported it as [Jitsu #1737](https://github.com/jitsucom/jitsu/issues/1737).
 
 The app is the Jitsu Bulker, version `2.15.0-beta.159`, from its official Docker image and unchanged. It reads events from
-Kafka and stores them in PostgreSQL. The [plan](../../openspec/changes/simulate-outages/proposal.md) was written before the
+Kafka and stores them in PostgreSQL. The [plan](../../openspec/changes/archive/2026-12-28-simulate-outages/proposal.md) was written before the
 runs.
 
 ## Results
