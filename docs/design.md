@@ -274,6 +274,25 @@ Kafka coordinates. `streamjack.dev/history/v1alpha1` is unchanged. In `summary.j
 per input, `resultLines` holds matched and other lines, and `DUPLICATE_RESULT` is a new reason. They appear only in
 trials with a result command.
 
+## Consumer trials: outage
+
+The optional `spec.outage` is another backward-compatible addition to `ConsumerTest`, only for `run`. The runner listens on
+one loopback port and passes each TCP connection on to another one. Other addresses are rejected, so that a test cannot sit
+in front of a remote database. The relay knows no database protocol.
+
+It searches what the app sends for the bytes of `startWhenSent`, also across packets, on each connection separately. From
+the read that completes the text, nothing more reaches the target on any connection. That includes the rest of the same
+read, but a part of the text in an earlier packet has already arrived. The app can still connect and send, and answers of
+the target still pass. The target is not told if the app closes a connection. All data from the outage is dropped.
+
+The planned stop is `killAfterMillis` after the start of the outage, and the usual tolerance applies. Only after the app is
+confirmed dead does the relay close all old connections and pass new ones on, so nothing of the dead app can arrive late. There
+is one outage at most. If the text is not seen within 60 seconds after the last input, the app is stopped and the trial is a
+missed window. A target that refuses connections outside the outage makes the evidence partial.
+
+`summary.json` gets `outage` with `started` and `droppedBytes`, and `stopTiming` then counts from the start of the outage.
+Traffic is never stored or shown.
+
 ## Consumer trials: explore
 
 `explore` runs many trials of one `ConsumerTest`, each with a fresh disposable Kafka. The app connects to a proxy inside

@@ -40,6 +40,9 @@ You do not have to guess when to kill it. With disposable Kafka, `explore` kills
 of the first five commits that move the offset (you can change the number). If a record was possibly lost or repeated, it
 tries that kill three more times. It does not work with the fake HTTP action. [Guide and limits](docs/test-your-consumer.md#find-the-kill-moment-automatically).
 
+Not in 0.7.0 yet, only on `main`: `run` can also cut your app off from its database and kill it while it waits.
+[Guide and limits](docs/test-your-consumer.md#kill-your-app-during-a-database-outage).
+
 <a name="see-it-catch-a-bug"></a>
 <a name="what-it-found"></a>
 
@@ -51,6 +54,11 @@ each of two runs with concurrent processing, it flagged `fail-slow` as possibly 
 commit. One run with sequential processing showed repeats but no loss.
 [Configs and results](studies/loss-fuzzer/README.md#found-without-a-chosen-time). This was a known bug, not a new
 discovery.
+
+**With a database outage, not released yet:** Given only test YAML, `run` reported a record as possibly lost in the
+unchanged Jitsu Bulker in 3 of 3 runs on one Windows machine. Without the outage, no record was lost in 4 runs. We already
+knew this bug ([#1737](https://github.com/jitsucom/jitsu/issues/1737)) from our own experiment.
+[Configs and results](studies/jitsu-outage/README.md).
 
 **With custom experiments:** The [original SmallRye experiment](studies/loss-fuzzer/README.md) found the bug above
 using a timed crash, before `explore` existed. In a separate [five-app study](studies/outside-apps/README.md),

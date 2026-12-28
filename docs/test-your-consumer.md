@@ -199,11 +199,12 @@ from, not to the YAML file. Command lists are passed as arguments, not interpret
 | `spec.correlationHeader` | Optional exact Kafka header name shared by input and observed output/DLQ. Default: match by Kafka key. |
 | `spec.results.command` | Optional argv list that prints one line per stored result, for apps that write to a database. [See below](#check-results-in-a-database). |
 | `spec.reset.command` | Optional argv list that runs before every trial, while your app is not running, for example to empty a table. It must exit with 0 within 60 seconds. |
+| `spec.outage.listen`, `.target`, `.startWhenSent`, `.killAfterMillis` | Optional database outage, only for `run`. All four are required. `startWhenSent` has at most 200 characters, `killAfterMillis` is `0` to `600000`. [See below](#kill-your-app-during-a-database-outage). |
 | `spec.action` | Optional fake HTTP action. When set, expect one accepted call per input. See below. |
 | `spec.records[].count` | Default `1`. When supplied, expands `{i}` in key and value from `1` through `count`. For more than one record, the key must contain `{i}`. Max 1,000 inputs per trial. |
 | `spec.stop.command` | Optional stop argv. Without it, Streamjack force-stops the direct foreground process. |
 | `spec.stop.timeoutSeconds` | Default `10`; bounds the user stop command and foreground exit wait. Forced cleanup has its own bounded wait. |
-| `spec.schedule.stopAfterMillis` | Default `4000`; time from the last confirmed input append to stop initiation. |
+| `spec.schedule.stopAfterMillis` | Default `4000`; time from the last confirmed input append to stop initiation. Not allowed with `spec.outage`. |
 | `spec.schedule.toleranceMillis` | Default `500`; how late stop may start before the window is missed. |
 | `spec.timeouts.assignmentSeconds` | Default `45`; wait for Kafka ownership on startup and a new owner after restart. |
 | `spec.timeouts.recoverySeconds` | Default `15`; full window after reassignment, even if a covering commit is already visible. Increase it for apps that write output later. |
@@ -271,6 +272,42 @@ prints lines works, such as `mysql`, `clickhouse-client` or your own script. The
 - `spec.results` cannot be combined with `spec.topics.output` or `spec.action`.
 
 `summary.json` has the count of each record in `inputs[].results`, and all lines in `resultLines`.
+
+### Kill your app during a database outage
+
+Some apps lose a record only when two things go wrong together: the database does not answer, and the app dies while it
+waits. `spec.outage` tests that. It is newer than 0.7.0, so [build the jar](#quickstart) until the next release.
+
+```yaml
+spec:
+  # bootstrap, topics, group, commands, records and results as above
+  outage:
+    listen: "127.0.0.1:15432"   # your app connects here instead of to its database
+    target: "127.0.0.1:5432"    # the real, disposable database
+    startWhenSent: "order-3"    # the outage starts when your app sends this text
+    killAfterMillis: 8000       # your app is killed this much later
+```
+
+1. Set the database address in your app to `listen`. Streamjack passes the traffic on to `target`.
+2. When your app sends the text, nothing more reaches the database, on any connection. Connections stay open and silent,
+   like in a network that stopped working.
+3. After `killAfterMillis` your app is killed. What it sent during the outage is dropped and never arrives late.
+4. The database can be reached again. Your app is restarted, and every record is checked as usual.
+
+- **Choose a text that only one record contains,** such as its ID. With 10 or more records, `order-1` is also in `order-10`.
+- **Choose `killAfterMillis` longer than your app's commit interval.** Otherwise a wrong commit may not have happened yet.
+- **A loss is a loss, but the kill may not be the cause.** Your app may also have given up on the record during the outage.
+  Look in `app.log`. If your app keeps failed records in a topic, set it as `spec.topics.dlq`.
+- **If the outage did not happen as planned, the result is `NOT VERIFIED`,** for example if your app does not send the text
+  within 60 seconds after the last record.
+- **The text must be readable in the traffic.** Turn off encryption and compression for this database connection.
+- **Both addresses must be `127.0.0.1:<port>`.** An app in a container reaches `listen` as `host.docker.internal` with Docker
+  Desktop. On plain Linux, run its container with `--network host`. We tested only Docker Desktop.
+- `spec.results.command` must use the real database address, not `listen`.
+- It works with `run`, not with `explore`, and not together with `spec.schedule.stopAfterMillis`.
+
+`summary.json` says in `outage` if it started and how many bytes were dropped. Streamjack never stores the traffic.
+[Example with Jitsu](../studies/jitsu-outage/README.md).
 
 ### Count simulated HTTP actions
 

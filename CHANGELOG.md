@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Kill an app during a database outage:** with `spec.outage`, `run` cuts the app off from its database when it sends a
+  text you choose, and kills it while it waits ([guide](docs/test-your-consumer.md#kill-your-app-during-a-database-outage)).
+  With only YAML and the official Docker image, it caught a data loss in Jitsu that we already knew about,
+  [in 3 of 3 runs](studies/jitsu-outage/README.md). Existing config files keep their meaning.
+
 ## 0.7.0
 
 - **No more guessing when to kill:** the new command `explore` runs your app without a kill, then kills it just before and
