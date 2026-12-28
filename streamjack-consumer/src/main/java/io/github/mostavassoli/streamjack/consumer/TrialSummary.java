@@ -182,8 +182,8 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                     stopTiming.actualStopDelayNanos() / 1_000_000_000.0,
                     outage == null ? "the last test record was written" : "the outage started"));
         }
-        if (outage != null && outage.started()) {
-            text.append(String.format(Locale.ROOT, "Outage: nothing reached the database until the app was stopped."
+        if (outage != null && outage.started() && status != Status.MISSED_WINDOW) {
+            text.append(String.format(Locale.ROOT, "Outage: nothing new reached the database until the app was stopped."
                     + " %d byte(s) from the app were dropped.%n", outage.droppedBytes()));
         }
         if (resultLines != null) {

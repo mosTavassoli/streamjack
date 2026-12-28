@@ -2,6 +2,7 @@ package io.github.mostavassoli.streamjack.consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.mostavassoli.streamjack.testkit.Histories;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -16,7 +17,9 @@ import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
+@Timeout(value = 60, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
 class OutageRelayTest {
     private static final InetAddress LOOPBACK = InetAddress.getLoopbackAddress();
     private static final MonotonicClock CLOCK = MonotonicClock.SYSTEM;
@@ -157,7 +160,9 @@ class OutageRelayTest {
             try (var stuck = OutageRelay.open(settings(listen, silent.getLocalPort()), CLOCK);
                  var app = new Socket(LOOPBACK, listen)) {
                 fill(app);
-                assertTimeoutPreemptively(Duration.ofSeconds(10), stuck::end);
+                stuck.end();
+                // Otherwise it had closed for good.
+                assertEquals(List.of(), stuck.problems());
             }
         }
     }
@@ -191,6 +196,49 @@ class OutageRelayTest {
     }
 
     @Test
+    void theTextDoesNothingOnceNobodyWaitsForIt() throws Exception {
+        try (var app = connect()) {
+            assertNull(relay.awaitStart(CLOCK.now(), () -> true));
+            assertEquals("order-25", exchange(app, "order-25"));
+            assertFalse(relay.started());
+        }
+    }
+
+    @Test
+    void staysClosedWhenItCannotBeSureThatTheOldDataIsGone() throws Exception {
+        try (var silent = new ServerSocket(0, 50, LOOPBACK); var app = connect()) {
+            exchange(app, "before");
+            // Our own connection never gets to the relay.
+            relay.end(silent.getLocalSocketAddress());
+            assertEquals(1, relay.problems().size());
+            assertThrows(IOException.class, this::connect);
+            eventually(() -> closedConnections == 2);
+            assertEquals(List.of("before"), arrived());
+        }
+    }
+
+    @Test
+    void passesOnThatOnlyOneSideHasEnded() throws Exception {
+        try (var target = new ServerSocket(0, 50, LOOPBACK)) {
+            int listen = freePort();
+            try (var half = OutageRelay.open(settings(listen, target.getLocalPort()), CLOCK);
+                 var app = new Socket(LOOPBACK, listen)) {
+                // The check before the trial.
+                target.accept().close();
+                try (var connection = target.accept()) {
+                    connection.shutdownOutput();
+                    assertEquals(-1, app.getInputStream().read());
+                    send(app, "A");
+                    assertEquals('A', connection.getInputStream().read());
+                    app.shutdownOutput();
+                    assertEquals(-1, connection.getInputStream().read());
+                }
+                assertEquals(List.of(), half.problems());
+            }
+        }
+    }
+
+    @Test
     void reportsAConnectionThatTheDatabaseBreaks() throws Exception {
         try (var breaking = new ServerSocket(0, 50, LOOPBACK)) {
             int listen = freePort();
@@ -205,6 +253,10 @@ class OutageRelayTest {
                 connection.setSoLinger(true, 0);
                 connection.close();
                 eventually(() -> broken.problems().equals(List.of(OutageRelay.BROKEN)));
+                var summary = TrialSummary.from(Histories.finish("test", List.of(), broken.problems()),
+                        TimedStop.notStarted(ConsumerConfig.DEFAULT_SCHEDULE));
+                assertEquals(TrialSummary.Status.MISSED_WINDOW, summary.status());
+                assertTrue(summary.text().contains("Result: NOT VERIFIED."));
             }
         }
     }

@@ -299,6 +299,10 @@ spec:
 - **Choose `killAfterMillis` longer than your app's commit interval.** Otherwise a wrong commit may not have happened yet.
 - **A loss is a loss, but the kill may not be the cause.** Your app may also have given up on the record during the outage.
   Look in `app.log`. If your app keeps failed records in a topic, set it as `spec.topics.dlq`.
+- **With `spec.stop.command`, use a command that kills at once,** such as `docker kill`. `killAfterMillis` is when the command
+  starts, and your app can still work until it takes effect.
+- **The kill waits until all records are sent.** If it is then too late, the result is `NOT VERIFIED`. So do not choose the text
+  of an early record together with hundreds of later ones and a short `killAfterMillis`.
 - **If the outage did not happen as planned, the result is `NOT VERIFIED`,** for example if your app does not send the text
   within 60 seconds after the last record, or if the database itself breaks a connection.
 - **The text must be readable in the traffic.** Turn off encryption and compression for this database connection.

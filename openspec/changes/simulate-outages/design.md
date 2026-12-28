@@ -34,6 +34,18 @@ the kill, and the result still counted. Now the start is taken at once, and a wr
 verified. Also: a text after the 60 seconds no longer counts, a connection broken by the database is reported, and data of
 the dead app cannot pass even if the relay itself has a problem.
 
+SOL then found that a failed outage was `NOT VERIFIED` on the screen but `NOT_CLEAN` in `summary.json`, that the relay closed
+both directions when only one side had ended, and that a text after the deadline still started an outage. These are fixed.
+
+Accepted:
+
+- A write that began just before the text can arrive up to 250 ms after it. It was sent before the outage.
+- The kill waits until all records are sent. If that makes it late, the trial is a missed window. The guide says so.
+- The kill time is the start of the stop command, as in every `run`. The guide asks for a command that kills at once.
+- A connection of the dead app that reaches this computer only after the app is confirmed dead would count as a new one. On one
+  computer this is very unlikely, and we have not seen it.
+- If the app has ended its side, a database that then breaks the connection is not reported. Some databases do that normally.
+
 ## Risks
 
 - The relay accepts data that the database never gets. A real network does this too: a write succeeds when it is in the

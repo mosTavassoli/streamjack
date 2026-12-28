@@ -25,9 +25,10 @@ import java.util.function.BooleanSupplier;
  * delivered late, because that could hide a lost record. There is at most one outage. The traffic is never stored.
  */
 final class OutageRelay implements AutoCloseable {
-    static final String BLOCKED = "A write to the database was still blocked when the outage started";
-    static final String BROKEN = "The database broke a connection outside the outage";
-    static final String UNREACHABLE = "The outage relay could not reach the database";
+    static final String BLOCKED = TimedStop.MISSED_PREFIX
+            + "A write to the database was still blocked when the outage started";
+    static final String BROKEN = TimedStop.MISSED_PREFIX + "The database broke a connection outside the outage";
+    static final String UNREACHABLE = TimedStop.MISSED_PREFIX + "The outage relay could not reach the database";
     private static final String LOOPBACK = "127.0.0.1";
     private static final int CONNECT_MILLIS = 5000;
     /** How long a write that began before the outage may still take. */
@@ -82,9 +83,14 @@ final class OutageRelay implements AutoCloseable {
         while (startedAt == null && appAlive.getAsBoolean() && deadline - clock.now() > 0) {
             clock.sleep(CHECK_INTERVAL);
         }
-        // It can also start during the last sleep, but after the deadline.
-        var started = startedAt;
-        return started == null || started - deadline > 0 ? null : started;
+        synchronized (this) {
+            if (state == State.BEFORE) {
+                // Too late from here on.
+                state = State.OVER;
+            }
+            // It can also have started during the last sleep, but after the deadline.
+            return startedAt == null || startedAt - deadline > 0 ? null : startedAt;
+        }
     }
 
     /**
@@ -92,19 +98,24 @@ final class OutageRelay implements AutoCloseable {
      * first, and a restarted app gets new connections. If there was no outage yet, there will be none.
      */
     void end() throws InterruptedException {
+        end(server.getLocalSocketAddress());
+    }
+
+    /** With another address, a test can show what happens if the relay does not answer. */
+    void end(SocketAddress relay) throws InterruptedException {
         // Connections are accepted in order. So after our own one, none of the dead app is still waiting.
         boolean answered = false;
         try (var own = new Socket()) {
             own.bind(new InetSocketAddress(LOOPBACK, 0));
             probe = own.getLocalSocketAddress();
-            own.connect(server.getLocalSocketAddress(), CONNECT_MILLIS);
+            own.connect(relay, CONNECT_MILLIS);
             answered = probed.await(CONNECT_MILLIS, TimeUnit.MILLISECONDS);
         } catch (IOException failed) {
             // Not answered.
         }
         if (!answered) {
             // Data of the dead app could still arrive, so nothing may pass anymore.
-            problem("The outage relay did not answer, so the database stays out of reach");
+            problem(TimedStop.MISSED_PREFIX + "The outage relay did not answer, so the database stays out of reach");
             close();
             return;
         }
@@ -129,7 +140,7 @@ final class OutageRelay implements AutoCloseable {
         return droppedBytes.get();
     }
 
-    /** Anything that makes the trial unreliable. */
+    /** Anything that kept the outage from happening as planned. Then the trial verified nothing. */
     List<String> problems() {
         synchronized (problems) {
             return List.copyOf(problems);
@@ -161,7 +172,7 @@ final class OutageRelay implements AutoCloseable {
                 Thread.ofVirtual().name("outage-relay-connection").start(() -> connect(app, reachable));
             } catch (IOException failed) {
                 if (!closed) {
-                    problem("The outage relay stopped accepting connections");
+                    problem(TimedStop.MISSED_PREFIX + "The outage relay stopped accepting connections");
                 }
                 return;
             }
@@ -171,13 +182,14 @@ final class OutageRelay implements AutoCloseable {
     private void connect(Socket app, boolean reachable) {
         var database = reachable ? new Socket() : null;
         var appDone = new AtomicBoolean();
+        var databaseDone = new AtomicBoolean();
         try {
             app.setTcpNoDelay(true);
             if (database != null) {
                 register(database);
                 database.setTcpNoDelay(true);
                 database.connect(new InetSocketAddress(LOOPBACK, targetPort), CONNECT_MILLIS);
-                Thread.ofVirtual().name("outage-relay-answers").start(() -> answers(database, app, appDone));
+                Thread.ofVirtual().name("outage-relay-answers").start(() -> answers(database, app, appDone, databaseDone));
             }
         } catch (IOException refused) {
             // Also happens when the app is killed while it connects. Then its socket is closed already.
@@ -189,14 +201,18 @@ final class OutageRelay implements AutoCloseable {
             return;
         }
         try {
-            requests(app, database, appDone);
+            requests(app, database, appDone, databaseDone);
+            if (databaseDone.get()) {
+                closeUnlessOutage(app, database);
+            }
         } catch (IOException ended) {
             appDone.set(true);
             closeUnlessOutage(app, database);
         }
     }
 
-    private void requests(Socket app, Socket database, AtomicBoolean appDone) throws IOException {
+    private void requests(Socket app, Socket database, AtomicBoolean appDone, AtomicBoolean databaseDone)
+            throws IOException {
         var in = app.getInputStream();
         var buffer = new byte[64 * 1024];
         String tail = "";
@@ -209,10 +225,10 @@ final class OutageRelay implements AutoCloseable {
                 // The text can be split between two reads.
                 tail = seen.substring(Math.max(0, seen.length() - text.length() + 1));
             }
-            pass(app, database, buffer, length);
+            pass(app, database, buffer, length, databaseDone);
         }
         appDone.set(true);
-        pass(app, database, null, -1);
+        pass(app, database, null, -1, databaseDone);
     }
 
     /** The time is taken at once. A blocked connection must not delay the outage, and with it the kill. */
@@ -238,7 +254,8 @@ final class OutageRelay implements AutoCloseable {
     }
 
     /** A negative length means that the app sends no more. */
-    private void pass(Socket app, Socket database, byte[] data, int length) throws IOException {
+    private void pass(Socket app, Socket database, byte[] data, int length, AtomicBoolean databaseDone)
+            throws IOException {
         traffic.readLock().lock();
         try {
             if (state == State.OUTAGE || database == null) {
@@ -252,7 +269,10 @@ final class OutageRelay implements AutoCloseable {
                 try {
                     database.getOutputStream().write(data, 0, length);
                 } catch (IOException failed) {
-                    reportBroken(database);
+                    // Normal if the database has ended the connection and the app still writes.
+                    if (!databaseDone.get()) {
+                        reportBroken(database);
+                    }
                     throw failed;
                 }
             }
@@ -261,7 +281,7 @@ final class OutageRelay implements AutoCloseable {
         }
     }
 
-    private void answers(Socket database, Socket app, AtomicBoolean appDone) {
+    private void answers(Socket database, Socket app, AtomicBoolean appDone, AtomicBoolean databaseDone) {
         var buffer = new byte[64 * 1024];
         while (true) {
             int length;
@@ -275,6 +295,11 @@ final class OutageRelay implements AutoCloseable {
                 break;
             }
             if (length < 0) {
+                databaseDone.set(true);
+                if (state != State.OUTAGE && !appDone.get() && endAnswers(app)) {
+                    // The app can still send.
+                    return;
+                }
                 break;
             }
             try {
@@ -284,6 +309,15 @@ final class OutageRelay implements AutoCloseable {
             }
         }
         closeUnlessOutage(app, database);
+    }
+
+    private static boolean endAnswers(Socket app) {
+        try {
+            app.shutdownOutput();
+            return true;
+        } catch (IOException appGone) {
+            return false;
+        }
     }
 
     /** Not if the relay closed the connection itself. */

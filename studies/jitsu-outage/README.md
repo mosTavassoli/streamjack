@@ -19,11 +19,11 @@ runs.
 | No outage, 1,000 records, kill 0.5 seconds after the last one ([file](no-outage-busy.yaml)) | 3 | No record was lost. 162, 147 and 133 records were stored twice. |
 
 - **How the record was lost:** just before the kill, the committed offset was 25, so Kafka counted `event-25` as done. Its
-  write never reached the database. After the restart, Jitsu went on with the next record.
+  write never reached the database. This fits an app that continues after the committed offset when it is restarted.
 - **It was not waiting to be tried again.** Jitsu puts failed records into a retry topic. The files name it as `dlq`, so a
   record there would have been seen. It was empty after each outage run.
-- **The repeats without an outage are normal.** They are exactly the records after the last commit seen before the kill, so
-  Jitsu read them again after the restart. This is why the CLI says `NOT CLEAN` there.
+- **The repeats without an outage are normal.** Their number is exactly the number of records after the last commit seen
+  before the kill. This fits an app that reads uncommitted records again. This is why the CLI says `NOT CLEAN` there.
 
 ## Limits
 
