@@ -1,7 +1,7 @@
 # Killing Jitsu during a database outage
 
-**Question:** can Streamjack catch a data loss that needs a database outage and a kill together, with only its CLI and a
-YAML file?
+**Question:** can Streamjack catch a known data loss, by killing the app during a database outage, with only its CLI and a YAML
+file?
 
 **Answer:** yes, in 3 of 3 runs. This is a bug that we already knew, not a new discovery. We found it earlier with test code
 written for that experiment, and reported it as [Jitsu #1737](https://github.com/jitsucom/jitsu/issues/1737).
@@ -22,15 +22,16 @@ runs.
   write never reached the database. After the restart, Jitsu went on with the next record.
 - **It was not waiting to be tried again.** Jitsu puts failed records into a retry topic. The files name it as `dlq`, so a
   record there would have been seen. It was empty after each outage run.
-- **The repeats without an outage are normal.** Those records were stored but not yet committed when Jitsu was killed, so it
-  read them again. This is why the CLI says `NOT CLEAN` there.
+- **The repeats without an outage are normal.** They are exactly the records after the last commit seen before the kill, so
+  Jitsu read them again after the restart. This is why the CLI says `NOT CLEAN` there.
 
 ## Limits
 
 - One Windows computer with Docker Desktop, on 2026-12-27 and 2026-12-28.
+- We did not run an outage without a kill. So these runs do not show that the loss needs both.
 - In the run with 40 records and no outage, Jitsu had probably finished before the kill. So we added the runs with 1,000
-  records. There, everything was already stored too, but the last records were not committed. No run without an outage killed
-  Jitsu in the middle of a write.
+  records. There, its last records were not committed yet. All of them ended up stored twice, so they were probably stored
+  before the kill. We have no run without an outage that shows a kill in the middle of a write.
 - We also tried to kill it directly after the last of 1,000 records, 3 times. These runs were `NOT VERIFIED`, because
   Streamjack could not check the group in Kafka before the kill. They do not count, and their data is not kept here.
 - The [data](data/) has the summary of every counted run. The histories of the runs with 1,000 records are left out because of

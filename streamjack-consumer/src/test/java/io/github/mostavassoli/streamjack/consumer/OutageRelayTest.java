@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -120,6 +121,8 @@ class OutageRelayTest {
             // The same text again does not start another outage.
             assertEquals("order-25", exchange(restarted, "order-25"));
         }
+        // The check before the trial, the dead app and the restarted one. After that nothing can arrive anymore.
+        eventually(() -> closedConnections == 3);
         assertEquals(List.of("before ", "order-25"), arrived());
         assertEquals(List.of(), relay.problems());
     }
@@ -153,16 +156,89 @@ class OutageRelayTest {
             int listen = freePort();
             try (var stuck = OutageRelay.open(settings(listen, silent.getLocalPort()), CLOCK);
                  var app = new Socket(LOOPBACK, listen)) {
-                Thread.ofVirtual().start(() -> {
-                    try {
-                        app.getOutputStream().write(new byte[64 * 1024 * 1024]);
-                    } catch (IOException expected) {
-                        // The relay closes the connection.
-                    }
-                });
-                Thread.sleep(300);
+                fill(app);
                 assertTimeoutPreemptively(Duration.ofSeconds(10), stuck::end);
             }
+        }
+    }
+
+    @Test
+    void aBlockedWriteDoesNotDelayTheOutageButMakesItUnreliable() throws Exception {
+        try (var silent = new ServerSocket(0, 50, LOOPBACK)) {
+            int listen = freePort();
+            try (var stuck = OutageRelay.open(settings(listen, silent.getLocalPort()), CLOCK);
+                 var app = new Socket(LOOPBACK, listen); var other = new Socket(LOOPBACK, listen)) {
+                fill(app);
+                long sent = CLOCK.now();
+                send(other, "order-25");
+                eventually(() -> stuck.problems().equals(List.of(OutageRelay.BLOCKED)));
+                long noticed = CLOCK.now();
+                Long startedAt = stuck.awaitStart(noticed, () -> true);
+                // Taken before the relay waited for the blocked write, which takes 250 ms.
+                assertTrue(startedAt >= sent && noticed - startedAt >= Duration.ofMillis(200).toNanos());
+            }
+        }
+    }
+
+    @Test
+    void aTextAfterTheDeadlineIsTooLate() throws Exception {
+        long before = CLOCK.now();
+        try (var app = connect()) {
+            send(app, "order-25");
+            assertNotNull(awaitStart());
+            assertNull(relay.awaitStart(before, () -> true));
+        }
+    }
+
+    @Test
+    void reportsAConnectionThatTheDatabaseBreaks() throws Exception {
+        try (var breaking = new ServerSocket(0, 50, LOOPBACK)) {
+            int listen = freePort();
+            try (var broken = OutageRelay.open(settings(listen, breaking.getLocalPort()), CLOCK);
+                 var app = new Socket(LOOPBACK, listen)) {
+                // The check before the trial.
+                breaking.accept().close();
+                var connection = breaking.accept();
+                send(app, "hello");
+                assertEquals('h', connection.getInputStream().read());
+                // Closes with a reset.
+                connection.setSoLinger(true, 0);
+                connection.close();
+                eventually(() -> broken.problems().equals(List.of(OutageRelay.BROKEN)));
+            }
+        }
+    }
+
+    @Test
+    void doesNotReportConnectionsThatEndNormally() throws Exception {
+        for (int i = 0; i < 20; i++) {
+            try (var app = connect()) {
+                exchange(app, "hello");
+            }
+        }
+        eventually(() -> closedConnections == 21);
+        assertEquals(List.of(), relay.problems());
+    }
+
+    /** Sends until nobody takes more. */
+    private static void fill(Socket app) throws InterruptedException {
+        var written = new AtomicLong();
+        Thread.ofVirtual().start(() -> {
+            try {
+                while (true) {
+                    app.getOutputStream().write(new byte[8192]);
+                    written.addAndGet(8192);
+                }
+            } catch (IOException expected) {
+                // The relay closes the connection.
+            }
+        });
+        long before = -1;
+        for (int same = 0; same < 10; ) {
+            Thread.sleep(50);
+            long now = written.get();
+            same = now > 0 && now == before ? same + 1 : 0;
+            before = now;
         }
     }
 
@@ -179,7 +255,7 @@ class OutageRelayTest {
         } catch (IOException reset) {
             // Also a closed connection.
         }
-        eventually(() -> relay.problems().equals(List.of("The outage relay could not reach the database")));
+        eventually(() -> relay.problems().equals(List.of(OutageRelay.UNREACHABLE)));
     }
 
     @Test
@@ -212,7 +288,9 @@ class OutageRelayTest {
     }
 
     private Socket connect() throws IOException {
-        return new Socket(LOOPBACK, port);
+        var app = new Socket(LOOPBACK, port);
+        app.setSoTimeout(10_000);
+        return app;
     }
 
     private static void send(Socket app, String text) throws IOException {

@@ -5,6 +5,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.BooleanSupplier;
@@ -23,8 +25,13 @@ import java.util.function.BooleanSupplier;
  * delivered late, because that could hide a lost record. There is at most one outage. The traffic is never stored.
  */
 final class OutageRelay implements AutoCloseable {
+    static final String BLOCKED = "A write to the database was still blocked when the outage started";
+    static final String BROKEN = "The database broke a connection outside the outage";
+    static final String UNREACHABLE = "The outage relay could not reach the database";
     private static final String LOOPBACK = "127.0.0.1";
     private static final int CONNECT_MILLIS = 5000;
+    /** How long a write that began before the outage may still take. */
+    private static final int LAST_WRITE_MILLIS = 250;
     private static final long CHECK_INTERVAL = Duration.ofMillis(25).toNanos();
 
     private enum State { BEFORE, OUTAGE, OVER }
@@ -36,10 +43,10 @@ final class OutageRelay implements AutoCloseable {
     private final Set<Socket> open = ConcurrentHashMap.newKeySet();
     private final List<String> problems = new ArrayList<>();
     private final AtomicLong droppedBytes = new AtomicLong();
-    /** Data is passed on under the read side. The state changes under the write side, so nothing slips through. */
+    /** Data is passed on under the read side. Whoever gets the write side knows that no write is on its way. */
     private final ReentrantReadWriteLock traffic = new ReentrantReadWriteLock(true);
     private final CountDownLatch probed = new CountDownLatch(1);
-    private volatile int probePort = -1;
+    private volatile SocketAddress probe;
     private volatile State state = State.BEFORE;
     private volatile Long startedAt;
     private volatile boolean closed;
@@ -75,7 +82,9 @@ final class OutageRelay implements AutoCloseable {
         while (startedAt == null && appAlive.getAsBoolean() && deadline - clock.now() > 0) {
             clock.sleep(CHECK_INTERVAL);
         }
-        return startedAt;
+        // It can also start during the last sleep, but after the deadline.
+        var started = startedAt;
+        return started == null || started - deadline > 0 ? null : started;
     }
 
     /**
@@ -84,21 +93,28 @@ final class OutageRelay implements AutoCloseable {
      */
     void end() throws InterruptedException {
         // Connections are accepted in order. So after our own one, none of the dead app is still waiting.
-        try (var probe = new Socket()) {
-            probe.bind(new InetSocketAddress(LOOPBACK, 0));
-            probePort = probe.getLocalPort();
-            probe.connect(server.getLocalSocketAddress(), CONNECT_MILLIS);
-            if (!probed.await(CONNECT_MILLIS, TimeUnit.MILLISECONDS)) {
-                problem("The outage relay did not answer");
-            }
+        boolean answered = false;
+        try (var own = new Socket()) {
+            own.bind(new InetSocketAddress(LOOPBACK, 0));
+            probe = own.getLocalSocketAddress();
+            own.connect(server.getLocalSocketAddress(), CONNECT_MILLIS);
+            answered = probed.await(CONNECT_MILLIS, TimeUnit.MILLISECONDS);
         } catch (IOException failed) {
-            problem("The outage relay did not answer");
+            // Not answered.
+        }
+        if (!answered) {
+            // Data of the dead app could still arrive, so nothing may pass anymore.
+            problem("The outage relay did not answer, so the database stays out of reach");
+            close();
+            return;
         }
         // Before taking the lock, because a write to a database that does not read could hold it.
         closeAll();
         traffic.writeLock().lock();
         try {
-            state = State.OVER;
+            synchronized (this) {
+                state = State.OVER;
+            }
         } finally {
             traffic.writeLock().unlock();
         }
@@ -132,12 +148,14 @@ final class OutageRelay implements AutoCloseable {
         while (!closed) {
             try {
                 var app = server.accept();
-                if (app.getPort() == probePort) {
+                if (app.getRemoteSocketAddress().equals(probe)) {
+                    // Only once, because the app can get the same port later.
+                    probe = null;
                     app.close();
                     probed.countDown();
                     continue;
                 }
-                open.add(app);
+                register(app);
                 // Decided here and not in the new thread, which could run after the outage.
                 boolean reachable = state != State.OUTAGE;
                 Thread.ofVirtual().name("outage-relay-connection").start(() -> connect(app, reachable));
@@ -152,35 +170,33 @@ final class OutageRelay implements AutoCloseable {
 
     private void connect(Socket app, boolean reachable) {
         var database = reachable ? new Socket() : null;
+        var appDone = new AtomicBoolean();
         try {
             app.setTcpNoDelay(true);
             if (database != null) {
-                open.add(database);
+                register(database);
                 database.setTcpNoDelay(true);
                 database.connect(new InetSocketAddress(LOOPBACK, targetPort), CONNECT_MILLIS);
-                Thread.ofVirtual().name("outage-relay-answers").start(() -> answers(database, app));
+                Thread.ofVirtual().name("outage-relay-answers").start(() -> answers(database, app, appDone));
             }
         } catch (IOException refused) {
             // Also happens when the app is killed while it connects. Then its socket is closed already.
             if (!app.isClosed()) {
-                problem("The outage relay could not reach the database");
+                problem(UNREACHABLE);
             }
             close(app);
             close(database);
             return;
         }
         try {
-            requests(app, database);
+            requests(app, database, appDone);
         } catch (IOException ended) {
-            // One side is gone. During an outage the database must not notice that.
-            if (state != State.OUTAGE) {
-                close(app);
-                close(database);
-            }
+            appDone.set(true);
+            closeUnlessOutage(app, database);
         }
     }
 
-    private void requests(Socket app, Socket database) throws IOException {
+    private void requests(Socket app, Socket database, AtomicBoolean appDone) throws IOException {
         var in = app.getInputStream();
         var buffer = new byte[64 * 1024];
         String tail = "";
@@ -193,48 +209,103 @@ final class OutageRelay implements AutoCloseable {
                 // The text can be split between two reads.
                 tail = seen.substring(Math.max(0, seen.length() - text.length() + 1));
             }
-            pass(database, buffer, length);
+            pass(app, database, buffer, length);
         }
-        pass(database, buffer, -1);
+        appDone.set(true);
+        pass(app, database, null, -1);
     }
 
+    /** The time is taken at once. A blocked connection must not delay the outage, and with it the kill. */
     private void start() {
-        traffic.writeLock().lock();
-        try {
-            if (state == State.BEFORE) {
-                state = State.OUTAGE;
-                startedAt = clock.now();
+        synchronized (this) {
+            if (state != State.BEFORE) {
+                return;
             }
-        } finally {
-            traffic.writeLock().unlock();
+            state = State.OUTAGE;
+            startedAt = clock.now();
+        }
+        // From here on nothing new is passed on, but a write that began earlier could still arrive much later.
+        try {
+            if (traffic.writeLock().tryLock(LAST_WRITE_MILLIS, TimeUnit.MILLISECONDS)) {
+                traffic.writeLock().unlock();
+            } else {
+                problem(BLOCKED);
+            }
+        } catch (InterruptedException interrupted) {
+            problem(BLOCKED);
+            Thread.currentThread().interrupt();
         }
     }
 
     /** A negative length means that the app sends no more. */
-    private void pass(Socket database, byte[] data, int length) throws IOException {
+    private void pass(Socket app, Socket database, byte[] data, int length) throws IOException {
         traffic.readLock().lock();
         try {
             if (state == State.OUTAGE || database == null) {
                 droppedBytes.addAndGet(Math.max(0, length));
+            } else if (app.isClosed()) {
+                // Closed by the end of the outage. This is data of the dead app.
+                throw new IOException("Connection is closed");
             } else if (length < 0) {
                 database.shutdownOutput();
             } else {
-                database.getOutputStream().write(data, 0, length);
+                try {
+                    database.getOutputStream().write(data, 0, length);
+                } catch (IOException failed) {
+                    reportBroken(database);
+                    throw failed;
+                }
             }
         } finally {
             traffic.readLock().unlock();
         }
     }
 
-    private void answers(Socket database, Socket app) {
-        try {
-            database.getInputStream().transferTo(app.getOutputStream());
-        } catch (IOException ended) {
-            // One side is gone.
+    private void answers(Socket database, Socket app, AtomicBoolean appDone) {
+        var buffer = new byte[64 * 1024];
+        while (true) {
+            int length;
+            try {
+                length = database.getInputStream().read(buffer);
+            } catch (IOException failed) {
+                // Some databases reset a connection that the app has left. That is no problem.
+                if (!appDone.get()) {
+                    reportBroken(database);
+                }
+                break;
+            }
+            if (length < 0) {
+                break;
+            }
+            try {
+                app.getOutputStream().write(buffer, 0, length);
+            } catch (IOException appGone) {
+                break;
+            }
         }
-        if (state != State.OUTAGE) {
+        closeUnlessOutage(app, database);
+    }
+
+    /** Not if the relay closed the connection itself. */
+    private void reportBroken(Socket database) {
+        if (!database.isClosed() && state != State.OUTAGE) {
+            problem(BROKEN);
+        }
+    }
+
+    /** During an outage, neither side must notice that the other one is gone. */
+    private void closeUnlessOutage(Socket app, Socket database) {
+        if (state != State.OUTAGE || app.isClosed()) {
             close(app);
             close(database);
+        }
+    }
+
+    /** Checks after adding, so that a socket is closed here or by {@link #close()}, whichever comes last. */
+    private void register(Socket socket) {
+        open.add(socket);
+        if (closed) {
+            close(socket);
         }
     }
 

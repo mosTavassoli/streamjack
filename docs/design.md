@@ -288,7 +288,9 @@ the target still pass. The target is not told if the app closes a connection. Al
 The planned stop is `killAfterMillis` after the start of the outage, and the usual tolerance applies. Only after the app is
 confirmed dead does the relay close all old connections and pass new ones on, so nothing of the dead app can arrive late. There
 is one outage at most. If the text is not seen within 60 seconds after the last input, the app is stopped and the trial is a
-missed window. A target that refuses connections outside the outage makes the evidence partial.
+missed window. The start is taken at once, even if another connection is blocked. If a write from before the outage is
+still blocked 250 ms later, it could arrive at any time, so the evidence is partial. It is also partial if the target refuses
+or breaks a connection outside the outage. If the relay cannot make sure that nothing of the dead app is left, it closes for good.
 
 `summary.json` gets `outage` with `started` and `droppedBytes`, and `stopTiming` then counts from the start of the outage.
 Traffic is never stored or shown.

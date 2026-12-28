@@ -88,6 +88,32 @@ class LifecycleTest {
     }
 
     @Test
+    void theKillCountsFromTheOutageAndNotFromTheLastRecord() throws Exception {
+        // The outage started at 10 ms, and the last record was sent at 90 ms or later.
+        assertEquals(100 * MS, stopInOutage(90 * MS, 10 * MS).timing().actualStopDelayNanos());
+        assertTrue(stopInOutage(90 * MS, 10 * MS).reasons().isEmpty());
+        var late = stopInOutage(200 * MS, 10 * MS);
+        assertEquals(190 * MS, late.timing().actualStopDelayNanos());
+        assertEquals(List.of("MISSED_WINDOW: Stop started after the configured tolerance"), late.reasons());
+        var never = stopInOutage(90 * MS, null);
+        assertNull(never.timing().actualStopDelayNanos());
+        assertTrue(never.reasons().getFirst().startsWith("MISSED_WINDOW: The outage did not start"));
+    }
+
+    private static TimedStop.Result stopInOutage(long now, Long startedAt) throws Exception {
+        var clock = new FakeClock();
+        clock.nanos = now;
+        var slot = new TimedStop.Snapshots(clock);
+        slot.complete("first", 2L);
+        var app = new FakeChild(clock);
+        try (var controller = fakeController(clock, false, app)) {
+            controller.start(START);
+            return TimedStop.inOutage((deadline, alive) -> startedAt, 0, SCHEDULE, "first", clock, slot, app::alive,
+                    controller::stop);
+        }
+    }
+
+    @Test
     void absenceOfCompletedSnapshotIsMissedEvenWithAnOnTimeStop() throws Exception {
         var clock = new FakeClock();
         var slot = new TimedStop.Snapshots(clock);

@@ -27,6 +27,13 @@ dependency and knows nothing about databases: it passes bytes on.
 - **`spec.stop.command` works**, because an app in a container needs it.
 - **The result command does not go through the relay.** It uses its own address and still works during the outage.
 
+## Review
+
+ASTRA found 10 points, and all were fixed. The main one: a blocked connection could delay the start of the outage, and with it
+the kill, and the result still counted. Now the start is taken at once, and a write that stays blocked makes the trial not
+verified. Also: a text after the 60 seconds no longer counts, a connection broken by the database is reported, and data of
+the dead app cannot pass even if the relay itself has a problem.
+
 ## Risks
 
 - The relay accepts data that the database never gets. A real network does this too: a write succeeds when it is in the

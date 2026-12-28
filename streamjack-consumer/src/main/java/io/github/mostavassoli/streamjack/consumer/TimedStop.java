@@ -52,15 +52,30 @@ final class TimedStop {
                 cut.memberIds(), List.copyOf(reasons));
     }
 
-    /** The app never sent the text that starts the outage, so it is stopped now and the trial verifies nothing. */
-    static Result withoutOutage(String expectedOwner, MonotonicClock clock, Snapshots snapshots,
+    /** Counts from the start of the outage, which can be before the last record was sent. */
+    static Result inOutage(OutageStart outage, long deadline, ConsumerConfig.Schedule schedule, String expectedOwner,
+                           MonotonicClock clock, Snapshots snapshots, BooleanSupplier appAlive,
+                           Supplier<ProcessController.StopResult> stop) throws InterruptedException {
+        var startedAt = outage.await(deadline, appAlive);
+        return startedAt == null ? withoutOutage(expectedOwner, clock, snapshots, appAlive, stop)
+                : at(startedAt, schedule, expectedOwner, clock, snapshots, appAlive, stop);
+    }
+
+    @FunctionalInterface
+    interface OutageStart {
+        /** Returns null if the outage did not start in time. */
+        Long await(long deadline, BooleanSupplier appAlive) throws InterruptedException;
+    }
+
+    /** The app did not send the text that starts the outage, so it is stopped now and the trial verifies nothing. */
+    private static Result withoutOutage(String expectedOwner, MonotonicClock clock, Snapshots snapshots,
                                 BooleanSupplier appAlive, Supplier<ProcessController.StopResult> stop)
             throws InterruptedException {
         var now = new ConsumerConfig.Schedule(Duration.ZERO, Duration.ofDays(1));
         var stopped = at(clock.now(), now, expectedOwner, clock, snapshots, appAlive, stop);
         var reasons = new ArrayList<>(stopped.reasons());
-        reasons.add(MISSED_PREFIX + "The outage did not start, because the app did not send the text in"
-                + " spec.outage.startWhenSent through spec.outage.listen");
+        reasons.add(MISSED_PREFIX + "The outage did not start, because the app did not send the text in time. See"
+                + " spec.outage.startWhenSent and spec.outage.listen");
         return new Result(new Timing(0, null, null, null, stopped.timing().snapshotCommittedNextOffset()),
                 stopped.appStopped(), stopped.targetShutdownConfirmed(), stopped.preStopMemberIds(), List.copyOf(reasons));
     }

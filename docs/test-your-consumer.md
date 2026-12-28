@@ -289,17 +289,18 @@ spec:
 ```
 
 1. Set the database address in your app to `listen`. Streamjack passes the traffic on to `target`.
-2. When your app sends the text, nothing more reaches the database, on any connection. Connections stay open and silent,
-   like in a network that stopped working.
+2. When your app sends the text, nothing more that it sends reaches the database, on any connection. Connections stay open.
+   An answer that the database was already working on can still arrive.
 3. After `killAfterMillis` your app is killed. What it sent during the outage is dropped and never arrives late.
 4. The database can be reached again. Your app is restarted, and every record is checked as usual.
 
 - **Choose a text that only one record contains,** such as its ID. With 10 or more records, `order-1` is also in `order-10`.
+  If your app sends several records together, the ones sent with the text can be dropped too.
 - **Choose `killAfterMillis` longer than your app's commit interval.** Otherwise a wrong commit may not have happened yet.
 - **A loss is a loss, but the kill may not be the cause.** Your app may also have given up on the record during the outage.
   Look in `app.log`. If your app keeps failed records in a topic, set it as `spec.topics.dlq`.
 - **If the outage did not happen as planned, the result is `NOT VERIFIED`,** for example if your app does not send the text
-  within 60 seconds after the last record.
+  within 60 seconds after the last record, or if the database itself breaks a connection.
 - **The text must be readable in the traffic.** Turn off encryption and compression for this database connection.
 - **Both addresses must be `127.0.0.1:<port>`.** An app in a container reaches `listen` as `host.docker.internal` with Docker
   Desktop. On plain Linux, run its container with `--network host`. We tested only Docker Desktop.

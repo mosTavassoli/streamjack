@@ -303,12 +303,8 @@ final class ConsumerDemo {
                     return TimedStop.at(publishedAt, config.schedule(), owner, clock, snapshots,
                             initial::alive, processes::stop);
                 }
-                var startedAt = outage.awaitStart(publishedAt + OUTAGE_WAIT.toNanos(), initial::alive);
-                if (startedAt != null) {
-                    return TimedStop.at(startedAt, config.schedule(), owner, clock, snapshots,
-                            initial::alive, processes::stop);
-                }
-                return TimedStop.withoutOutage(owner, clock, snapshots, initial::alive, processes::stop);
+                return TimedStop.inOutage(outage::awaitStart, publishedAt + OUTAGE_WAIT.toNanos(), config.schedule(),
+                        owner, clock, snapshots, initial::alive, processes::stop);
             } finally {
                 sampler.interrupt();
             }
