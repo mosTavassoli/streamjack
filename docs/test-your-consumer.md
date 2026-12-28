@@ -291,7 +291,7 @@ spec:
 1. Set the database address in your app to `listen`. Streamjack passes the traffic on to `target`.
 2. When your app sends the text, Streamjack passes nothing more on to the database, on any connection. Connections stay open.
    An answer that the database was already working on can still arrive.
-3. After `killAfterMillis` your app is killed. What it sent during the outage is dropped and never arrives late.
+3. After `killAfterMillis` your app is killed. What it sent during the outage is dropped, not delivered late.
 4. The database can be reached again. Your app is restarted, and every record is checked as usual.
 
 - **Choose a text that only one record contains,** such as its ID. With 10 or more records, `order-1` is also in `order-10`.
@@ -303,6 +303,7 @@ spec:
   starts, and your app can still work until it takes effect.
 - **What your app sent before the text can still arrive later,** even after the kill, because it can be in a network buffer. If
   that is the write of a tested record, it can hide a loss. This matters mostly with a database that is slow to read.
+  The [design page](design.md#consumer-trials-outage) has the exact guarantee and its rare exceptions.
 - **The kill waits until all records are sent.** If it is then too late, the result is `NOT VERIFIED`. So do not choose the text
   of an early record together with hundreds of later ones and a short `killAfterMillis`.
 - **If the outage did not happen as planned, the result is `NOT VERIFIED`,** for example if your app does not send the text

@@ -46,6 +46,8 @@ Accepted:
 - The kill time is the start of the stop command, as in every `run`. The guide asks for a command that kills at once.
 - A connection of the dead app that reaches this computer only after the app is confirmed dead would count as a new one. On one
   computer this is very unlikely, and we have not seen it.
+- If the runner itself hangs for over 60 seconds right after the last record, a late text can still start an outage. The trial is a
+  missed window in any case.
 - If the app has ended its side, a database that then breaks the connection is not reported. Some databases do that normally.
 
 ## Risks

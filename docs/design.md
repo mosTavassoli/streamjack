@@ -280,13 +280,13 @@ The optional `spec.outage` is another backward-compatible addition to `ConsumerT
 one loopback port and passes each TCP connection on to another one. Other addresses are rejected, so that a test cannot sit
 in front of a remote database. The relay knows no database protocol.
 
-It searches what the app sends for the bytes of `startWhenSent`, also across packets, on each connection separately. From
-the read that completes the text, the relay passes nothing more on, on any connection. That includes the rest of the same
+It searches what the app sends for the bytes of `startWhenSent`, also across packets, on each connection separately. Once
+the relay has matched the text, it starts no new write to the target, on any connection. That includes the rest of the same
 read, but a part of the text in an earlier packet has already been passed on. The app can still connect and send, and answers
 of the target still pass. The target is not told if the app closes a connection. All data from the outage is dropped.
 
-**What this guarantees:** no data that the relay reads after the text is passed on. It does not guarantee that the target gets
-nothing: data passed on before the text can wait in a buffer of the operating system and arrive later, even after the
+**What this guarantees:** the relay starts no new write between the text and the reopening. It does not guarantee that the
+target gets nothing: a write that another connection started before can still finish, and its data can wait in a buffer of the operating system and arrive later, even after the
 kill, and then hide a loss. If such a write is still blocked inside the relay after 250 ms, the trial is a missed window. Data
 that only waits in a system buffer cannot be noticed.
 

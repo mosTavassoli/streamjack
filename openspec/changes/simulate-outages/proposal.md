@@ -25,7 +25,7 @@ spec:
 ```
 
 1. Streamjack passes all traffic between the app and the database on, unchanged.
-2. When the app sends the chosen text, nothing more reaches the database. The connection stays open and silent, like a
+2. When the app sends the chosen text, nothing new is passed on to the database. The connection stays open and silent, like a
    network that stopped working.
 3. After `killAfterMillis` the app is killed. What had not reached the database is dropped.
 4. The database can be reached again, the app is restarted, and every record is checked as today.

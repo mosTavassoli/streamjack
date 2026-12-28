@@ -1,5 +1,5 @@
 {
-  "runId" : "8e440f2e-381b-4a75-9646-3917f921f7fb",
+  "runId" : "364a45dc-e2ad-43d1-bbad-aa0dd7c10e76",
   "status" : "CLEAN",
   "reasons" : [ ],
   "completeness" : {
@@ -329,9 +329,9 @@
   } ],
   "stopTiming" : {
     "plannedStopDelayNanos" : 8000000000,
-    "actualStopDelayNanos" : 8000955200,
-    "snapshotAgeNanos" : 38141700,
-    "snapshotOwner" : "ba-bulker-1-d152309a-bd7e-4673-8bb7-77a0c52f291b",
+    "actualStopDelayNanos" : 8001958700,
+    "snapshotAgeNanos" : 126655000,
+    "snapshotOwner" : "ba-bulker-1-5385da5f-e33e-45f5-a74e-e2b6d3a216ba",
     "snapshotCommittedNextOffset" : 40
   },
   "missingExpectedDestination" : {
