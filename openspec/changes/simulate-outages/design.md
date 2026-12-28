@@ -39,7 +39,9 @@ both directions when only one side had ended, and that a text after the deadline
 
 Accepted:
 
-- A write that began just before the text can arrive up to 250 ms after it. It was sent before the outage.
+- Data passed on before the text can arrive after it, even after the kill, from a buffer of the operating system. It can hide a
+  loss of the record it belongs to. A write still blocked in the relay after 250 ms is noticed, a full system buffer is not. SOL
+  showed this with a database that does not read. The guide and the design page say so.
 - The kill waits until all records are sent. If that makes it late, the trial is a missed window. The guide says so.
 - The kill time is the start of the stop command, as in every `run`. The guide asks for a command that kills at once.
 - A connection of the dead app that reaches this computer only after the app is confirmed dead would count as a new one. On one

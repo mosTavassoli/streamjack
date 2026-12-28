@@ -183,7 +183,7 @@ record TrialSummary(String runId, Status status, List<Reason> reasons, History.C
                     outage == null ? "the last test record was written" : "the outage started"));
         }
         if (outage != null && outage.started() && status != Status.MISSED_WINDOW) {
-            text.append(String.format(Locale.ROOT, "Outage: nothing new reached the database until the app was stopped."
+            text.append(String.format(Locale.ROOT, "Outage: nothing new was passed on to the database until the app was stopped."
                     + " %d byte(s) from the app were dropped.%n", outage.droppedBytes()));
         }
         if (resultLines != null) {

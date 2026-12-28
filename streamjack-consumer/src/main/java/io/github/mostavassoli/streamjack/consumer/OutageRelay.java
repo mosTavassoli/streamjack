@@ -20,9 +20,10 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.BooleanSupplier;
 
 /**
- * Passes TCP traffic of an app to its database. From the moment the app sends a chosen text, nothing more reaches the
- * database, until {@link #end()} is called after the app was killed. What the app sent in between is dropped and never
- * delivered late, because that could hide a lost record. There is at most one outage. The traffic is never stored.
+ * Passes TCP traffic of an app to its database. From the moment the app sends a chosen text, nothing new is passed on,
+ * until {@link #end()} is called after the app was killed. What the app sent in between is dropped and never delivered
+ * late, because that could hide a lost record. What was passed on before can still be in a buffer of the system and
+ * arrive later. There is at most one outage. The traffic is never stored.
  */
 final class OutageRelay implements AutoCloseable {
     static final String BLOCKED = TimedStop.MISSED_PREFIX
@@ -50,6 +51,7 @@ final class OutageRelay implements AutoCloseable {
     private volatile SocketAddress probe;
     private volatile State state = State.BEFORE;
     private volatile Long startedAt;
+    private Long deadline;
     private volatile boolean closed;
 
     private OutageRelay(ServerSocket server, ConsumerConfig.Outage settings, MonotonicClock clock) {
@@ -80,6 +82,9 @@ final class OutageRelay implements AutoCloseable {
 
     /** Returns when the outage started, or null if it did not before the deadline or before the app was gone. */
     Long awaitStart(long deadline, BooleanSupplier appAlive) throws InterruptedException {
+        synchronized (this) {
+            this.deadline = deadline;
+        }
         while (startedAt == null && appAlive.getAsBoolean() && deadline - clock.now() > 0) {
             clock.sleep(CHECK_INTERVAL);
         }
@@ -88,7 +93,7 @@ final class OutageRelay implements AutoCloseable {
                 // Too late from here on.
                 state = State.OVER;
             }
-            // It can also have started during the last sleep, but after the deadline.
+            // It can have started before the deadline was known.
             return startedAt == null || startedAt - deadline > 0 ? null : startedAt;
         }
     }
@@ -201,7 +206,7 @@ final class OutageRelay implements AutoCloseable {
             return;
         }
         try {
-            requests(app, database, appDone, databaseDone);
+            requests(app, database, appDone);
             if (databaseDone.get()) {
                 closeUnlessOutage(app, database);
             }
@@ -211,8 +216,7 @@ final class OutageRelay implements AutoCloseable {
         }
     }
 
-    private void requests(Socket app, Socket database, AtomicBoolean appDone, AtomicBoolean databaseDone)
-            throws IOException {
+    private void requests(Socket app, Socket database, AtomicBoolean appDone) throws IOException {
         var in = app.getInputStream();
         var buffer = new byte[64 * 1024];
         String tail = "";
@@ -225,10 +229,10 @@ final class OutageRelay implements AutoCloseable {
                 // The text can be split between two reads.
                 tail = seen.substring(Math.max(0, seen.length() - text.length() + 1));
             }
-            pass(app, database, buffer, length, databaseDone);
+            pass(app, database, buffer, length);
         }
         appDone.set(true);
-        pass(app, database, null, -1, databaseDone);
+        pass(app, database, null, -1);
     }
 
     /** The time is taken at once. A blocked connection must not delay the outage, and with it the kill. */
@@ -237,8 +241,13 @@ final class OutageRelay implements AutoCloseable {
             if (state != State.BEFORE) {
                 return;
             }
+            long now = clock.now();
+            if (deadline != null && now - deadline > 0) {
+                state = State.OVER;
+                return;
+            }
             state = State.OUTAGE;
-            startedAt = clock.now();
+            startedAt = now;
         }
         // From here on nothing new is passed on, but a write that began earlier could still arrive much later.
         try {
@@ -254,8 +263,7 @@ final class OutageRelay implements AutoCloseable {
     }
 
     /** A negative length means that the app sends no more. */
-    private void pass(Socket app, Socket database, byte[] data, int length, AtomicBoolean databaseDone)
-            throws IOException {
+    private void pass(Socket app, Socket database, byte[] data, int length) throws IOException {
         traffic.readLock().lock();
         try {
             if (state == State.OUTAGE || database == null) {
@@ -269,10 +277,7 @@ final class OutageRelay implements AutoCloseable {
                 try {
                     database.getOutputStream().write(data, 0, length);
                 } catch (IOException failed) {
-                    // Normal if the database has ended the connection and the app still writes.
-                    if (!databaseDone.get()) {
-                        reportBroken(database);
-                    }
+                    reportBroken(database);
                     throw failed;
                 }
             }

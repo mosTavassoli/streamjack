@@ -289,7 +289,7 @@ spec:
 ```
 
 1. Set the database address in your app to `listen`. Streamjack passes the traffic on to `target`.
-2. When your app sends the text, nothing more that it sends reaches the database, on any connection. Connections stay open.
+2. When your app sends the text, Streamjack passes nothing more on to the database, on any connection. Connections stay open.
    An answer that the database was already working on can still arrive.
 3. After `killAfterMillis` your app is killed. What it sent during the outage is dropped and never arrives late.
 4. The database can be reached again. Your app is restarted, and every record is checked as usual.
@@ -301,10 +301,13 @@ spec:
   Look in `app.log`. If your app keeps failed records in a topic, set it as `spec.topics.dlq`.
 - **With `spec.stop.command`, use a command that kills at once,** such as `docker kill`. `killAfterMillis` is when the command
   starts, and your app can still work until it takes effect.
+- **What your app sent before the text can still arrive later,** even after the kill, because it can be in a network buffer. If
+  that is the write of a tested record, it can hide a loss. This matters mostly with a database that is slow to read.
 - **The kill waits until all records are sent.** If it is then too late, the result is `NOT VERIFIED`. So do not choose the text
   of an early record together with hundreds of later ones and a short `killAfterMillis`.
 - **If the outage did not happen as planned, the result is `NOT VERIFIED`,** for example if your app does not send the text
-  within 60 seconds after the last record, or if the database itself breaks a connection.
+  within 60 seconds after the last record.
+  It is the same if the database breaks a connection that your app still uses.
 - **The text must be readable in the traffic.** Turn off encryption and compression for this database connection.
 - **Both addresses must be `127.0.0.1:<port>`.** An app in a container reaches `listen` as `host.docker.internal` with Docker
   Desktop. On plain Linux, run its container with `--network host`. We tested only Docker Desktop.

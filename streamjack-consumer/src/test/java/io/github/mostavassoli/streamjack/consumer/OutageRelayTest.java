@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -201,6 +202,60 @@ class OutageRelayTest {
             assertNull(relay.awaitStart(CLOCK.now(), () -> true));
             assertEquals("order-25", exchange(app, "order-25"));
             assertFalse(relay.started());
+        }
+    }
+
+    @Test
+    void aTextDuringTheLastSleepIsTooLate() throws Exception {
+        int listen = freePort();
+        var now = new AtomicLong();
+        var app = new AtomicReference<Socket>();
+        // The deadline passes while the relay sleeps, and only then the app sends the text.
+        var clock = new MonotonicClock() {
+            @Override
+            public long now() {
+                return now.get();
+            }
+
+            @Override
+            public void sleep(long nanos) {
+                now.addAndGet(nanos);
+                assertEquals("order-25", assertDoesNotThrow(() -> exchange(app.get(), "order-25")));
+            }
+        };
+        try (var late = OutageRelay.open(settings(listen, database.getLocalPort()), clock);
+             var socket = new Socket(LOOPBACK, listen)) {
+            socket.setSoTimeout(10_000);
+            app.set(socket);
+            assertNull(late.awaitStart(1, () -> true));
+            assertFalse(late.started());
+            assertEquals(0, late.droppedBytes());
+        }
+    }
+
+    @Test
+    void reportsAResetEvenAfterTheDatabaseEndedItsSide() throws Exception {
+        try (var target = new ServerSocket(0, 50, LOOPBACK)) {
+            int listen = freePort();
+            try (var broken = OutageRelay.open(settings(listen, target.getLocalPort()), CLOCK);
+                 var app = new Socket(LOOPBACK, listen)) {
+                // The check before the trial.
+                target.accept().close();
+                var connection = target.accept();
+                connection.shutdownOutput();
+                assertEquals(-1, app.getInputStream().read());
+                connection.setSoLinger(true, 0);
+                connection.close();
+                // The app goes on sending until the relay notices.
+                eventually(() -> {
+                    try {
+                        send(app, "more");
+                    } catch (IOException expected) {
+                        // The relay has closed the connection.
+                    }
+                    return broken.problems().equals(List.of(OutageRelay.BROKEN));
+                });
+            }
         }
     }
 

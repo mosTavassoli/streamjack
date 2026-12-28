@@ -2,7 +2,8 @@
 
 ### Requirement: Cut the database off at a chosen text
 When `spec.outage` is set, the runner SHALL pass traffic between the app and the target on unchanged until the app sends the
-configured text, and then pass nothing more to the target until the app is stopped.
+configured text, and then pass nothing more on to the target until the app is stopped. Data passed on before the text can still
+arrive later.
 
 #### Scenario: Text split over two packets
 - **WHEN** the app sends the configured text in two parts
