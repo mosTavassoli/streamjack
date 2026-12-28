@@ -15,3 +15,4 @@ records were stored once, and the retry topic was empty. The run without an outa
 last record was sent, when Jitsu had probably finished, so it is a weak control.
 On 2026-12-28, 3 more runs without an outage, with 1,000 records and a kill 0.5 seconds after the last one, lost nothing and
 repeated 162, 147 and 133 records. Every run had a fresh Kafka and database.
+After the fixes from the ASTRA review, the 3 outage runs and the run without an outage were repeated, with the same results.

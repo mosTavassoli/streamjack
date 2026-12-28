@@ -27,7 +27,8 @@ runs.
 
 ## Limits
 
-- One Windows computer with Docker Desktop, on 2026-12-27 and 2026-12-28.
+- One Windows computer with Docker Desktop, on 2026-12-28. The three outage runs and the run with 40 records are repeats: we ran
+  them first on 2026-12-27, with the same results, and again after a review had changed Streamjack's code for the outage.
 - We did not run an outage without a kill. So these runs do not show that the loss needs both.
 - In the run with 40 records and no outage, Jitsu had probably finished before the kill. So we added the runs with 1,000
   records. There, its last records were not committed yet. All of them ended up stored twice, so they were probably stored
