@@ -75,7 +75,8 @@ class OutageRelayTest {
                 send(app, "lost");
                 eventually(() -> relay.droppedBytes() == "with order-25 inside".length() + 3 * 4);
             }
-            assertEquals(List.of("one ", "two "), arrived());
+            // The relay opens connections in parallel, so their order is not fixed.
+            assertEquals(List.of("one ", "two "), arrived().stream().sorted().toList());
         }
     }
 
