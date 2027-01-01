@@ -76,8 +76,9 @@ See what happens when an app tells Kafka it's done before it writes to PostgreSQ
    java -jar streamjack-consumer-cli.jar run orders-postgres.yaml orders-1 --disposable-kafka
    ```
 
-   The bundled app **commits before writing on purpose**. Expect `POSSIBLE LOSS` for orders it acknowledged but
-   hadn't stored when it was killed. The exact orders can vary; see `orders-1/summary.json`.
+   The bundled app **commits before writing on purpose** and pauses to make that gap easy to hit. Expect `POSSIBLE
+   LOSS` for orders it acknowledged but hadn't stored when it was killed. The exact orders can vary; see
+   `orders-1/summary.json`.
 
 3. In `orders-postgres.yaml`, change `commit-first` to `store-first` and run again. The app now stores each order
    before committing and uses the order ID to skip repeats. Expect `CLEAN`.

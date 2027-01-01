@@ -24,4 +24,4 @@ spec:
     # Replace the keys and values with test inputs your app handles.
     - {key: "order-{i}", value: '{"id":"${key}"}', count: 10}
   schedule: {stopAfterMillis: 4000, toleranceMillis: 2000}
-  timeouts: {assignmentSeconds: 30, recoverySeconds: 20, quietSeconds: 2}
+  timeouts: {assignmentSeconds: 30, recoverySeconds: 30, quietSeconds: 2}

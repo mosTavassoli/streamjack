@@ -39,9 +39,11 @@ public final class OrdersApp {
                 if (commitFirst) {
                     // Deliberate bug: Kafka now considers the whole batch done, though nothing has been stored yet.
                     consumer.commitSync(batch.nextOffsets(), IO_TIMEOUT);
+                    // Give even a one-record batch a window when a crash would lose it.
+                    Thread.sleep(Duration.ofSeconds(10));
                 }
                 for (var order : batch) {
-                    Thread.sleep(Duration.ofMillis(commitFirst ? 1000 : 500)); // Widen the deliberately broken window.
+                    Thread.sleep(Duration.ofMillis(500));
                     insert.setString(1, order.key());
                     insert.executeUpdate(); // Auto-commit is on: the insert is committed before this returns.
                     if (!commitFirst) {

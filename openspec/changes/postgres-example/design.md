@@ -3,8 +3,9 @@
 ## The example app
 
 `OrdersApp` is one class next to `SampleConsumer`, with the arguments mode, Kafka address, topic, group, and JDBC URL. It stores
-each order ID in the table `orders` in a dedicated `streamjack_orders_demo` database. Each order takes one second
-in the intentionally broken mode and half a second in the corrected mode, to make the crash window easy to hit.
+each order ID in the table `orders` in a dedicated `streamjack_orders_demo` database. In `commit-first` mode the
+app pauses for ten seconds after marking a batch done, before starting its writes. This gives even a one-record
+batch a long crash window. Each write in either mode pauses for half a second.
 
 | Mode | Order of steps | Killed in between |
 |---|---|---|
@@ -13,7 +14,7 @@ in the intentionally broken mode and half a second in the corrected mode, to mak
 
 ## The test file
 
-- 10 orders and a kill 4 seconds after the last one, when some orders are committed but not stored. Give the app 20 seconds
+- 10 orders and a kill 4 seconds after the last one, when some orders are committed but not stored. Give the app 30 seconds
   for recovery after reassignment. The exact number of lost orders can differ, so no text promises one.
 - The database listens only on `127.0.0.1`, on port 5433, so that it does not collide with a PostgreSQL on the usual port. The
   password is made up.
