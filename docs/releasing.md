@@ -30,10 +30,10 @@ red. The separate `streamjack` workflow always runs. `mvn -Pall verify` on your 
 
 1. Change the version in every `pom.xml`, `Streamjack.java`, `ConsumerShutdownIT.java`, the issue templates, and the
    changelog, with an [OpenSpec change](../openspec/README.md). Get it reviewed and open the pull request.
-2. **Wait until `verified`, the Windows check, and the `streamjack` workflow passed, then merge.** If `verified`
-   has not passed when `route` looks for it, `main` runs everything again. Wait for the separate `macOS` check on the
-   PR: it must pass, unless GitHub confirms it was cancelled before it acquired a runner. A failed macOS test stops
-   the release.
+2. **Before merging, wait for `verified`, the Windows check, the `streamjack` workflow, and the separate `macOS`
+   check to pass.** The only exception is a macOS job that GitHub confirms was cancelled before it acquired a
+   runner. A failed macOS test stops the release. If `verified` has not passed when `route` looks for it, `main`
+   runs everything again.
 3. On `main`, check `verified`, the Windows check, and the `streamjack` workflow. If `route` says `reuse`, open the
    run that it names. If you also need to test macOS on the merged commit, run its workflow manually on `main`.
 4. Build `streamjack-consumer-cli.jar` and `streamjack-kafka-all.jar` from the merged commit, never from the branch:
