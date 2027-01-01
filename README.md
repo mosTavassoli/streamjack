@@ -26,6 +26,10 @@ java -jar streamjack-consumer-cli.jar run sample.yaml sample-run --disposable-ka
 The sample consumer is bundled in the JAR. Streamjack starts Kafka, runs the sample, and removes the broker afterwards.
 Expect `CLEAN`: one record in the output topic and one in the dead-letter topic, each seen once. No Maven, Kafka setup, or API key needed. [Full quickstart](docs/test-your-consumer.md#quickstart).
 
+**Want to see a loss?** The [Kafka-to-PostgreSQL example](docs/test-your-consumer.md#kafka-to-postgresql-example)
+tests a consumer that's broken on purpose. See which orders go missing, then change one word in its YAML and run it
+again. Build from source for now; this example is not in 0.7.0.
+
 ## Test your own consumer
 
 Follow the [guide](docs/test-your-consumer.md#test-your-own-consumer): one YAML file with your app's start command and

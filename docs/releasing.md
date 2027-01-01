@@ -42,7 +42,10 @@ red. The separate `streamjack` workflow always runs. `mvn -Pall verify` on your 
    mvn -Pall -pl :streamjack-consumer,:streamjack-kafka -am -DskipTests clean package
    ```
 
-5. Copy them and `streamjack-consumer/examples/sample.yaml` into an empty folder and run the
-   [quickstart](test-your-consumer.md#quickstart) there. It must say `CLEAN`.
-6. The maintainer approves the notes and files. Create the release with a tag on the merged commit.
-7. Download the files from the release and run the quickstart again.
+5. Copy both JARs and `streamjack-consumer/examples/{sample.yaml,orders-postgres.yaml}` into an empty folder.
+   The [quickstart](test-your-consumer.md#quickstart) must say `CLEAN`. Run the
+   [PostgreSQL example](test-your-consumer.md#kafka-to-postgresql-example) in both modes: the first must report
+   `POSSIBLE LOSS` and the second must say `CLEAN`. Use an unedited copy of `orders-postgres.yaml` for the release.
+6. The maintainer approves the notes and files. Create the release with a tag on the merged commit, attaching
+   both JARs and both YAML files.
+7. Download the files from the release and run both quickstarts again.

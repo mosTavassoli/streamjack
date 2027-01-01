@@ -233,7 +233,9 @@ class CiRouteTest {
         write("README.md", """
                 [a](docs/guide.md) [b](docs/guide.md#find-the-kill-moment) [c](docs/guide.md#twice-1) [d](docs/guide.md#by-hand)
                 [e](https://example.com/x.md#y) [f](https://github.com/o/r/releases/latest/download/sample.yaml)
+                [g](https://github.com/o/r/releases/latest/download/orders-postgres.yaml)
                 java -jar streamjack-consumer-cli.jar run sample.yaml sample-run --disposable-kafka
+                java -jar streamjack-consumer-cli.jar run orders-postgres.yaml orders-1 --disposable-kafka
                 """);
         assertEquals(List.of(), CiRoute.readmeProblems(repo));
 

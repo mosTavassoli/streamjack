@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Kafka-to-PostgreSQL example:** run a consumer that commits too early, see which orders are possibly lost, and
+  change one word in the YAML to test the corrected behavior ([guide](docs/test-your-consumer.md#kafka-to-postgresql-example)).
 - **Kill an app during a database outage:** with `spec.outage`, `run` cuts the app off from its database when it sends a
   text you choose, and stops it while it waits ([guide](docs/test-your-consumer.md#kill-your-app-during-a-database-outage)).
   With only YAML and the official Docker image, it caught a data loss in Jitsu that we already knew about,
