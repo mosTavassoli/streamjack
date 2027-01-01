@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] 1.1 Maintainer approves this change
+- [x] 1.1 Maintainer approves this change
 - [ ] 2.1 `OrdersApp`, `orders-postgres.yaml`, and the PostgreSQL driver in the CLI JAR
 - [ ] 2.2 A test that runs the shipped file in both modes with the packaged JAR
 - [ ] 2.3 README, guide, changelog, release steps, and the file list in `tools/ci-route`

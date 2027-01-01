@@ -1,6 +1,6 @@
 # Proposal: A short example that finds lost orders in PostgreSQL
 
-> Status: waiting for the maintainer's approval. No code is written yet.
+> Status: approved by the maintainer on 2027-01-01, before implementation.
 
 ## Why
 
