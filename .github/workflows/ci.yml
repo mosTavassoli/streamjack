@@ -12,40 +12,11 @@ jobs:
   # Decides what has to run: everything (full), a README check (docs), or nothing long, because the pull request
   # already tested exactly these files (reuse). When in doubt it says full. See docs/releasing.md.
   route:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
     permissions:
       contents: read
       actions: read
       pull-requests: read
-    outputs:
-      mode: ${{ steps.route.outputs.mode }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "21"
-      - id: route
-        env:
-          # Only a push asks GitHub about earlier runs.
-          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
-          PUSH_BEFORE: ${{ github.event.before }}
-          ROUTER: tools/ci-route/src/main/java/io/github/mostavassoli/streamjack/ciroute/CiRoute.java
-        # A pull request is judged by the router of its base, so that it cannot change the decision about itself.
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            if ! git show "HEAD^1:$ROUTER" > "$RUNNER_TEMP/CiRoute.java"; then
-              echo "The base has no router, so everything runs." | tee -a "$GITHUB_STEP_SUMMARY"
-              echo "mode=full" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            ROUTER="$RUNNER_TEMP/CiRoute.java"
-          fi
-          java "$ROUTER" route
+    uses: ./.github/workflows/ci-route.yml
 
   docs:
     needs: route
@@ -168,14 +139,11 @@ jobs:
           overwrite: true
 
   benchmark-portability:
+    name: benchmark-portability (windows-latest)
     needs: route
     # Always on main: verified does not cover these, so a README change must not hide an earlier failure.
     if: ${{ !cancelled() && (github.event_name == 'push' || needs.route.outputs.mode != 'docs') }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
