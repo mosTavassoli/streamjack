@@ -1,0 +1,27 @@
+# Disposable demo only. The reset command drops the demo table before each run.
+apiVersion: streamjack.dev/v1alpha1
+kind: ConsumerTest
+spec:
+  bootstrap: "127.0.0.1:9092"
+  # For your app, use its input topic and classic group. Add its DLQ topic if it has one.
+  topics: {input: streamjack-orders-in}
+  group: {type: classic, id: streamjack-orders}
+  commands:
+    # Replace with the command that starts your app. For the demo, switch the mode to store-first after the first run.
+    start: ["java", "-cp", "streamjack-consumer-cli.jar", "io.github.mostavassoli.streamjack.consumer.OrdersApp",
+            "commit-first", "127.0.0.1:9092", "streamjack-orders-in", "streamjack-orders",
+            "jdbc:postgresql://127.0.0.1:5433/streamjack_orders_demo"]
+  reset:
+    # Demo database only. For your app, use a command that clears only disposable test data.
+    command: ["docker", "exec", "streamjack-orders-demo-db", "psql", "-X", "-U", "postgres", "-d", "streamjack_orders_demo",
+              "-h", "/var/run/postgresql", "-v", "ON_ERROR_STOP=1", "-c",
+              "DROP TABLE IF EXISTS orders; CREATE TABLE orders (id text PRIMARY KEY)"]
+  results:
+    # For your app, print one input key per stored result, without hiding duplicates.
+    command: ["docker", "exec", "streamjack-orders-demo-db", "psql", "-X", "-U", "postgres", "-d", "streamjack_orders_demo",
+              "-h", "/var/run/postgresql", "-Atc", "SELECT id FROM orders"]
+  records:
+    # Replace the keys and values with test inputs your app handles.
+    - {key: "order-{i}", value: '{"id":"${key}"}', count: 10}
+  schedule: {stopAfterMillis: 4000, toleranceMillis: 2000}
+  timeouts: {assignmentSeconds: 30, recoverySeconds: 30, quietSeconds: 2}

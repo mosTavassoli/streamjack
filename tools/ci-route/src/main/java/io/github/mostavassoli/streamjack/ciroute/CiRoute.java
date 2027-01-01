@@ -38,8 +38,9 @@ public final class CiRoute {
         String run(String... command) throws IOException;
     }
 
+    private static final Set<String> CONSUMER_SAMPLES = Set.of("sample.yaml", "orders-postgres.yaml");
     private static final Set<String> RELEASE_ASSETS =
-            Set.of("streamjack-consumer-cli.jar", "streamjack-kafka-all.jar", "sample.yaml");
+            Set.of("streamjack-consumer-cli.jar", "streamjack-kafka-all.jar", "sample.yaml", "orders-postgres.yaml");
     private static final Set<String> LONG_JOBS = Set.of("build", "explore", "verified");
     private static final Pattern COMMIT = Pattern.compile("[0-9a-f]{40}");
     private static final Pattern RELEASE = Pattern.compile("\\d+\\.\\d+\\.\\d+");
@@ -276,7 +277,7 @@ public final class CiRoute {
         var jars = RUN_JAR.matcher(text);
         while (jars.find()) {
             var fine = jars.group(2) == null ? RELEASE_ASSETS.contains(jars.group(1))
-                    : jars.group(1).equals("streamjack-consumer-cli.jar") && jars.group(2).equals("sample.yaml");
+                    : jars.group(1).equals("streamjack-consumer-cli.jar") && CONSUMER_SAMPLES.contains(jars.group(2));
             if (!fine) {
                 problems.add("Not a release file: " + jars.group());
             }

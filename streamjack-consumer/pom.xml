@@ -58,7 +58,8 @@
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <scope>test</scope>
+            <!-- Used only by the bundled OrdersApp, not by the CLI itself. -->
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 
