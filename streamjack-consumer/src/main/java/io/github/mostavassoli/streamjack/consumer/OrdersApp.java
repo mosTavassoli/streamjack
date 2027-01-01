@@ -41,7 +41,7 @@ public final class OrdersApp {
                     consumer.commitSync(batch.nextOffsets(), IO_TIMEOUT);
                 }
                 for (var order : batch) {
-                    Thread.sleep(Duration.ofMillis(500)); // Make the crash window easy to hit in the demo.
+                    Thread.sleep(Duration.ofMillis(commitFirst ? 1000 : 500)); // Widen the deliberately broken window.
                     insert.setString(1, order.key());
                     insert.executeUpdate(); // Auto-commit is on: the insert is committed before this returns.
                     if (!commitFirst) {

@@ -29,7 +29,9 @@ red. The separate `streamjack` workflow always runs. `mvn -Pall verify` on your 
 ## Steps
 
 1. Change the version in every `pom.xml`, `Streamjack.java`, `ConsumerShutdownIT.java`, the issue templates, and the
-   changelog, with an [OpenSpec change](../openspec/README.md). Get it reviewed and open the pull request.
+   changelog, with an [OpenSpec change](../openspec/README.md). For the first release with the PostgreSQL example,
+   replace its build-from-source instructions in `README.md` and `docs/test-your-consumer.md` with the release
+   downloads. Get the changes reviewed and open the pull request.
 2. **Before merging, wait for `verified`, the Windows check, the `streamjack` workflow, and the separate `macOS`
    check to pass.** The only exception is a macOS job that GitHub confirms was cancelled before it acquired a
    runner. A failed macOS test stops the release. If `verified` has not passed when `route` looks for it, `main`

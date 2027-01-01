@@ -3,7 +3,8 @@
 ## The example app
 
 `OrdersApp` is one class next to `SampleConsumer`, with the arguments mode, Kafka address, topic, group, and JDBC URL. It stores
-each order ID in the table `orders`, and each order takes half a second, like a slow real app.
+each order ID in the table `orders` in a dedicated `streamjack_orders_demo` database. Each order takes one second
+in the intentionally broken mode and half a second in the corrected mode, to make the crash window easy to hit.
 
 | Mode | Order of steps | Killed in between |
 |---|---|---|
@@ -12,15 +13,16 @@ each order ID in the table `orders`, and each order takes half a second, like a 
 
 ## The test file
 
-- 10 orders and a kill 2 seconds after the last one, when some orders are committed but not stored. The exact number of lost
-  orders can differ, so no text promises one.
+- 10 orders and a kill 4 seconds after the last one, when some orders are committed but not stored. Give the app 20 seconds
+  for recovery after reassignment. The exact number of lost orders can differ, so no text promises one.
 - The database listens only on `127.0.0.1`, on port 5433, so that it does not collide with a PostgreSQL on the usual port. The
   password is made up.
-- The reset command drops and creates the table. It runs inside the example container, so it cannot reach another database.
+- The reset command drops and creates the table. It uses the container's local socket and the dedicated demo database,
+  not PostgreSQL's default database. A container that only happens to have the demo's name cannot match both by default.
 
 ## Risks
 
-- On a very slow or fast computer the kill could miss the moment. The 3 runs and the CI test show if 2 seconds is a good value.
+- On a very slow computer the kill could miss the moment. Repeat with a fresh output folder if the run is `NOT VERIFIED`.
 - If the user starts the test before the database is ready, the reset fails and the trial is rejected. The steps say to run it
   again.
 - Someone could copy the broken mode. The app, the file and the README say that it is wrong on purpose.

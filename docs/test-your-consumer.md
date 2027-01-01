@@ -63,10 +63,10 @@ See what happens when an app tells Kafka it's done before it writes to PostgreSQ
 [`orders-postgres.yaml`](../streamjack-consumer/examples/orders-postgres.yaml) into an empty folder.
 
 1. With ports `9092` and `5433` free, start a disposable database. If the container name is already in use, stop
-   here: the YAML resets an `orders` table in the container with that name.
+   here: the YAML resets the `orders` table in the dedicated `streamjack_orders_demo` database.
 
    ```text
-   docker run --detach --rm --name streamjack-orders-demo-db --publish 127.0.0.1:5433:5432 --env POSTGRES_PASSWORD=streamjack-demo --health-cmd "pg_isready -h 127.0.0.1 -U postgres" --health-interval 2s postgres:17.12-alpine
+   docker run --detach --rm --name streamjack-orders-demo-db --publish 127.0.0.1:5433:5432 --env POSTGRES_PASSWORD=streamjack-demo --env POSTGRES_DB=streamjack_orders_demo --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d streamjack_orders_demo" --health-interval 2s postgres:17.12-alpine
    docker inspect --format "{{.State.Health.Status}}" streamjack-orders-demo-db
    ```
 
@@ -87,6 +87,8 @@ See what happens when an app tells Kafka it's done before it writes to PostgreSQ
    ```
 
 4. When done, remove the disposable database with `docker stop streamjack-orders-demo-db`.
+
+The kill is timed. If the run says `NOT VERIFIED` on a busy machine, retry with a fresh output folder.
 
 To test your own app, replace the start command, topic, group, records, and database query. The YAML comments show
 where. Use a fresh test database and change or remove the demo reset command. See
