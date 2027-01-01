@@ -1,6 +1,6 @@
 # Proposal: No red `main` because GitHub has no free Mac
 
-> Status: waiting for the maintainer's approval. Nothing is changed yet.
+> Status: approved by the maintainer on 2027-01-01, before implementation.
 
 ## Why
 
@@ -15,7 +15,7 @@ would also hide real failures.
 
 - The macOS test moves from `ci.yml` to its own workflow, `macos.yml`. The test itself stays the same.
 - It runs for pull requests, and by hand. It no longer runs after a merge.
-- A pull request that changes only `README.md` or `openspec/` does not run it, as today.
+- A pull request that qualifies for the existing README-only check does not run it. Both workflows use the same router.
 - Linux and Windows stay as they are.
 
 ## Effect
@@ -39,5 +39,5 @@ in between, a macOS problem of both together is seen only in the next pull reque
 
 ## Impact
 
-`ci.yml`, the new `macos.yml`, and `docs/releasing.md`. No change to the tool. The rule for releases stays: a real macOS failure
+`ci.yml`, the new `macos.yml`, a shared routing workflow, and `docs/releasing.md`. No change to the tool. The rule for releases stays: a real macOS failure
 stops a release, a missing Mac does not.

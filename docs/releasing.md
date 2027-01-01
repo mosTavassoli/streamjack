@@ -14,8 +14,10 @@ The `route` job decides and writes its reason into the run summary. `verified` i
 The rules and their tests are in `tools/ci-route`. A pull request is judged by the rules on `main`, not by its own. It
 can still change the workflow file itself, so review such changes with care.
 
-Windows and macOS run a short check for every change except a pull request that gets the README check. The separate
-`streamjack` workflow always runs. `mvn -Pall verify` on your machine still runs everything.
+Windows runs a short check for every change except a pull request that gets the README check. The same test runs on a
+Mac in the separate `macOS` workflow for pull requests that don't get the README check, or on demand via **Run
+workflow** in Actions. It does not run automatically after a merge, so a runner shortage cannot turn `ci` on `main`
+red. The separate `streamjack` workflow always runs. `mvn -Pall verify` on your machine still runs all Maven suites.
 
 **When a release is not tested again.** All of this must be true, or everything runs again:
 
@@ -29,9 +31,11 @@ Windows and macOS run a short check for every change except a pull request that 
 1. Change the version in every `pom.xml`, `Streamjack.java`, `ConsumerShutdownIT.java`, the issue templates, and the
    changelog, with an [OpenSpec change](../openspec/README.md). Get it reviewed and open the pull request.
 2. **Wait until `verified`, the Windows check, and the `streamjack` workflow passed, then merge.** If `verified`
-   has not passed when `route` looks for it, `main` runs everything again. A failed macOS test stops the release. A macOS
-   job that GitHub cancelled because it had no runner does not, although GitHub then shows the whole run as not passed.
-3. On `main`, check the same results. If `route` says `reuse`, open the run that it names.
+   has not passed when `route` looks for it, `main` runs everything again. Wait for the separate `macOS` check on the
+   PR: it must pass, unless GitHub confirms it was cancelled before it acquired a runner. A failed macOS test stops
+   the release.
+3. On `main`, check `verified`, the Windows check, and the `streamjack` workflow. If `route` says `reuse`, open the
+   run that it names. If you also need to test macOS on the merged commit, run its workflow manually on `main`.
 4. Build `streamjack-consumer-cli.jar` and `streamjack-kafka-all.jar` from the merged commit, never from the branch:
 
    ```text

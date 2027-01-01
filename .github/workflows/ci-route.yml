@@ -1,0 +1,41 @@
+name: Route CI
+
+on:
+  workflow_call:
+    outputs:
+      mode:
+        description: Which Linux checks to run (full, docs, or reuse).
+        value: ${{ jobs.route.outputs.mode }}
+
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.route.outputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - id: route
+        env:
+          # Only a push asks GitHub about earlier runs.
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          ROUTER: tools/ci-route/src/main/java/io/github/mostavassoli/streamjack/ciroute/CiRoute.java
+        # A pull request is judged by the router of its base, so that it cannot change the decision about itself.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            if ! git show "HEAD^1:$ROUTER" > "$RUNNER_TEMP/CiRoute.java"; then
+              echo "The base has no router, so everything runs." | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "mode=full" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            ROUTER="$RUNNER_TEMP/CiRoute.java"
+          fi
+          java "$ROUTER" route

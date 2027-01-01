@@ -1,0 +1,32 @@
+name: macOS
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  route:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/ci-route.yml
+
+  benchmark-portability:
+    name: benchmark-portability (macos-latest)
+    needs: route
+    # Also runs when routing failed, or was skipped for a manual run.
+    if: ${{ !cancelled() && needs.route.outputs.mode != 'docs' }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Test benchmark state, scoring and analysis without Docker
+        run: mvn --batch-mode --no-transfer-progress -Pall -pl :streamjack-bench -am test
